@@ -15,7 +15,7 @@ public class OptimisticLockingRetry {
         try {
             return pipeline.get();
         } catch (InfrastructureException e) {
-            if (e.violation.equals("Optimistic Lock Exception")) {
+            if (e.violation.equals("OPTIMISTIC LOCK EXCEPTION")) {
                 if (retryCount == RETRY_LIMIT) {
                     throw new ApplicationException(
                         "The aggregate was concurrently modified by another transaction.",
