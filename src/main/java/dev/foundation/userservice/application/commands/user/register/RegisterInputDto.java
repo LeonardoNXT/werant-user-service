@@ -1,4 +1,4 @@
-package dev.foundation.userservice.application.usecases.user.register;
+package dev.foundation.userservice.application.commands.user.register;
 import java.util.Optional;
 
 public record RegisterInputDto(
