@@ -4,6 +4,7 @@ import dev.foundation.userservice.application.ports.UserCommandRepositoryPort;
 import dev.foundation.userservice.domain.entities.Outbox;
 import dev.foundation.userservice.domain.entities.User;
 import dev.foundation.userservice.errors.InfrastructureException;
+import dev.foundation.userservice.errors.SystemException;
 import dev.foundation.userservice.errors.ValueObjectException;
 import dev.foundation.userservice.errors.types.ExceptionType;
 import dev.foundation.userservice.infrastructure.db.entities.OutboxEntity;
@@ -13,173 +14,189 @@ import dev.foundation.userservice.infrastructure.db.mappers.UserMapper;
 import dev.foundation.userservice.infrastructure.db.repositories.Repository;
 import jakarta.persistence.EntityExistsException;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.OptimisticLockException;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
-public class UserCommandRepository
-		extends Repository
-		implements UserCommandRepositoryPort {
+public class UserCommandRepository extends Repository implements UserCommandRepositoryPort {
 
-	protected UserCommandRepository(EntityManager entityManager) {
-		super(entityManager);
-	}
+    protected UserCommandRepository(EntityManager entityManager) {
+        super(entityManager);
+    }
 
-	public static UserCommandRepository create(EntityManager entityManager) {
-		return new UserCommandRepository(entityManager);
-	}
+    public static UserCommandRepository create(EntityManager entityManager) {
+        return new UserCommandRepository(entityManager);
+    }
 
-	@Override
-	@Transactional(rollbackFor = InfrastructureException.class)
-	public void persist(
-			User user,
-			List<Outbox> outboxes
-	) throws InfrastructureException {
+    @Override
+    public Optional<User> findById(UUID id) throws InfrastructureException, ValueObjectException {
+        try {
+            UserEntity userEntity = this.entityManager.find(UserEntity.class, id);
 
-		UserEntity userEntity = UserMapper.toOrm(user);
+            if (userEntity == null) {
+                return Optional.empty();
+            }
 
-		List<OutboxEntity> outboxEntities = outboxes.stream()
-				.map(OutboxMapper::toOrm)
-				.toList();
+            User user = UserMapper.toDomain(userEntity);
 
-		try {
-			entityManager.persist(userEntity);
+            return Optional.of(user);
+        } catch (IllegalArgumentException e) {
+            throw new InfrastructureException(
+                "Invalid Column",
+                UserCommandRepository.class.getSimpleName(),
+                "Invalid Argument",
+                500
+            );
+        } catch (ValueObjectException e) {
+            throw e;
+        }
+    }
 
-			outboxEntities.forEach(entityManager::persist);
+    @Override
+    @Transactional(rollbackFor = InfrastructureException.class)
+    public void persist(User user, List<Outbox> outboxes) throws InfrastructureException {
 
-			entityManager.flush();
+        UserEntity userEntity = UserMapper.toOrm(user);
 
-		}
-		catch (ConstraintViolationException e){
+        List<OutboxEntity> outboxEntities = outboxes.stream().map(OutboxMapper::toOrm).toList();
 
-			throw new InfrastructureException(
-					"The email is already in use",
-					e.getClass().getSimpleName(),
-					"CONFLICT",
-					ExceptionType.CONFLICT
-			);
+        try {
+            entityManager.persist(userEntity);
 
-		}
-		catch (EntityExistsException e) {
+            outboxEntities.forEach(entityManager::persist);
 
-			throw new InfrastructureException(
-					e.getMessage(),
-					UserCommandRepository.class.getSimpleName(),
-					"User already exists",
-					ExceptionType.CONFLICT
-			);
-		}
-		catch (IllegalArgumentException e) {
+            entityManager.flush();
 
-			throw new InfrastructureException(
-					e.getMessage(),
-					UserCommandRepository.class.getSimpleName(),
-					"INVALID ARGUMENT",
-					ExceptionType.INVALID_ARGUMENT
-			);
+        } catch (ConstraintViolationException e) {
 
-		}
-		catch (Exception e) {
+            throw new InfrastructureException(
+                "The email is already in use",
+                e.getClass().getSimpleName(),
+                "CONFLICT",
+                ExceptionType.CONFLICT
+            );
 
-			throw new InfrastructureException(
-					e.getMessage(),
-					e.getClass().getSimpleName(),
-					"UNKNOWN",
-					ExceptionType.INTERNAL_SERVER_ERROR
-			);
-		}
-	}
+        } catch (EntityExistsException e) {
 
-	@Override
-	@Transactional
-	public User save(
-			User user,
-			List<Outbox> outboxes
-	) throws InfrastructureException, ValueObjectException {
+            throw new InfrastructureException(
+                e.getMessage(),
+                UserCommandRepository.class.getSimpleName(),
+                "USER ALREADY EXISTS",
+                ExceptionType.CONFLICT
+            );
+        } catch (IllegalArgumentException e) {
 
-		UserEntity userEntity = UserMapper.toOrm(user);
+            throw new InfrastructureException(
+                e.getMessage(),
+                UserCommandRepository.class.getSimpleName(),
+                "INVALID ARGUMENT",
+                ExceptionType.INVALID_ARGUMENT
+            );
 
-		List<OutboxEntity> outboxEntities = outboxes.stream()
-				.map(OutboxMapper::toOrm)
-				.toList();
+        } catch (Exception e) {
 
-		try {
-			UserEntity entitySaved = entityManager.merge(userEntity);
+            throw new InfrastructureException(
+                e.getMessage(),
+                e.getClass().getSimpleName(),
+                "UNKNOWN",
+                ExceptionType.INTERNAL_SERVER_ERROR
+            );
+        }
+    }
 
-			outboxEntities.forEach(entityManager::persist);
+    @Override
+    @Transactional(rollbackFor = SystemException.class)
+    public User save(
+        User user,
+        List<Outbox> outboxes
+    ) throws InfrastructureException, ValueObjectException {
 
-			return UserMapper.toDomain(entitySaved);
+        UserEntity userEntity = UserMapper.toOrm(user);
 
-		} catch (EntityExistsException e) {
+        List<OutboxEntity> outboxEntities = outboxes.stream().map(OutboxMapper::toOrm).toList();
 
-			throw new InfrastructureException(
-					e.getMessage(),
-					UserCommandRepository.class.getSimpleName(),
-					"User already exists",
-					ExceptionType.CONFLICT
-			);
+        try {
+            UserEntity entitySaved = entityManager.merge(userEntity);
 
-		} catch (IllegalArgumentException e) {
+            outboxEntities.forEach(entityManager::persist);
 
-			throw new InfrastructureException(
-					e.getMessage(),
-					UserCommandRepository.class.getSimpleName(),
-					"Invalid argument",
-					ExceptionType.INVALID_ARGUMENT
-			);
+            entityManager.flush();
 
-		} catch (ValueObjectException e) {
-			throw e;
+            return UserMapper.toDomain(entitySaved);
 
-		} catch (Exception e) {
+        } catch (OptimisticLockException e) {
+            throw new InfrastructureException(
+                e.getMessage(),
+                UserCommandRepository.class.getSimpleName(),
+                "OPTIMISTIC LOCK EXCEPTION",
+                ExceptionType.CONFLICT
+            );
+        } catch (EntityExistsException e) {
 
-			throw new InfrastructureException(
-					e.getMessage(),
-					UserCommandRepository.class.getSimpleName(),
-					"UNKNOWN",
-					ExceptionType.INTERNAL_SERVER_ERROR
-			);
-		}
-	}
+            throw new InfrastructureException(
+                e.getMessage(),
+                UserCommandRepository.class.getSimpleName(),
+                "USER ALREADY EXISTS",
+                ExceptionType.CONFLICT
+            );
 
-	@Override
-	@Transactional
-	public void delete(
-			UUID id,
-			List<Outbox> outboxes
-	) throws InfrastructureException {
+        } catch (IllegalArgumentException e) {
 
-		List<OutboxEntity> outboxEntities = outboxes.stream()
-				.map(OutboxMapper::toOrm)
-				.toList();
+            throw new InfrastructureException(
+                e.getMessage(),
+                UserCommandRepository.class.getSimpleName(),
+                "INVALID ARGUMENT",
+                ExceptionType.INVALID_ARGUMENT
+            );
 
-		try {
-			UserEntity reference =
-					entityManager.getReference(UserEntity.class, id);
+        } catch (ValueObjectException e) {
+            throw e;
 
-			entityManager.remove(reference);
+        } catch (Exception e) {
 
-			outboxEntities.forEach(entityManager::persist);
+            throw new InfrastructureException(
+                e.getMessage(),
+                UserCommandRepository.class.getSimpleName(),
+                "UNKNOWN",
+                ExceptionType.INTERNAL_SERVER_ERROR
+            );
+        }
+    }
 
-		} catch (IllegalArgumentException e) {
+    @Override
+    @Transactional
+    public void delete(UUID id, List<Outbox> outboxes) throws InfrastructureException {
 
-			throw new InfrastructureException(
-					e.getMessage(),
-					UserCommandRepository.class.getSimpleName(),
-					"Invalid argument",
-					ExceptionType.INVALID_ARGUMENT
-			);
+        List<OutboxEntity> outboxEntities = outboxes.stream().map(OutboxMapper::toOrm).toList();
 
-		} catch (Exception e) {
+        try {
+            UserEntity reference = entityManager.getReference(UserEntity.class, id);
 
-			throw new InfrastructureException(
-					e.getMessage(),
-					UserCommandRepository.class.getSimpleName(),
-					"UNKNOWN",
-					ExceptionType.INTERNAL_SERVER_ERROR
-			);
-		}
-	}
+            entityManager.remove(reference);
+
+            outboxEntities.forEach(entityManager::persist);
+
+        } catch (IllegalArgumentException e) {
+
+            throw new InfrastructureException(
+                e.getMessage(),
+                UserCommandRepository.class.getSimpleName(),
+                "INVALID ARGUMENT",
+                ExceptionType.INVALID_ARGUMENT
+            );
+
+        } catch (Exception e) {
+
+            throw new InfrastructureException(
+                e.getMessage(),
+                UserCommandRepository.class.getSimpleName(),
+                "UNKNOWN",
+                ExceptionType.INTERNAL_SERVER_ERROR
+            );
+        }
+    }
 }

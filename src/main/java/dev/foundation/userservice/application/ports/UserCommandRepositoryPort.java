@@ -10,7 +10,14 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface UserCommandRepositoryPort {
+    Optional<User> findById(UUID string) throws InfrastructureException, ValueObjectException;
+
     void persist(User user, List<Outbox> outboxes) throws InfrastructureException;
-    User save(User user, List<Outbox> outboxes) throws InfrastructureException, ValueObjectException;
+
+    User save(
+        User user,
+        List<Outbox> outboxes
+    ) throws InfrastructureException, ValueObjectException;
+
     void delete(UUID id, List<Outbox> outboxes) throws InfrastructureException;
 }
