@@ -1,8 +1,8 @@
 package dev.foundation.userservice.presentation.controllers;
 
-import dev.foundation.userservice.application.usecases.user.register.RegisterInputDto;
-import dev.foundation.userservice.application.usecases.user.register.RegisterOutputDto;
-import dev.foundation.userservice.application.usecases.user.register.RegisterUsecase;
+import dev.foundation.userservice.application.commands.user.register.RegisterInputDto;
+import dev.foundation.userservice.application.commands.user.register.RegisterOutputDto;
+import dev.foundation.userservice.application.commands.user.register.RegisterUsecase;
 import dev.foundation.userservice.errors.SystemException;
 import dev.foundation.userservice.presentation.dtos.RequestRegisterUserDto;
 import jakarta.validation.Valid;
