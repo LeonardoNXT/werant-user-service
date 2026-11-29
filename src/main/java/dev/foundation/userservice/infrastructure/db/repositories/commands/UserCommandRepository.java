@@ -48,11 +48,9 @@ public class UserCommandRepository extends Repository implements UserCommandRepo
             throw new InfrastructureException(
                 "Invalid Column",
                 UserCommandRepository.class.getSimpleName(),
-                "Invalid Argument",
+                "INVALID ARGUMENT",
                 500
             );
-        } catch (ValueObjectException e) {
-            throw e;
         }
     }
 
