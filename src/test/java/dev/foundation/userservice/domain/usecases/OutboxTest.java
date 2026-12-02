@@ -2,7 +2,7 @@ package dev.foundation.userservice.domain.usecases;
 
 import dev.foundation.userservice.domain.entities.Outbox;
 import dev.foundation.userservice.domain.events.user.CreateUserEvent;
-import dev.foundation.userservice.domain.shared.DomainEvent;
+import dev.foundation.userservice.domain.message.DomainEvent;
 import dev.foundation.userservice.domain.value_objects.Date;
 import dev.foundation.userservice.errors.ValueObjectException;
 import org.junit.jupiter.api.Test;

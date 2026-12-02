@@ -1,7 +1,7 @@
 package dev.foundation.userservice.application.services.OutboxCreate;
 
 import dev.foundation.userservice.domain.entities.Outbox;
-import dev.foundation.userservice.domain.shared.DomainEvent;
+import dev.foundation.userservice.domain.message.DomainEvent;
 import dev.foundation.userservice.domain.value_objects.Date;
 
 import java.util.List;

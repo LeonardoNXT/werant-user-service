@@ -2,7 +2,7 @@ package dev.foundation.userservice.domain.events.user;
 
 import dev.foundation.userservice.domain.enums.AggregateTypeEnum;
 import dev.foundation.userservice.domain.enums.EventsEnum;
-import dev.foundation.userservice.domain.shared.DomainEvent;
+import dev.foundation.userservice.domain.message.DomainEvent;
 import dev.foundation.userservice.domain.value_objects.Date;
 
 import java.util.UUID;
