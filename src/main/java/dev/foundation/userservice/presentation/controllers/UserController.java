@@ -4,6 +4,7 @@ import dev.foundation.userservice.application.commands.user.register.RegisterInp
 import dev.foundation.userservice.application.commands.user.register.RegisterOutputDto;
 import dev.foundation.userservice.application.commands.user.register.RegisterUsecase;
 import dev.foundation.userservice.errors.SystemException;
+import dev.foundation.userservice.presentation.dtos.RequestChangeUserStatusDto;
 import dev.foundation.userservice.presentation.dtos.RequestRegisterUserDto;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -30,5 +31,8 @@ public class UserController {
 	}
 
     @PatchMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    public
+    public ResponseEntity<Void> changeUserStatus(@Valid @ResponseBody RequestChangeUserStatusDto requestChangeUserStatusDto) throws SystemException {
+
+        return null;
+    }
 }

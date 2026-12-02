@@ -1,7 +1,7 @@
 package dev.foundation.userservice.domain.entities;
 
 import dev.foundation.userservice.domain.aggregate.AggregateRoot;
-import dev.foundation.userservice.domain.events.*;
+import dev.foundation.userservice.domain.events.user.*;
 import dev.foundation.userservice.domain.value_objects.*;
 import dev.foundation.userservice.errors.ValueObjectException;
 

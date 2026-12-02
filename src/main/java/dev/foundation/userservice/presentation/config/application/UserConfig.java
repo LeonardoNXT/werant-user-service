@@ -35,6 +35,4 @@ public class UserConfig {
     ) {
         return ChangeStatusUsecase.Create(userCommandRepositoryPort, idGeneratorPort, clockPort);
     }
-
-
 }
