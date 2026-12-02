@@ -99,7 +99,6 @@ public class ChangeStatusUsecase implements Usecase<ChangeStatusInput, Void> {
             case StatusTypeEnum.SUSPEND -> user.suspend(reason, eventId, date);
             case StatusTypeEnum.DEACTIVATE -> user.deactivate(reason, eventId, date);
             case StatusTypeEnum.BAN -> user.ban(reason, eventId, date);
-            default -> user;
         };
     }
 }
