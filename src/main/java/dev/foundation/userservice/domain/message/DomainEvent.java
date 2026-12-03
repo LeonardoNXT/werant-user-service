@@ -4,13 +4,8 @@ import dev.foundation.userservice.domain.value_objects.Date;
 
 import java.util.UUID;
 
-public class DomainEvent {
-    private final UUID eventId;
-    private final UUID aggregateId;
-    private final String eventType;
-    private final String aggregateType;
-    private final String reason;
-    private final Date occurredAt;
+public class DomainEvent extends Message {
+
 
     public DomainEvent(
         UUID eventId,
@@ -20,12 +15,7 @@ public class DomainEvent {
         String reason,
         Date occurredAt
     ) {
-        this.eventId = eventId;
-        this.aggregateId = aggregateId;
-        this.eventType = eventType;
-        this.aggregateType = aggregateType;
-        this.reason = reason;
-        this.occurredAt = occurredAt;
+        super(eventId, aggregateId, eventType, aggregateType, reason, occurredAt);
     }
 
     public UUID eventId() {
