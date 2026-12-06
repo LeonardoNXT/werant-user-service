@@ -4,10 +4,10 @@ on:
   push:
     branches:
       - dev
-      - main
+      - master
   pull_request:
     branches:
-      - main
+      - master
   workflow_dispatch:
 
 permissions:
