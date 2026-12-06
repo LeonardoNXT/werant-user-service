@@ -3,6 +3,7 @@ package dev.foundation.userservice.domain.usecases;
 import dev.foundation.userservice.domain.entities.Outbox;
 import dev.foundation.userservice.domain.events.user.CreateUserEvent;
 import dev.foundation.userservice.domain.message.DomainEvent;
+import dev.foundation.userservice.domain.message.Message;
 import dev.foundation.userservice.domain.value_objects.Date;
 import dev.foundation.userservice.errors.ValueObjectException;
 import org.junit.jupiter.api.Test;
@@ -24,7 +25,7 @@ public class OutboxTest {
         String reason,
         Date occurredAt
     ) {
-        return new DomainEvent(eventId, aggregateId, eventType, aggregateType, reason, occurredAt);
+        return new DomainEvent(eventId, aggregateId, "{}", eventType, aggregateType, reason, occurredAt);
     }
 
     private Outbox createOutbox() throws ValueObjectException {
@@ -240,10 +241,10 @@ public class OutboxTest {
     }
 
     @Test
-    void shouldExtendDomainEvent() throws ValueObjectException {
+    void shouldExtendMessage() throws ValueObjectException {
         Outbox outbox = createOutbox();
 
-        assertInstanceOf(DomainEvent.class, outbox);
+        assertInstanceOf(Message.class, outbox);
     }
 
     @Test

@@ -22,7 +22,7 @@ class OutboxMapperTest {
         UUID aggregateId = UUID.randomUUID();
         Date occurredAt = Date.create("2026-12-01T00:00:00Z");
         DomainEvent event =
-            new DomainEvent(eventId, aggregateId, "create", "user", null, occurredAt);
+            new DomainEvent(eventId, aggregateId, null, "create", "user", null, occurredAt);
 
         OutboxEntity entity =
             OutboxMapper.toOrm(Outbox.create(event, Date.create("2026-12-01T00:00:01Z")));
