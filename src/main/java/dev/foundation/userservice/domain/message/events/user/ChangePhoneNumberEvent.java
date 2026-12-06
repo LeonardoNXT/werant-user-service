@@ -18,7 +18,7 @@ public class ChangePhoneNumberEvent extends DomainEvent {
         String payload,
         Date occurredAt
     ) {
-        super(eventId, aggregateId, payload, eventType, aggregateType, null, occurredAt);
+        super(eventId, aggregateId, payload, eventType, aggregateType, occurredAt);
     }
 
     public static ChangePhoneNumberEvent create(

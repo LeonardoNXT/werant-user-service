@@ -10,7 +10,6 @@ public abstract class Message {
     private final String eventType;
     private final String aggregateType;
     private final String payload;
-    private final String reason;
     private final Date occurredAt;
 
     protected Message(
@@ -19,7 +18,6 @@ public abstract class Message {
         String eventType,
         String aggregateType,
         String payload,
-        String reason,
         Date occurredAt
     ) {
         this.eventId = eventId;
@@ -27,7 +25,6 @@ public abstract class Message {
         this.eventType = eventType;
         this.aggregateType = aggregateType;
         this.payload = payload;
-        this.reason = reason;
         this.occurredAt = occurredAt;
     }
 
@@ -49,10 +46,6 @@ public abstract class Message {
 
     public String payload() {
         return this.payload;
-    }
-
-    public String reason() {
-        return this.reason;
     }
 
     public Date occurredAt() {

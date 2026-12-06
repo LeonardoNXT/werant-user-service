@@ -12,23 +12,16 @@ public class SuspendUserEvent extends DomainEvent {
         EventsEnum.USER_EVENTS_ENUM.SUSPEND.toString().toLowerCase();
     private final static String aggregateType = AggregateTypeEnum.USER.toString().toLowerCase();
 
-    private SuspendUserEvent(
-        UUID eventId,
-        String reason,
-        UUID aggregateId,
-        String payload,
-        Date occurredAt
-    ) {
-        super(eventId, aggregateId, payload, eventType, aggregateType, reason, occurredAt);
+    private SuspendUserEvent(UUID eventId, UUID aggregateId, String payload, Date occurredAt) {
+        super(eventId, aggregateId, payload, eventType, aggregateType, occurredAt);
     }
 
     public static SuspendUserEvent create(
         UUID eventId,
-        String reason,
         UUID aggregateId,
         String payload,
         Date occurredAt
     ) {
-        return new SuspendUserEvent(eventId, reason, aggregateId, payload, occurredAt);
+        return new SuspendUserEvent(eventId, aggregateId, payload, occurredAt);
     }
 }

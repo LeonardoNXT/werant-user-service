@@ -13,7 +13,7 @@ public class ChangePasswordEvent extends DomainEvent {
     private final static String aggregateType = AggregateTypeEnum.USER.toString().toLowerCase();
 
     private ChangePasswordEvent(UUID eventId, UUID aggregateId, Date occurredAt) {
-        super(eventId, aggregateId, null, eventType, aggregateType, null, occurredAt);
+        super(eventId, aggregateId, null, eventType, aggregateType, occurredAt);
     }
 
     public static ChangePasswordEvent create(UUID eventId, UUID aggregateId, Date occurredAt) {

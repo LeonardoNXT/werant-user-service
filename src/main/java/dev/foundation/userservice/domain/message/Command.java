@@ -11,9 +11,8 @@ public class Command extends Message {
         String payload,
         String eventType,
         String aggregateType,
-        String reason,
         Date occurredAt
     ) {
-        super(eventId, aggregateId, eventType, aggregateType, payload, reason, occurredAt);
+        super(eventId, aggregateId, eventType, aggregateType, payload, occurredAt);
     }
 }

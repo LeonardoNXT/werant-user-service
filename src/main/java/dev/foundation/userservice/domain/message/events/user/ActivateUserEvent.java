@@ -14,21 +14,17 @@ public class ActivateUserEvent extends DomainEvent {
 
     private ActivateUserEvent(
         UUID eventId,
-        String reason,
-        UUID aggregateId,
-        String payload,
-        Date occurredAt
+
+        UUID aggregateId, String payload, Date occurredAt
     ) {
-        super(eventId, aggregateId, payload, eventType, aggregateType, reason, occurredAt);
+        super(eventId, aggregateId, payload, eventType, aggregateType, occurredAt);
     }
 
     public static ActivateUserEvent create(
         UUID eventId,
-        String reason,
-        UUID aggregateId,
-        String payload,
-        Date occurredAt
+
+        UUID aggregateId, String payload, Date occurredAt
     ) {
-        return new ActivateUserEvent(eventId, reason, aggregateId, payload, occurredAt);
+        return new ActivateUserEvent(eventId, aggregateId, payload, occurredAt);
     }
 }

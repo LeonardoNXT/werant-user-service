@@ -13,7 +13,7 @@ public class ChangeEmailEvent extends DomainEvent {
     private final static String aggregateType = AggregateTypeEnum.USER.toString().toLowerCase();
 
     private ChangeEmailEvent(UUID eventId, UUID aggregateId, String payload, Date occurredAt) {
-        super(eventId, aggregateId, payload, eventType, aggregateType, null, occurredAt);
+        super(eventId, aggregateId, payload, eventType, aggregateType, occurredAt);
     }
 
     public static ChangeEmailEvent create(
