@@ -436,7 +436,7 @@ public class UserTest {
 
         Date date = Date.create(NEXT_UPDATE);
 
-        User banned = original.ban("Violation of terms", UUID.randomUUID(), PAYLOAD, date);
+        User banned = original.ban(UUID.randomUUID(), PAYLOAD, date);
 
         assertEquals("banned", banned.status().value());
         assertEquals(date, banned.updatedAt());
@@ -447,7 +447,6 @@ public class UserTest {
         User original = createUser();
 
         User banned = original.ban(
-            "Violation of terms",
             UUID.randomUUID(),
             PAYLOAD,
             Date.create(NEXT_UPDATE)
@@ -462,7 +461,7 @@ public class UserTest {
         UUID eventId = UUID.randomUUID();
         Date date = Date.create(NEXT_UPDATE);
 
-        User banned = createUser().ban("Violation of terms", eventId, PAYLOAD, date);
+        User banned = createUser().ban(eventId, PAYLOAD, date);
 
         assertEquals(1, banned.allDomainEvents().size());
 
@@ -480,7 +479,7 @@ public class UserTest {
 
         Date date = Date.create(NEXT_UPDATE);
 
-        User suspended = original.suspend("Suspicious activity", UUID.randomUUID(), PAYLOAD, date);
+        User suspended = original.suspend(UUID.randomUUID(), PAYLOAD, date);
 
         assertEquals("suspended", suspended.status().value());
         assertEquals(date, suspended.updatedAt());
@@ -491,7 +490,6 @@ public class UserTest {
         User original = createUser();
 
         User suspended = original.suspend(
-            "Suspicious activity",
             UUID.randomUUID(),
             PAYLOAD,
             Date.create(NEXT_UPDATE)
@@ -506,7 +504,7 @@ public class UserTest {
         UUID eventId = UUID.randomUUID();
         Date date = Date.create(NEXT_UPDATE);
 
-        User suspended = createUser().suspend("Suspicious activity", eventId, PAYLOAD, date);
+        User suspended = createUser().suspend(eventId, PAYLOAD, date);
 
         assertEquals(1, suspended.allDomainEvents().size());
 
@@ -516,21 +514,18 @@ public class UserTest {
         assertEquals(PAYLOAD, event.payload());
         assertEquals(eventId, event.eventId());
         assertEquals(suspended.id(), event.aggregateId());
-        assertEquals("Suspicious activity", event.reason());
         assertEquals(date, event.occurredAt());
     }
 
     @Test
     void shouldActivateUser() throws ValueObjectException {
         User original = createUser().suspend(
-            "Temporary suspension",
             UUID.randomUUID(),
             PAYLOAD,
             Date.create(NEXT_UPDATE)
         );
 
         User activated = original.activate(
-            "Suspension removed",
             UUID.randomUUID(),
             PAYLOAD,
             Date.create("2026-12-03T00:00:00Z")
@@ -542,14 +537,12 @@ public class UserTest {
     @Test
     void shouldNotMutateOriginalUserWhenActivating() throws ValueObjectException {
         User original = createUser().suspend(
-            "Temporary suspension",
             UUID.randomUUID(),
             PAYLOAD,
             Date.create(NEXT_UPDATE)
         );
 
         User activated = original.activate(
-            "Suspension removed",
             UUID.randomUUID(),
             PAYLOAD,
             Date.create("2026-12-03T00:00:00Z")
@@ -564,7 +557,7 @@ public class UserTest {
         UUID eventId = UUID.randomUUID();
         Date date = Date.create(NEXT_UPDATE);
 
-        User activated = createUser().activate("Activation", eventId, PAYLOAD, date);
+        User activated = createUser().activate(eventId, PAYLOAD, date);
 
         assertEquals(1, activated.allDomainEvents().size());
 
@@ -574,7 +567,6 @@ public class UserTest {
         assertEquals(PAYLOAD, event.payload());
         assertEquals(eventId, event.eventId());
         assertEquals(activated.id(), event.aggregateId());
-        assertEquals("Activation", event.reason());
         assertEquals(date, event.occurredAt());
     }
 
@@ -584,7 +576,7 @@ public class UserTest {
 
         Date date = Date.create(NEXT_UPDATE);
 
-        User deactivated = original.deactivate("Account closed", UUID.randomUUID(), PAYLOAD, date);
+        User deactivated = original.deactivate(UUID.randomUUID(), PAYLOAD, date);
 
         assertEquals("deactivated", deactivated.status().value());
         assertEquals(date, deactivated.updatedAt());
@@ -595,7 +587,6 @@ public class UserTest {
         User original = createUser();
 
         User deactivated = original.deactivate(
-            "Account closed",
             UUID.randomUUID(),
             PAYLOAD,
             Date.create(NEXT_UPDATE)
@@ -610,7 +601,7 @@ public class UserTest {
         UUID eventId = UUID.randomUUID();
         Date date = Date.create(NEXT_UPDATE);
 
-        User deactivated = createUser().deactivate("Account closed", eventId, PAYLOAD, date);
+        User deactivated = createUser().deactivate(eventId, PAYLOAD, date);
 
         assertEquals(1, deactivated.allDomainEvents().size());
 
@@ -620,7 +611,6 @@ public class UserTest {
         assertEquals(PAYLOAD, event.payload());
         assertEquals(eventId, event.eventId());
         assertEquals(deactivated.id(), event.aggregateId());
-        assertEquals("Account closed", event.reason());
         assertEquals(date, event.occurredAt());
     }
 
@@ -764,7 +754,7 @@ public class UserTest {
         User original = createUser();
 
         User banned =
-            original.ban("Violation", UUID.randomUUID(), PAYLOAD, Date.create(NEXT_UPDATE));
+            original.ban(UUID.randomUUID(), PAYLOAD, Date.create(NEXT_UPDATE));
 
         assertEquals(original.id(), banned.id());
     }

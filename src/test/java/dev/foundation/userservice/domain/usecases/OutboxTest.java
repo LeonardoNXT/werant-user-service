@@ -22,16 +22,15 @@ public class OutboxTest {
         UUID aggregateId,
         String eventType,
         String aggregateType,
-        String reason,
+        String payload,
         Date occurredAt
     ) {
         return new DomainEvent(
             eventId,
             aggregateId,
-            "{}",
+            payload,
             eventType,
             aggregateType,
-            reason,
             occurredAt
         );
     }
@@ -47,7 +46,7 @@ public class OutboxTest {
             aggregateId,
             "user.created",
             "User",
-            "User registration",
+            "{}",
             occurredAt
         );
 
@@ -70,7 +69,7 @@ public class OutboxTest {
             UUID.randomUUID(),
             "user.created",
             "User",
-            "User registration",
+            "{}",
             Date.create(OCCURRED_AT)
         );
 
@@ -88,7 +87,7 @@ public class OutboxTest {
             aggregateId,
             "user.created",
             "User",
-            "User registration",
+            "{}",
             Date.create(OCCURRED_AT)
         );
 
@@ -104,7 +103,7 @@ public class OutboxTest {
             UUID.randomUUID(),
             "user.created",
             "User",
-            "User registration",
+            "{}",
             Date.create(OCCURRED_AT)
         );
 
@@ -120,7 +119,7 @@ public class OutboxTest {
             UUID.randomUUID(),
             "user.created",
             "User",
-            "User registration",
+            "{}",
             Date.create(OCCURRED_AT)
         );
 
@@ -130,19 +129,19 @@ public class OutboxTest {
     }
 
     @Test
-    void shouldPreserveReason() throws ValueObjectException {
+    void shouldPreservePayload() throws ValueObjectException {
         DomainEvent event = createDomainEvent(
             UUID.randomUUID(),
             UUID.randomUUID(),
             "user.created",
             "User",
-            "User registration",
+            "{}",
             Date.create(OCCURRED_AT)
         );
 
         Outbox outbox = Outbox.create(event, Date.create(CREATED_AT));
 
-        assertEquals("User registration", outbox.reason());
+        assertEquals("{}", outbox.payload());
     }
 
     @Test
@@ -154,7 +153,7 @@ public class OutboxTest {
             UUID.randomUUID(),
             "user.created",
             "User",
-            "User registration",
+            "{}",
             occurredAt
         );
 
@@ -172,7 +171,7 @@ public class OutboxTest {
             UUID.randomUUID(),
             "user.created",
             "User",
-            "User registration",
+            "{}",
             Date.create(OCCURRED_AT)
         );
 
@@ -190,7 +189,7 @@ public class OutboxTest {
             UUID.randomUUID(),
             "user.created",
             "User",
-            "User registration",
+            "{}",
             Date.create(OCCURRED_AT)
         );
 
@@ -267,7 +266,7 @@ public class OutboxTest {
             aggregateId,
             "user.created",
             "User",
-            "User registration",
+            "{}",
             occurredAt
         );
 
@@ -277,7 +276,7 @@ public class OutboxTest {
         assertEquals(aggregateId, outbox.aggregateId());
         assertEquals("user.created", outbox.eventType());
         assertEquals("User", outbox.aggregateType());
-        assertEquals("User registration", outbox.reason());
+        assertEquals("{}", outbox.payload());
         assertEquals(occurredAt, outbox.occurredAt());
     }
 
@@ -295,7 +294,7 @@ public class OutboxTest {
         assertEquals(event.aggregateId(), outbox.aggregateId());
         assertEquals(event.eventType(), outbox.eventType());
         assertEquals(event.aggregateType(), outbox.aggregateType());
-        assertEquals(event.reason(), outbox.reason());
+        assertEquals(event.payload(), outbox.payload());
         assertEquals(event.occurredAt(), outbox.occurredAt());
     }
 }

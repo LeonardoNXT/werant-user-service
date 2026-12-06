@@ -31,7 +31,6 @@ public class OutboxCreateServiceTest {
             "{}",
             "user.created",
             "User",
-            "User registration",
             Date.create("2026-12-01T00:00:00Z")
         );
     }
@@ -70,7 +69,6 @@ public class OutboxCreateServiceTest {
             "{}",
             "user.created",
             "User",
-            "User registration",
             occurredAt
         );
 
@@ -83,7 +81,6 @@ public class OutboxCreateServiceTest {
         assertEquals("{}", outbox.payload());
         assertEquals("user.created", outbox.eventType());
         assertEquals("User", outbox.aggregateType());
-        assertEquals("User registration", outbox.reason());
         assertEquals(occurredAt, outbox.occurredAt());
     }
 
