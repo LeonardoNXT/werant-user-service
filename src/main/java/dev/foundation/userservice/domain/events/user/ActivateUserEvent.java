@@ -12,16 +12,23 @@ public class ActivateUserEvent extends DomainEvent {
         EventsEnum.USER_EVENTS_ENUM.ACTIVATE.toString().toLowerCase();
     private final static String aggregateType = AggregateTypeEnum.USER.toString().toLowerCase();
 
-    private ActivateUserEvent(UUID eventId, String reason, UUID aggregateId, Date occurredAt) {
-        super(eventId, aggregateId, eventType, aggregateType, reason, occurredAt);
+    private ActivateUserEvent(
+        UUID eventId,
+        String reason,
+        UUID aggregateId,
+        String payload,
+        Date occurredAt
+    ) {
+        super(eventId, aggregateId, payload, eventType, aggregateType, reason, occurredAt);
     }
 
     public static ActivateUserEvent create(
         UUID eventId,
         String reason,
         UUID aggregateId,
+        String payload,
         Date occurredAt
     ) {
-        return new ActivateUserEvent(eventId, reason, aggregateId, occurredAt);
+        return new ActivateUserEvent(eventId, reason, aggregateId, payload, occurredAt);
     }
 }

@@ -12,11 +12,16 @@ public class ChangeUsernameEvent extends DomainEvent {
         EventsEnum.USER_EVENTS_ENUM.CHANGE_USERNAME.toString().toLowerCase();
     private final static String aggregateType = AggregateTypeEnum.USER.toString().toLowerCase();
 
-    private ChangeUsernameEvent(UUID eventId, UUID aggregateId, Date occurredAt) {
-        super(eventId, aggregateId, eventType, aggregateType, null, occurredAt);
+    private ChangeUsernameEvent(UUID eventId, UUID aggregateId, String payload, Date occurredAt) {
+        super(eventId, aggregateId, payload, eventType, aggregateType, null, occurredAt);
     }
 
-    public static ChangeUsernameEvent create(UUID eventId, UUID aggregateId, Date occurredAt) {
-        return new ChangeUsernameEvent(eventId, aggregateId, occurredAt);
+    public static ChangeUsernameEvent create(
+        UUID eventId,
+        UUID aggregateId,
+        String payload,
+        Date occurredAt
+    ) {
+        return new ChangeUsernameEvent(eventId, aggregateId, payload, occurredAt);
     }
 }

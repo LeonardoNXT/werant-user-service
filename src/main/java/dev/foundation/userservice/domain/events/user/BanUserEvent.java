@@ -12,16 +12,23 @@ public class BanUserEvent extends DomainEvent {
         EventsEnum.USER_EVENTS_ENUM.BAN.toString().toLowerCase();
     private final static String aggregateType = AggregateTypeEnum.USER.toString().toLowerCase();
 
-    private BanUserEvent(UUID eventId, String reason, UUID aggregateId, Date occurredAt) {
-        super(eventId, aggregateId, eventType, aggregateType, reason, occurredAt);
+    private BanUserEvent(
+        UUID eventId,
+        String reason,
+        UUID aggregateId,
+        String payload,
+        Date occurredAt
+    ) {
+        super(eventId, aggregateId, payload, eventType, aggregateType, reason, occurredAt);
     }
 
     public static BanUserEvent create(
         UUID eventId,
         String reason,
         UUID aggregateId,
+        String payload,
         Date occurredAt
     ) {
-        return new BanUserEvent(eventId, reason, aggregateId, occurredAt);
+        return new BanUserEvent(eventId, reason, aggregateId, payload, occurredAt);
     }
 }

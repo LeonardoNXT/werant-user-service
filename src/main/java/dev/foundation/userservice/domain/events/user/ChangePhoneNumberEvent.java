@@ -12,11 +12,21 @@ public class ChangePhoneNumberEvent extends DomainEvent {
         EventsEnum.USER_EVENTS_ENUM.CHANGE_PHONE_NUMBER.toString().toLowerCase();
     private final static String aggregateType = AggregateTypeEnum.USER.toString().toLowerCase();
 
-    private ChangePhoneNumberEvent(UUID eventId, UUID aggregateId, Date occurredAt) {
-        super(eventId, aggregateId, eventType, aggregateType, null, occurredAt);
+    private ChangePhoneNumberEvent(
+        UUID eventId,
+        UUID aggregateId,
+        String payload,
+        Date occurredAt
+    ) {
+        super(eventId, aggregateId, payload, eventType, aggregateType, null, occurredAt);
     }
 
-    public static ChangePhoneNumberEvent create(UUID eventId, UUID aggregateId, Date occurredAt) {
-        return new ChangePhoneNumberEvent(eventId, aggregateId, occurredAt);
+    public static ChangePhoneNumberEvent create(
+        UUID eventId,
+        UUID aggregateId,
+        String payload,
+        Date occurredAt
+    ) {
+        return new ChangePhoneNumberEvent(eventId, aggregateId, payload, occurredAt);
     }
 }

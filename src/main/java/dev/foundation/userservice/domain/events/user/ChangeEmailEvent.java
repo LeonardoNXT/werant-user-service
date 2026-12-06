@@ -12,11 +12,16 @@ public class ChangeEmailEvent extends DomainEvent {
         EventsEnum.USER_EVENTS_ENUM.CHANGE_EMAIL.toString().toLowerCase();
     private final static String aggregateType = AggregateTypeEnum.USER.toString().toLowerCase();
 
-    private ChangeEmailEvent(UUID eventId, UUID aggregateId, Date occurredAt) {
-        super(eventId, aggregateId, eventType, aggregateType, null, occurredAt);
+    private ChangeEmailEvent(UUID eventId, UUID aggregateId, String payload, Date occurredAt) {
+        super(eventId, aggregateId, payload, eventType, aggregateType, null, occurredAt);
     }
 
-    public static ChangeEmailEvent create(UUID eventId, UUID aggregateId, Date occurredAt) {
-        return new ChangeEmailEvent(eventId, aggregateId, occurredAt);
+    public static ChangeEmailEvent create(
+        UUID eventId,
+        UUID aggregateId,
+        String payload,
+        Date occurredAt
+    ) {
+        return new ChangeEmailEvent(eventId, aggregateId, payload, occurredAt);
     }
 }
