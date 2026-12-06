@@ -118,7 +118,7 @@ public class User extends AggregateRoot {
         );
     }
 
-    public User changeEmail(Email email, UUID eventId, Date date) {
+    public User changeEmail(Email email, UUID eventId, String payload, Date date) {
         User user = new User(
             this.id,
             this.name,
@@ -134,11 +134,16 @@ public class User extends AggregateRoot {
             this.createdAt,
             date
         );
-        user.addDomainEvents(ChangeEmailEvent.create(eventId, user.id(), date));
+        user.addDomainEvents(ChangeEmailEvent.create(eventId, user.id(), payload, date));
         return user;
     }
 
-    public User changePhoneNumber(PhoneNumber phoneNumber, UUID eventId, Date date) {
+    public User changePhoneNumber(
+        PhoneNumber phoneNumber,
+        UUID eventId,
+        String payload,
+        Date date
+    ) {
         User user = new User(
             this.id,
             this.name,
@@ -154,7 +159,7 @@ public class User extends AggregateRoot {
             this.createdAt,
             date
         );
-        user.addDomainEvents(ChangePhoneNumberEvent.create(eventId, user.id(), date));
+        user.addDomainEvents(ChangePhoneNumberEvent.create(eventId, user.id(), payload, date));
         return user;
     }
 
@@ -178,7 +183,7 @@ public class User extends AggregateRoot {
         return user;
     }
 
-    public User changeUsername(Username username, UUID eventId, Date date) {
+    public User changeUsername(Username username, UUID eventId, String payload, Date date) {
         User user = new User(
             this.id,
             this.name,
@@ -194,11 +199,16 @@ public class User extends AggregateRoot {
             this.createdAt,
             date
         );
-        user.addDomainEvents(ChangeUsernameEvent.create(eventId, user.id(), date));
+        user.addDomainEvents(ChangeUsernameEvent.create(eventId, user.id(), payload, date));
         return user;
     }
 
-    public User ban(String reason, UUID eventId, Date date) throws ValueObjectException {
+    public User ban(
+        String reason,
+        UUID eventId,
+        String payload,
+        Date date
+    ) throws ValueObjectException {
         User user = new User(
             this.id,
             this.name,
@@ -214,11 +224,16 @@ public class User extends AggregateRoot {
             createdAt,
             date
         );
-        user.addDomainEvents(BanUserEvent.create(eventId, reason, user.id(), date));
+        user.addDomainEvents(BanUserEvent.create(eventId, reason, user.id(), payload, date));
         return user;
     }
 
-    public User suspend(String reason, UUID eventId, Date date) throws ValueObjectException {
+    public User suspend(
+        String reason,
+        UUID eventId,
+        String payload,
+        Date date
+    ) throws ValueObjectException {
         User user = new User(
             this.id,
             this.name,
@@ -234,11 +249,16 @@ public class User extends AggregateRoot {
             createdAt,
             date
         );
-        user.addDomainEvents(SuspendUserEvent.create(eventId, reason, user.id(), date));
+        user.addDomainEvents(SuspendUserEvent.create(eventId, reason, user.id(), payload, date));
         return user;
     }
 
-    public User activate(String reason, UUID eventId, Date date) throws ValueObjectException {
+    public User activate(
+        String reason,
+        UUID eventId,
+        String payload,
+        Date date
+    ) throws ValueObjectException {
         User user = new User(
             this.id,
             this.name,
@@ -254,11 +274,16 @@ public class User extends AggregateRoot {
             createdAt,
             date
         );
-        user.addDomainEvents(ActivateUserEvent.create(eventId, reason, user.id(), date));
+        user.addDomainEvents(ActivateUserEvent.create(eventId, reason, user.id(), payload, date));
         return user;
     }
 
-    public User deactivate(String reason, UUID eventId, Date date) throws ValueObjectException {
+    public User deactivate(
+        String reason,
+        UUID eventId,
+        String payload,
+        Date date
+    ) throws ValueObjectException {
         User user = new User(
             this.id,
             this.name,
@@ -274,7 +299,7 @@ public class User extends AggregateRoot {
             createdAt,
             date
         );
-        user.addDomainEvents(DeactivateUserEvent.create(eventId, reason, user.id(), date));
+        user.addDomainEvents(DeactivateUserEvent.create(eventId, reason, user.id(), payload, date));
         return user;
     }
 
