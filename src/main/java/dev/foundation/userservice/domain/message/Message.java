@@ -4,14 +4,14 @@ import dev.foundation.userservice.domain.value_objects.Date;
 
 import java.util.UUID;
 
-public class Message {
-    protected final UUID eventId;
-    protected final UUID aggregateId;
-    protected final String eventType;
-    protected final String aggregateType;
-    protected final String payload;
-    protected final String reason;
-    protected final Date occurredAt;
+public abstract class Message {
+    private final UUID eventId;
+    private final UUID aggregateId;
+    private final String eventType;
+    private final String aggregateType;
+    private final String payload;
+    private final String reason;
+    private final Date occurredAt;
 
     protected Message(
         UUID eventId,
@@ -30,4 +30,33 @@ public class Message {
         this.reason = reason;
         this.occurredAt = occurredAt;
     }
+
+    public UUID eventId() {
+        return this.eventId;
+    }
+
+    public UUID aggregateId() {
+        return this.aggregateId;
+    }
+
+    public String eventType() {
+        return this.eventType;
+    }
+
+    public String aggregateType() {
+        return this.aggregateType;
+    }
+
+    public String payload() {
+        return this.payload;
+    }
+
+    public String reason() {
+        return this.reason;
+    }
+
+    public Date occurredAt() {
+        return this.occurredAt;
+    }
+
 }
