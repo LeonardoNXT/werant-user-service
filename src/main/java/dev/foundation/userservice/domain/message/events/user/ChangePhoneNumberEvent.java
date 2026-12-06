@@ -1,4 +1,4 @@
-package dev.foundation.userservice.domain.events.user;
+package dev.foundation.userservice.domain.message.events.user;
 
 import dev.foundation.userservice.domain.enums.AggregateTypeEnum;
 import dev.foundation.userservice.domain.enums.EventsEnum;
@@ -18,7 +18,7 @@ public class ChangePhoneNumberEvent extends DomainEvent {
         String payload,
         Date occurredAt
     ) {
-        super(eventId, aggregateId, payload, eventType, aggregateType, null, occurredAt);
+        super(eventId, aggregateId, payload, eventType, aggregateType, occurredAt);
     }
 
     public static ChangePhoneNumberEvent create(

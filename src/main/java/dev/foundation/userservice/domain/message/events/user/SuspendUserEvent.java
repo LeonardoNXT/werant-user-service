@@ -1,4 +1,4 @@
-package dev.foundation.userservice.domain.events.user;
+package dev.foundation.userservice.domain.message.events.user;
 
 import dev.foundation.userservice.domain.enums.AggregateTypeEnum;
 import dev.foundation.userservice.domain.enums.EventsEnum;
@@ -7,21 +7,21 @@ import dev.foundation.userservice.domain.value_objects.Date;
 
 import java.util.UUID;
 
-public class ChangeEmailEvent extends DomainEvent {
+public class SuspendUserEvent extends DomainEvent {
     private final static String eventType =
-        EventsEnum.USER_EVENTS_ENUM.CHANGE_EMAIL.toString().toLowerCase();
+        EventsEnum.USER_EVENTS_ENUM.SUSPEND.toString().toLowerCase();
     private final static String aggregateType = AggregateTypeEnum.USER.toString().toLowerCase();
 
-    private ChangeEmailEvent(UUID eventId, UUID aggregateId, String payload, Date occurredAt) {
-        super(eventId, aggregateId, payload, eventType, aggregateType, null, occurredAt);
+    private SuspendUserEvent(UUID eventId, UUID aggregateId, String payload, Date occurredAt) {
+        super(eventId, aggregateId, payload, eventType, aggregateType, occurredAt);
     }
 
-    public static ChangeEmailEvent create(
+    public static SuspendUserEvent create(
         UUID eventId,
         UUID aggregateId,
         String payload,
         Date occurredAt
     ) {
-        return new ChangeEmailEvent(eventId, aggregateId, payload, occurredAt);
+        return new SuspendUserEvent(eventId, aggregateId, payload, occurredAt);
     }
 }

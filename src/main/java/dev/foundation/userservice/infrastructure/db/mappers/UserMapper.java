@@ -30,7 +30,6 @@ public class UserMapper {
             Name name = Name.create(entity.getName());
             Username username = Username.create(entity.getUsername());
             Email email = Email.create(entity.getEmail());
-            PhoneNumber phoneNumber = PhoneNumber.create(entity.getPhoneNumber());
             HashedPassword password = HashedPassword.create(entity.getPassword());
             UserStatus status = UserStatus.create(entity.getStatus());
             UserVersion version = UserVersion.create(entity.getVersion());
@@ -63,7 +62,7 @@ public class UserMapper {
                 status,
                 email,
                 version,
-                phoneNumber,
+                null,
                 password,
                 entity.getProfilePictureId(),
                 entity.isEmailVerified(),

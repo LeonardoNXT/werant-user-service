@@ -20,19 +20,28 @@ import java.util.Optional;
 @RequestMapping("/users")
 @RequiredArgsConstructor
 public class UserController {
-	private final RegisterUsecase registerUsecase;
+    private final RegisterUsecase registerUsecase;
 
-	@PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-	public ResponseEntity<RegisterOutputDto> createUser(@Valid @RequestBody RequestRegisterUserDto requestRegisterUserDto) throws SystemException {
-		RegisterInputDto input = new RegisterInputDto(requestRegisterUserDto.name(),requestRegisterUserDto.username(),requestRegisterUserDto.email(), Optional.ofNullable(requestRegisterUserDto.phoneNumber()), requestRegisterUserDto.password(), false,false);
-		RegisterOutputDto registerOutputDto = this.registerUsecase.execute(input);
+    @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces =
+        MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<RegisterOutputDto> createUser(@Valid @RequestBody RequestRegisterUserDto requestRegisterUserDto) throws SystemException {
+        RegisterInputDto input = new RegisterInputDto(
+            requestRegisterUserDto.name(),
+            requestRegisterUserDto.username(),
+            requestRegisterUserDto.email(),
+            Optional.ofNullable(requestRegisterUserDto.phoneNumber()),
+            requestRegisterUserDto.password(),
+            false,
+            false
+        );
+        RegisterOutputDto registerOutputDto = this.registerUsecase.execute(input);
 
-		return ResponseEntity.status(HttpStatus.CREATED).body(registerOutputDto);
-	}
+        return ResponseEntity.status(HttpStatus.CREATED).body(registerOutputDto);
+    }
 
-    @PatchMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Void> changeUserStatus(@Valid @ResponseBody RequestChangeUserStatusDto requestChangeUserStatusDto) throws SystemException {
-
+    @PatchMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces =
+        MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Void> changeUserStatus(@Valid @RequestBody RequestChangeUserStatusDto requestChangeUserStatusDto) throws SystemException {
         return null;
     }
 }

@@ -28,9 +28,9 @@ public class OutboxCreateServiceTest {
         return new DomainEvent(
             UUID.randomUUID(),
             UUID.randomUUID(),
+            "{}",
             "user.created",
             "User",
-            "User registration",
             Date.create("2026-12-01T00:00:00Z")
         );
     }
@@ -66,9 +66,9 @@ public class OutboxCreateServiceTest {
         DomainEvent event = new DomainEvent(
             eventId,
             aggregateId,
+            "{}",
             "user.created",
             "User",
-            "User registration",
             occurredAt
         );
 
@@ -78,9 +78,9 @@ public class OutboxCreateServiceTest {
 
         assertEquals(eventId, outbox.eventId());
         assertEquals(aggregateId, outbox.aggregateId());
+        assertEquals("{}", outbox.payload());
         assertEquals("user.created", outbox.eventType());
         assertEquals("User", outbox.aggregateType());
-        assertEquals("User registration", outbox.reason());
         assertEquals(occurredAt, outbox.occurredAt());
     }
 
