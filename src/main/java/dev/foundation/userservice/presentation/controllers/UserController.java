@@ -8,7 +8,6 @@ import dev.foundation.userservice.presentation.dtos.RequestChangeUserStatusDto;
 import dev.foundation.userservice.presentation.dtos.RequestRegisterUserDto;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.apache.coyote.Response;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
