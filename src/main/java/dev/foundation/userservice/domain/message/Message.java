@@ -13,7 +13,6 @@ public class Message {
     protected final String payload;
     protected final String reason;
     protected final Date occurredAt;
-v
 
     protected Message(
         UUID eventId,

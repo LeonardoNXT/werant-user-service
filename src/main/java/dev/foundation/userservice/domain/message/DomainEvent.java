@@ -10,12 +10,13 @@ public class DomainEvent extends Message {
     public DomainEvent(
         UUID eventId,
         UUID aggregateId,
+        String payload,
         String eventType,
         String aggregateType,
         String reason,
         Date occurredAt
     ) {
-        super(eventId, aggregateId, eventType, aggregateType, reason, occurredAt);
+        super(eventId, aggregateId, eventType, aggregateType, payload, reason, occurredAt);
     }
 
     public UUID eventId() {
