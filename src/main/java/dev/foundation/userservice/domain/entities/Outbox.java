@@ -1,11 +1,7 @@
 package dev.foundation.userservice.domain.entities;
 
-import dev.foundation.userservice.domain.message.DomainEvent;
 import dev.foundation.userservice.domain.message.Message;
 import dev.foundation.userservice.domain.value_objects.Date;
-
-import java.util.Optional;
-import java.util.UUID;
 
 public class Outbox extends Message {
     private final int retryLimit = 5;
