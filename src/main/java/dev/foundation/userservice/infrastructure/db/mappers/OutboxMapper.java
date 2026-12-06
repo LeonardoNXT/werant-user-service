@@ -1,6 +1,5 @@
 package dev.foundation.userservice.infrastructure.db.mappers;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.foundation.userservice.domain.entities.Outbox;
 import dev.foundation.userservice.infrastructure.db.entities.OutboxEntity;
 
