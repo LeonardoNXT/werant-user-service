@@ -21,7 +21,6 @@ public class Outbox extends Message {
             message.eventType(),
             message.aggregateType(),
             message.payload(),
-            message.reason(),
             message.occurredAt()
         );
         this.createdAt = date;
