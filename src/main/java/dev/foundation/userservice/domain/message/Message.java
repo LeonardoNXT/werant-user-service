@@ -2,7 +2,6 @@ package dev.foundation.userservice.domain.message;
 
 import dev.foundation.userservice.domain.value_objects.Date;
 
-import java.util.Optional;
 import java.util.UUID;
 
 public class Message {

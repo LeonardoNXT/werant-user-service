@@ -1,7 +1,6 @@
 package dev.foundation.userservice.domain.message;
 
 import dev.foundation.userservice.domain.value_objects.Date;
-import io.lettuce.core.models.command.CommandDetail;
 
 import java.util.UUID;
 
