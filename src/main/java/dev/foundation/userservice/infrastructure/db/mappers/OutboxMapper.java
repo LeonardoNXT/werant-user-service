@@ -5,7 +5,6 @@ import dev.foundation.userservice.domain.entities.Outbox;
 import dev.foundation.userservice.infrastructure.db.entities.OutboxEntity;
 
 public class OutboxMapper {
-    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
     public static OutboxEntity toOrm(Outbox outbox) {
         return OutboxEntity
