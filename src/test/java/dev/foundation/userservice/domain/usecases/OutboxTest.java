@@ -1,7 +1,7 @@
 package dev.foundation.userservice.domain.usecases;
 
 import dev.foundation.userservice.domain.entities.Outbox;
-import dev.foundation.userservice.domain.events.user.CreateUserEvent;
+import dev.foundation.userservice.domain.message.events.user.CreateUserEvent;
 import dev.foundation.userservice.domain.message.DomainEvent;
 import dev.foundation.userservice.domain.message.Message;
 import dev.foundation.userservice.domain.value_objects.Date;
@@ -25,7 +25,15 @@ public class OutboxTest {
         String reason,
         Date occurredAt
     ) {
-        return new DomainEvent(eventId, aggregateId, "{}", eventType, aggregateType, reason, occurredAt);
+        return new DomainEvent(
+            eventId,
+            aggregateId,
+            "{}",
+            eventType,
+            aggregateType,
+            reason,
+            occurredAt
+        );
     }
 
     private Outbox createOutbox() throws ValueObjectException {

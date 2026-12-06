@@ -49,7 +49,7 @@ public class ChangeStatusUsecase implements Usecase<ChangeStatusInput, Void> {
                 () -> {
 
                     Optional<User> user =
-                        this.userCommandRepository.findById(UUID.fromString(input.userId()));
+                        this.userCommandRepository.findById(UUID.fromString(input.affectedUserId()));
 
                     if (user.isEmpty()) {
                         throw new ApplicationException(

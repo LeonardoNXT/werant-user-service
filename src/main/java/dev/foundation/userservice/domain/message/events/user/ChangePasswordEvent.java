@@ -1,4 +1,4 @@
-package dev.foundation.userservice.domain.events.user;
+package dev.foundation.userservice.domain.message.events.user;
 
 import dev.foundation.userservice.domain.enums.AggregateTypeEnum;
 import dev.foundation.userservice.domain.enums.EventsEnum;
@@ -7,16 +7,16 @@ import dev.foundation.userservice.domain.value_objects.Date;
 
 import java.util.UUID;
 
-public class CreateUserEvent extends DomainEvent {
+public class ChangePasswordEvent extends DomainEvent {
     private final static String eventType =
-        EventsEnum.USER_EVENTS_ENUM.CREATE.toString().toLowerCase();
+        EventsEnum.USER_EVENTS_ENUM.CHANGE_PASSWORD.toString().toLowerCase();
     private final static String aggregateType = AggregateTypeEnum.USER.toString().toLowerCase();
 
-    private CreateUserEvent(UUID eventId, UUID aggregateId, Date occurredAt) {
+    private ChangePasswordEvent(UUID eventId, UUID aggregateId, Date occurredAt) {
         super(eventId, aggregateId, null, eventType, aggregateType, null, occurredAt);
     }
 
-    public static CreateUserEvent create(UUID eventId, UUID aggregateId, Date occurredAt) {
-        return new CreateUserEvent(eventId, aggregateId, occurredAt);
+    public static ChangePasswordEvent create(UUID eventId, UUID aggregateId, Date occurredAt) {
+        return new ChangePasswordEvent(eventId, aggregateId, occurredAt);
     }
 }

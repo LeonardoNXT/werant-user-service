@@ -1,4 +1,4 @@
-package dev.foundation.userservice.domain.events.user;
+package dev.foundation.userservice.domain.message.events.user;
 
 import dev.foundation.userservice.domain.enums.AggregateTypeEnum;
 import dev.foundation.userservice.domain.enums.EventsEnum;

@@ -1,4 +1,4 @@
-package dev.foundation.userservice.domain.events.user;
+package dev.foundation.userservice.domain.message.events.user;
 
 import dev.foundation.userservice.domain.enums.AggregateTypeEnum;
 import dev.foundation.userservice.domain.enums.EventsEnum;
@@ -7,26 +7,28 @@ import dev.foundation.userservice.domain.value_objects.Date;
 
 import java.util.UUID;
 
-public class ChangePhoneNumberEvent extends DomainEvent {
+public class ActivateUserEvent extends DomainEvent {
     private final static String eventType =
-        EventsEnum.USER_EVENTS_ENUM.CHANGE_PHONE_NUMBER.toString().toLowerCase();
+        EventsEnum.USER_EVENTS_ENUM.ACTIVATE.toString().toLowerCase();
     private final static String aggregateType = AggregateTypeEnum.USER.toString().toLowerCase();
 
-    private ChangePhoneNumberEvent(
+    private ActivateUserEvent(
         UUID eventId,
+        String reason,
         UUID aggregateId,
         String payload,
         Date occurredAt
     ) {
-        super(eventId, aggregateId, payload, eventType, aggregateType, null, occurredAt);
+        super(eventId, aggregateId, payload, eventType, aggregateType, reason, occurredAt);
     }
 
-    public static ChangePhoneNumberEvent create(
+    public static ActivateUserEvent create(
         UUID eventId,
+        String reason,
         UUID aggregateId,
         String payload,
         Date occurredAt
     ) {
-        return new ChangePhoneNumberEvent(eventId, aggregateId, payload, occurredAt);
+        return new ActivateUserEvent(eventId, reason, aggregateId, payload, occurredAt);
     }
 }

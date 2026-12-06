@@ -1,8 +1,8 @@
 package dev.foundation.userservice.domain.usecases;
 
 import dev.foundation.userservice.domain.entities.User;
-import dev.foundation.userservice.domain.events.user.*;
 import dev.foundation.userservice.domain.message.DomainEvent;
+import dev.foundation.userservice.domain.message.events.user.*;
 import dev.foundation.userservice.domain.value_objects.*;
 import dev.foundation.userservice.errors.ValueObjectException;
 import org.junit.jupiter.api.Test;
@@ -236,7 +236,8 @@ public class UserTest {
         UUID eventId = UUID.randomUUID();
         Date date = Date.create(NEXT_UPDATE);
 
-        User updated = createUser().changeEmail(Email.create("new@email.com"), eventId, PAYLOAD, date);
+        User updated =
+            createUser().changeEmail(Email.create("new@email.com"), eventId, PAYLOAD, date);
 
         assertEquals(1, updated.allDomainEvents().size());
 
@@ -311,8 +312,12 @@ public class UserTest {
         UUID eventId = UUID.randomUUID();
         Date date = Date.create(NEXT_UPDATE);
 
-        User updated =
-            createUser().changePhoneNumber(PhoneNumber.create("21979818980"), eventId, PAYLOAD, date);
+        User updated = createUser().changePhoneNumber(
+            PhoneNumber.create("21979818980"),
+            eventId,
+            PAYLOAD,
+            date
+        );
 
         assertEquals(1, updated.allDomainEvents().size());
 
@@ -411,7 +416,8 @@ public class UserTest {
         UUID eventId = UUID.randomUUID();
         Date date = Date.create(NEXT_UPDATE);
 
-        User updated = createUser().changeUsername(Username.create("newuserx"), eventId, PAYLOAD, date);
+        User updated =
+            createUser().changeUsername(Username.create("newuserx"), eventId, PAYLOAD, date);
 
         assertEquals(1, updated.allDomainEvents().size());
 
@@ -440,8 +446,12 @@ public class UserTest {
     void shouldNotMutateOriginalUserWhenBanning() throws ValueObjectException {
         User original = createUser();
 
-        User banned =
-            original.ban("Violation of terms", UUID.randomUUID(), PAYLOAD, Date.create(NEXT_UPDATE));
+        User banned = original.ban(
+            "Violation of terms",
+            UUID.randomUUID(),
+            PAYLOAD,
+            Date.create(NEXT_UPDATE)
+        );
 
         assertEquals("active", original.status().value());
         assertEquals("banned", banned.status().value());
@@ -480,8 +490,12 @@ public class UserTest {
     void shouldNotMutateOriginalUserWhenSuspending() throws ValueObjectException {
         User original = createUser();
 
-        User suspended =
-            original.suspend("Suspicious activity", UUID.randomUUID(), PAYLOAD, Date.create(NEXT_UPDATE));
+        User suspended = original.suspend(
+            "Suspicious activity",
+            UUID.randomUUID(),
+            PAYLOAD,
+            Date.create(NEXT_UPDATE)
+        );
 
         assertEquals("active", original.status().value());
         assertEquals("suspended", suspended.status().value());
@@ -580,8 +594,12 @@ public class UserTest {
     void shouldNotMutateOriginalUserWhenDeactivating() throws ValueObjectException {
         User original = createUser();
 
-        User deactivated =
-            original.deactivate("Account closed", UUID.randomUUID(), PAYLOAD, Date.create(NEXT_UPDATE));
+        User deactivated = original.deactivate(
+            "Account closed",
+            UUID.randomUUID(),
+            PAYLOAD,
+            Date.create(NEXT_UPDATE)
+        );
 
         assertEquals("active", original.status().value());
         assertEquals("deactivated", deactivated.status().value());
@@ -745,7 +763,8 @@ public class UserTest {
     void shouldPreserveUserIdWhenChangingStatus() throws ValueObjectException {
         User original = createUser();
 
-        User banned = original.ban("Violation", UUID.randomUUID(), PAYLOAD, Date.create(NEXT_UPDATE));
+        User banned =
+            original.ban("Violation", UUID.randomUUID(), PAYLOAD, Date.create(NEXT_UPDATE));
 
         assertEquals(original.id(), banned.id());
     }

@@ -1,4 +1,4 @@
-package dev.foundation.userservice.domain.events.user;
+package dev.foundation.userservice.domain.message.events.user;
 
 import dev.foundation.userservice.domain.enums.AggregateTypeEnum;
 import dev.foundation.userservice.domain.enums.EventsEnum;
@@ -7,12 +7,12 @@ import dev.foundation.userservice.domain.value_objects.Date;
 
 import java.util.UUID;
 
-public class SuspendUserEvent extends DomainEvent {
+public class BanUserEvent extends DomainEvent {
     private final static String eventType =
-        EventsEnum.USER_EVENTS_ENUM.SUSPEND.toString().toLowerCase();
+        EventsEnum.USER_EVENTS_ENUM.BAN.toString().toLowerCase();
     private final static String aggregateType = AggregateTypeEnum.USER.toString().toLowerCase();
 
-    private SuspendUserEvent(
+    private BanUserEvent(
         UUID eventId,
         String reason,
         UUID aggregateId,
@@ -22,13 +22,13 @@ public class SuspendUserEvent extends DomainEvent {
         super(eventId, aggregateId, payload, eventType, aggregateType, reason, occurredAt);
     }
 
-    public static SuspendUserEvent create(
+    public static BanUserEvent create(
         UUID eventId,
         String reason,
         UUID aggregateId,
         String payload,
         Date occurredAt
     ) {
-        return new SuspendUserEvent(eventId, reason, aggregateId, payload, occurredAt);
+        return new BanUserEvent(eventId, reason, aggregateId, payload, occurredAt);
     }
 }
