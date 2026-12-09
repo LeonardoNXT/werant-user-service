@@ -1,4 +1,4 @@
-package dev.foundation.userservice.application.commands.user.register;
+package dev.foundation.userservice.application.commands.user.register.create_user;
 
 import dev.foundation.userservice.application.Usecase;
 import dev.foundation.userservice.application.commands.user.register.helpers.ValidatedInput;
@@ -19,13 +19,13 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-public class RegisterUsecase implements Usecase<RegisterInputDto, RegisterOutputDto> {
+public class CreateUserUsecase implements Usecase<CreateUserInputDto, CreateUserOutputDto> {
     private final UserCommandRepositoryPort userCommandRepositoryPort;
     private final IdGeneratorPort idGeneratorPort;
     private final PasswordHasherPort passwordHasherPort;
     private final ClockPort clockPort;
 
-    private RegisterUsecase(
+    private CreateUserUsecase(
         UserCommandRepositoryPort userCommandRepositoryPort,
         PasswordHasherPort passwordHasherPort,
         IdGeneratorPort idGeneratorPort,
@@ -37,13 +37,13 @@ public class RegisterUsecase implements Usecase<RegisterInputDto, RegisterOutput
         this.clockPort = clockPort;
     }
 
-    public static RegisterUsecase create(
+    public static CreateUserUsecase create(
         UserCommandRepositoryPort userCommandRepositoryPort,
         PasswordHasherPort passwordHasherPort,
         IdGeneratorPort idGeneratorPort,
         ClockPort clockPort
     ) {
-        return new RegisterUsecase(
+        return new CreateUserUsecase(
             userCommandRepositoryPort,
             passwordHasherPort,
             idGeneratorPort,
@@ -51,7 +51,7 @@ public class RegisterUsecase implements Usecase<RegisterInputDto, RegisterOutput
         );
     }
 
-    public RegisterOutputDto execute(RegisterInputDto input) throws SystemException {
+    public CreateUserOutputDto execute(CreateUserInputDto input) throws SystemException {
 
         ValidatedInput validatedInput = this.validateInput(
             input.name(),
@@ -72,15 +72,15 @@ public class RegisterUsecase implements Usecase<RegisterInputDto, RegisterOutput
             throw new ApplicationException(
                 "No events found. Event generation is required to execute the registration " +
                     "usecase.",
-                RegisterUsecase.class.getSimpleName(),
-                "System Exception",
+                CreateUserUsecase.class.getSimpleName(),
+                "INTERNAL",
                 ExceptionType.INTERNAL_SERVER_ERROR
             );
         }
 
         userCommandRepositoryPort.persist(user, outboxCreateOutput);
 
-        return new RegisterOutputDto(
+        return new CreateUserOutputDto(
             user.id().toString(),
             user.email().value(),
             user.status().value()
@@ -103,7 +103,7 @@ public class RegisterUsecase implements Usecase<RegisterInputDto, RegisterOutput
                 inputPhoneNumber.isPresent() ? PhoneNumber.create(inputPhoneNumber.get()) : null;
             return new ValidatedInput(name, username, email, phoneNumber, password);
         } catch (ValueObjectException e) {
-            throw e.at(RegisterUsecase.class.getSimpleName());
+            throw e.at(CreateUserUsecase.class.getSimpleName());
         }
     }
 
