@@ -48,24 +48,11 @@ public class UserQueryRepository extends Repository implements UserQueryReposito
                 null ? Optional.empty() : Optional.of(UserCredentialMapper.toReadModel(projection));
 
         } catch (NonUniqueResultException e) {
-            throw exception(
-                "Multiple users found for a unique email",
-                "DATA_INTEGRITY_VIOLATION",
-                500
-            );
+            throw exception(e.getMessage(), "DATA_INTEGRITY_VIOLATION", 500);
         } catch (QueryTimeoutException e) {
-            throw exception("User credentials query timed out", "QUERY_TIMEOUT", 503);
+            throw exception(e.getMessage(), "QUERY_TIMEOUT", 503);
         } catch (PersistenceException e) {
-            throw exception("Failed to retrieve user credentials", "INTERNAL", 500);
+            throw exception(e.getMessage(), "INTERNAL", 500);
         }
-    }
-
-    private InfrastructureException exception(String message, String violation, int code) {
-        return new InfrastructureException(
-            message,
-            UserQueryRepository.class.getSimpleName(),
-            violation,
-            code
-        );
     }
 }
