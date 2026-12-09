@@ -1,4 +1,5 @@
 package dev.foundation.userservice.domain.value_objects;
+
 import dev.foundation.userservice.domain.pattern.PasswordPattern;
 import dev.foundation.userservice.errors.ValueObjectException;
 
@@ -11,7 +12,7 @@ public final class Password {
 
     public static Password create(String password) throws ValueObjectException {
         if (password == null || !PasswordPattern.PATTERN.matcher(password).matches()) {
-            throw new ValueObjectException("Invalid password.", Password.class.getSimpleName(), "Invalid Argument");
+            throw new ValueObjectException("Invalid password.", Password.class.getSimpleName());
         }
 
         return new Password(password);
@@ -22,14 +23,16 @@ public final class Password {
     }
 
     @Override
-    public boolean equals(Object o){
-        if(this == o) return true;
-        if(!(o instanceof Password passwordVo))return false;
+    public boolean equals(Object o) {
+        if (this == o)
+            return true;
+        if (!(o instanceof Password passwordVo))
+            return false;
         return this.password.equals(passwordVo.value());
     }
 
     @Override
-    public int hashCode(){
+    public int hashCode() {
         return this.password.hashCode();
     }
 }

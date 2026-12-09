@@ -4,44 +4,46 @@ import dev.foundation.userservice.domain.pattern.PhoneNumberPattern;
 import dev.foundation.userservice.errors.ValueObjectException;
 
 public final class PhoneNumber {
-	private final String phoneNumber;
+    private final String phoneNumber;
 
-	private PhoneNumber(String phoneNumber){
-		this.phoneNumber = phoneNumber;
-	}
+    private PhoneNumber(String phoneNumber) {
+        this.phoneNumber = phoneNumber;
+    }
 
-	public static PhoneNumber create(String phoneNumber) throws ValueObjectException{
+    public static PhoneNumber create(String phoneNumber) throws ValueObjectException {
 
-		if(phoneNumber == null || phoneNumber.isBlank()){
-			throw exception("Phone number cannot be null or empty.");
-		}
+        if (phoneNumber == null || phoneNumber.isBlank()) {
+            throw exception("Phone number cannot be null or empty.");
+        }
 
-		String trimmedPhoneNumber = phoneNumber.trim();
+        String trimmedPhoneNumber = phoneNumber.trim();
 
-		if(!PhoneNumberPattern.PATTERN.matcher(trimmedPhoneNumber).matches()){
-			throw exception("The input must match the required format.");
-		}
+        if (!PhoneNumberPattern.PATTERN.matcher(trimmedPhoneNumber).matches()) {
+            throw exception("The input must match the required format.");
+        }
 
-		return new PhoneNumber(trimmedPhoneNumber);
-	}
+        return new PhoneNumber(trimmedPhoneNumber);
+    }
 
-	public String value(){
-		return this.phoneNumber;
-	}
+    private static ValueObjectException exception(String message) {
+        return new ValueObjectException(message, PhoneNumber.class.getSimpleName());
+    }
 
-	@Override
-	public boolean equals(Object o){
-		if(this == o) return true;
-		if(!(o instanceof PhoneNumber PN)) return false;
-		return this.value().equals(PN.phoneNumber);
-	}
+    public String value() {
+        return this.phoneNumber;
+    }
 
-	@Override
-	public int hashCode(){
-		return this.value().hashCode();
-	}
+    @Override
+    public boolean equals(Object o) {
+        if (this == o)
+            return true;
+        if (!(o instanceof PhoneNumber PN))
+            return false;
+        return this.value().equals(PN.phoneNumber);
+    }
 
-	private static ValueObjectException exception(String message) {
-		return new ValueObjectException(message, PhoneNumber.class.getSimpleName(), "Invalid Argument");
-	}
+    @Override
+    public int hashCode() {
+        return this.value().hashCode();
+    }
 }
