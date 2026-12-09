@@ -1,6 +1,6 @@
 package dev.foundation.userservice.presentation.config.application;
 
-import dev.foundation.userservice.application.commands.user.changeStatus.ChangeStatusUsecase;
+import dev.foundation.userservice.application.commands.user.change_status.ChangeStatusUsecase;
 import dev.foundation.userservice.application.commands.user.register.RegisterUsecase;
 import dev.foundation.userservice.application.ports.*;
 import org.springframework.context.annotation.Bean;
