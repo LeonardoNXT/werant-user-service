@@ -1,4 +1,4 @@
-package dev.foundation.userservice.application.commands.user.changeStatus;
+package dev.foundation.userservice.application.commands.user.change_status;
 
 import dev.foundation.userservice.application.Usecase;
 import dev.foundation.userservice.application.commands.retry.OptimisticLockingRetry;
