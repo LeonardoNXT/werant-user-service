@@ -1,0 +1,29 @@
+package dev.foundation.userservice.infrastructure.db.mappers.projections.user;
+
+import dev.foundation.userservice.application.query.user.read_models.UserCredentialReadModel;
+import dev.foundation.userservice.domain.value_objects.Email;
+import dev.foundation.userservice.domain.value_objects.HashedPassword;
+import dev.foundation.userservice.domain.value_objects.Name;
+import dev.foundation.userservice.domain.value_objects.UserStatus;
+import dev.foundation.userservice.errors.ValueObjectException;
+import dev.foundation.userservice.infrastructure.db.projections.user.UserCredentialProjection;
+
+public abstract class UserCredentialMapper {
+    public static UserCredentialReadModel toReadModel(UserCredentialProjection projection) throws ValueObjectException {
+        try {
+            return new UserCredentialReadModel(
+                projection.id(),
+                Email.create(projection.email()),
+                Name.create(projection.name()),
+                HashedPassword.create(projection.password()),
+                UserStatus.create(projection.status())
+            );
+        } catch (ValueObjectException e) {
+            throw new ValueObjectException(
+                e.getMessage(),
+                UserCredentialMapper.class.getSimpleName(),
+                e.violation
+            );
+        }
+    }
+}

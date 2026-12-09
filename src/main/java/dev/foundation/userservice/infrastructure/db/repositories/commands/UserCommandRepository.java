@@ -45,17 +45,16 @@ public class UserCommandRepository extends Repository implements UserCommandRepo
 
             return Optional.of(user);
         } catch (IllegalArgumentException e) {
-            throw new InfrastructureException(
-                "Invalid Column",
-                UserCommandRepository.class.getSimpleName(),
+            throw exception(
+                e.getMessage(),
                 "INVALID ARGUMENT",
-                500
+                ExceptionType.INTERNAL_SERVER_ERROR
             );
         }
     }
 
     @Override
-    @Transactional(rollbackFor = InfrastructureException.class)
+    @Transactional(rollbackFor = SystemException.class)
     public void persist(User user, List<Outbox> outboxes) throws InfrastructureException {
 
         UserEntity userEntity = UserMapper.toOrm(user);
@@ -70,39 +69,13 @@ public class UserCommandRepository extends Repository implements UserCommandRepo
             entityManager.flush();
 
         } catch (ConstraintViolationException e) {
-
-            throw new InfrastructureException(
-                "The email is already in use",
-                e.getClass().getSimpleName(),
-                "CONFLICT",
-                ExceptionType.CONFLICT
-            );
-
+            throw exception(e.getMessage(), "CONFLICT", ExceptionType.CONFLICT);
         } catch (EntityExistsException e) {
-
-            throw new InfrastructureException(
-                e.getMessage(),
-                UserCommandRepository.class.getSimpleName(),
-                "USER ALREADY EXISTS",
-                ExceptionType.CONFLICT
-            );
+            throw exception(e.getMessage(), "USER_ALREADY_EXISTS", ExceptionType.CONFLICT);
         } catch (IllegalArgumentException e) {
-
-            throw new InfrastructureException(
-                e.getMessage(),
-                UserCommandRepository.class.getSimpleName(),
-                "INVALID ARGUMENT",
-                ExceptionType.INVALID_ARGUMENT
-            );
-
+            throw exception(e.getMessage(), "INVALID_ARGUMENT", ExceptionType.INVALID_ARGUMENT);
         } catch (Exception e) {
-
-            throw new InfrastructureException(
-                e.getMessage(),
-                e.getClass().getSimpleName(),
-                "UNKNOWN",
-                ExceptionType.INTERNAL_SERVER_ERROR
-            );
+            throw exception(e.getMessage(), "UNKNOWN", ExceptionType.INTERNAL_SERVER_ERROR);
         }
     }
 
@@ -127,46 +100,20 @@ public class UserCommandRepository extends Repository implements UserCommandRepo
             return UserMapper.toDomain(entitySaved);
 
         } catch (OptimisticLockException e) {
-            throw new InfrastructureException(
-                e.getMessage(),
-                UserCommandRepository.class.getSimpleName(),
-                "OPTIMISTIC LOCK EXCEPTION",
-                ExceptionType.CONFLICT
-            );
+            throw exception(e.getMessage(), "OPTIMISTIC_LOCK_EXCEPTION", ExceptionType.CONFLICT);
         } catch (EntityExistsException e) {
-
-            throw new InfrastructureException(
-                e.getMessage(),
-                UserCommandRepository.class.getSimpleName(),
-                "USER ALREADY EXISTS",
-                ExceptionType.CONFLICT
-            );
-
+            throw exception(e.getMessage(), "USER_ALREADY_EXISTS", ExceptionType.CONFLICT);
         } catch (IllegalArgumentException e) {
-
-            throw new InfrastructureException(
-                e.getMessage(),
-                UserCommandRepository.class.getSimpleName(),
-                "INVALID ARGUMENT",
-                ExceptionType.INVALID_ARGUMENT
-            );
-
+            throw exception(e.getMessage(), "INVALID_ARGUMENT", ExceptionType.INVALID_ARGUMENT);
         } catch (ValueObjectException e) {
             throw e;
-
         } catch (Exception e) {
-
-            throw new InfrastructureException(
-                e.getMessage(),
-                UserCommandRepository.class.getSimpleName(),
-                "UNKNOWN",
-                ExceptionType.INTERNAL_SERVER_ERROR
-            );
+            throw exception(e.getMessage(), "UNKNOWN", ExceptionType.INTERNAL_SERVER_ERROR);
         }
     }
 
     @Override
-    @Transactional
+    @Transactional(rollbackFor = SystemException.class)
     public void delete(UUID id, List<Outbox> outboxes) throws InfrastructureException {
 
         List<OutboxEntity> outboxEntities = outboxes.stream().map(OutboxMapper::toOrm).toList();
@@ -179,22 +126,10 @@ public class UserCommandRepository extends Repository implements UserCommandRepo
             outboxEntities.forEach(entityManager::persist);
 
         } catch (IllegalArgumentException e) {
-
-            throw new InfrastructureException(
-                e.getMessage(),
-                UserCommandRepository.class.getSimpleName(),
-                "INVALID ARGUMENT",
-                ExceptionType.INVALID_ARGUMENT
-            );
+            throw exception(e.getMessage(), "INVALID_ARGUMENT", ExceptionType.INVALID_ARGUMENT);
 
         } catch (Exception e) {
-
-            throw new InfrastructureException(
-                e.getMessage(),
-                UserCommandRepository.class.getSimpleName(),
-                "UNKNOWN",
-                ExceptionType.INTERNAL_SERVER_ERROR
-            );
+            throw exception(e.getMessage(), "UNKNOWN", ExceptionType.INTERNAL_SERVER_ERROR);
         }
     }
 }

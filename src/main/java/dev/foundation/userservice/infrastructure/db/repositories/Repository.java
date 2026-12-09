@@ -3,6 +3,7 @@ package dev.foundation.userservice.infrastructure.db.repositories;
 import dev.foundation.userservice.errors.InfrastructureException;
 import dev.foundation.userservice.errors.SystemException;
 import dev.foundation.userservice.errors.types.ExceptionType;
+import dev.foundation.userservice.infrastructure.db.repositories.queries.UserQueryRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityTransaction;
 import jakarta.persistence.RollbackException;
@@ -11,8 +12,9 @@ import java.util.concurrent.ExecutionException;
 import java.util.function.Function;
 
 public abstract class Repository {
-     protected final EntityManager entityManager;
-    protected Repository(EntityManager entityManager){
+    protected final EntityManager entityManager;
+
+    protected Repository(EntityManager entityManager) {
         this.entityManager = entityManager;
     }
 
@@ -20,7 +22,7 @@ public abstract class Repository {
 
         EntityTransaction t = this.entityManager.getTransaction();
 
-        try{
+        try {
 
             t.begin();
             T exec = callback.apply(this.entityManager);
@@ -28,22 +30,40 @@ public abstract class Repository {
 
             return exec;
 
-        } catch (Exception e){
+        } catch (Exception e) {
 
-            try{
-                if(t.isActive()){
+            try {
+                if (t.isActive()) {
                     t.rollback();
                 }
-            }
-            catch (RollbackException rollbackException){
-                throw new InfrastructureException(rollbackException.getMessage(), Repository.class.getSimpleName(), "Invalid transaction", ExceptionType.INTERNAL_SERVER_ERROR);
+            } catch (RollbackException rollbackException) {
+                throw new InfrastructureException(
+                    rollbackException.getMessage(),
+                    Repository.class.getSimpleName(),
+                    "Invalid transaction",
+                    ExceptionType.INTERNAL_SERVER_ERROR
+                );
             }
 
-            if(e instanceof IllegalStateException){
-                throw new InfrastructureException(e.getMessage(), Repository.class.getSimpleName(), "Invalid transaction", ExceptionType.INTERNAL_SERVER_ERROR);
+            if (e instanceof IllegalStateException) {
+                throw new InfrastructureException(
+                    e.getMessage(),
+                    Repository.class.getSimpleName(),
+                    "Invalid transaction",
+                    ExceptionType.INTERNAL_SERVER_ERROR
+                );
             }
 
             throw e;
         }
+    }
+
+    protected InfrastructureException exception(String message, String violation, int code) {
+        return new InfrastructureException(
+            message,
+            UserQueryRepository.class.getSimpleName(),
+            violation,
+            code
+        );
     }
 }

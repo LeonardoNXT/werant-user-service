@@ -9,7 +9,6 @@ import dev.foundation.userservice.application.ports.UserCommandRepositoryPort;
 import dev.foundation.userservice.application.services.OutboxCreate.OutboxCreateService;
 import dev.foundation.userservice.domain.entities.Outbox;
 import dev.foundation.userservice.domain.entities.User;
-import dev.foundation.userservice.domain.message.events.user.ActivateUserEvent;
 import dev.foundation.userservice.domain.message.events.user.payloads.ActivateUserEventPayload;
 import dev.foundation.userservice.domain.message.events.user.payloads.BanUserEventPayload;
 import dev.foundation.userservice.domain.message.events.user.payloads.DeactivateUserEventPayload;
@@ -18,7 +17,6 @@ import dev.foundation.userservice.domain.value_objects.Date;
 import dev.foundation.userservice.errors.ApplicationException;
 import dev.foundation.userservice.errors.SystemException;
 import dev.foundation.userservice.errors.ValueObjectException;
-import jdk.jshell.Snippet;
 
 import java.util.List;
 import java.util.Optional;
@@ -141,7 +139,7 @@ public class ChangeStatusUsecase implements Usecase<ChangeStatusInput, Void> {
                     new BanUserEventPayload(actorUserId, user.id(), reason);
 
                 String stringedPayload = this.json.stringfy(payload);
-                
+
                 yield user.ban(eventId, stringedPayload, date);
             }
         };
