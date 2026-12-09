@@ -35,13 +35,43 @@ public class ValidateCredentialsUsecase implements Usecase<ValidateCredentialsIn
         Email email = Email.create(input.email());
         Password password = Password.create(input.password());
 
-        Optional<UserCredentialReadModel> credentials = this.userQueryRepository.findCredentialsByEmail(email);
+        Optional<UserCredentialReadModel> credentials =
+            this.userQueryRepository.findCredentialsByEmail(email);
 
-        if(credentials.isEmpty()){
-            throw new ApplicationException("Email or password is incorrect", ValidateCredentialsUsecase.class.getSimpleName(), "Invalid Arguments", );
+        if (credentials.isEmpty()) {
+            throw new ApplicationException(
+                "Email or password are invalid.",
+                ValidateCredentialsUsecase.class.getSimpleName(),
+                "INVALID_CREDENTIALS",
+                401
+            );
         }
 
+        boolean isValidPassword =
+            this.passwordHasher.verify(password, credentials.get().hashedPassword());
 
-        return new ValidateCredentialsDto();
+        if (!isValidPassword) {
+            throw new ApplicationException(
+                "Email or password are invalid.",
+                ValidateCredentialsUsecase.class.getSimpleName(),
+                "INVALID_CREDENTIALS",
+                401
+            );
+        }
+
+        if (!credentials.get().status().value().equals("active")) {
+            throw new ApplicationException(
+                String.format("User are %s", credentials.get().status().value()),
+                ValidateCredentialsUsecase.class.getSimpleName(),
+                "USER_STATUS_NOT_ALLOWED",
+                403
+            );
+        }
+        
+        return new ValidateCredentialsDto(
+            credentials.get().id(),
+            credentials.get().email().value(),
+            credentials.get().name().value()
+        );
     }
 }
