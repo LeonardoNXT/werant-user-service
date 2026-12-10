@@ -6,7 +6,7 @@ import dev.foundation.userservice.errors.ValueObjectException;
 public class ProfilePictureStatus {
     private final ProfilePictureStatusEnum status;
 
-    private ProfilePictureStatus(ProfilePictureStatusEnum status){
+    private ProfilePictureStatus(ProfilePictureStatusEnum status) {
         this.status = status;
     }
 
@@ -14,32 +14,35 @@ public class ProfilePictureStatus {
         try {
             ProfilePictureStatusEnum status = ProfilePictureStatusEnum.valueOf(input.toUpperCase());
             return new ProfilePictureStatus(status);
-        } catch (Exception e){
-            if(e instanceof NullPointerException || e instanceof IllegalArgumentException){
-                throw new ValueObjectException("This is not a valid Status. Please, try again with a valid Profile Status.", ProfilePictureStatus.class.getSimpleName(), "Invalid Argument");
+        } catch (Exception e) {
+            if (e instanceof NullPointerException || e instanceof IllegalArgumentException) {
+                throw new ValueObjectException(
+                    "This is not a valid Status. Please, try again with a valid Profile Status.",
+                    ProfilePictureStatus.class.getSimpleName()
+                );
             }
         }
         return null;
     }
 
-    public String value(){
+    public String value() {
         return this.status.toString().toLowerCase();
     }
 
 
     @Override
-    public boolean equals(Object o){
-        if(this == o)return true;
-        if(!(o instanceof ProfilePictureStatus pictureStatus)) return false;
+    public boolean equals(Object o) {
+        if (this == o)
+            return true;
+        if (!(o instanceof ProfilePictureStatus pictureStatus))
+            return false;
         return this.status.equals(pictureStatus.status);
     }
 
     @Override
-    public int hashCode(){
+    public int hashCode() {
         return this.status.hashCode();
     }
-
-
 
 
 }

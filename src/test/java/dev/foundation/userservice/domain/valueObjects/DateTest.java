@@ -2,6 +2,8 @@ package dev.foundation.userservice.domain.valueObjects;
 
 import dev.foundation.userservice.domain.value_objects.Date;
 import dev.foundation.userservice.errors.ValueObjectException;
+import dev.foundation.userservice.errors.types.ExceptionType;
+import dev.foundation.userservice.errors.types.ViolationEnum;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -87,10 +89,14 @@ public class DateTest {
 			"2026-12-01T00:00:00💀Z"
 	})
 	void shouldNotAcceptInvalidDate(String value) {
-		assertThrows(
+		ValueObjectException error = assertThrows(
 				ValueObjectException.class,
 				() -> Date.create(value)
 		);
+
+		assertEquals(ViolationEnum.INVALID_ARGUMENT, error.violation);
+		assertEquals(ExceptionType.INVALID_ARGUMENT, error.code);
+		assertEquals(Date.class.getSimpleName(), error.locale);
 	}
 
 }

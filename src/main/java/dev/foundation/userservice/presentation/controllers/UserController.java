@@ -1,8 +1,8 @@
 package dev.foundation.userservice.presentation.controllers;
 
-import dev.foundation.userservice.application.commands.user.register.RegisterInputDto;
-import dev.foundation.userservice.application.commands.user.register.RegisterOutputDto;
-import dev.foundation.userservice.application.commands.user.register.RegisterUsecase;
+import dev.foundation.userservice.application.commands.user.register.create_user.CreateUserInputDto;
+import dev.foundation.userservice.application.commands.user.register.create_user.CreateUserOutputDto;
+import dev.foundation.userservice.application.commands.user.register.create_user.CreateUserUsecase;
 import dev.foundation.userservice.errors.SystemException;
 import dev.foundation.userservice.presentation.dtos.RequestChangeUserStatusDto;
 import dev.foundation.userservice.presentation.dtos.RequestRegisterUserDto;
@@ -19,12 +19,12 @@ import java.util.Optional;
 @RequestMapping("/users")
 @RequiredArgsConstructor
 public class UserController {
-    private final RegisterUsecase registerUsecase;
+    private final CreateUserUsecase createUserUsecase;
 
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces =
         MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<RegisterOutputDto> createUser(@Valid @RequestBody RequestRegisterUserDto requestRegisterUserDto) throws SystemException {
-        RegisterInputDto input = new RegisterInputDto(
+    public ResponseEntity<CreateUserOutputDto> createUser(@Valid @RequestBody RequestRegisterUserDto requestRegisterUserDto) throws SystemException {
+        CreateUserInputDto input = new CreateUserInputDto(
             requestRegisterUserDto.name(),
             requestRegisterUserDto.username(),
             requestRegisterUserDto.email(),
@@ -33,9 +33,9 @@ public class UserController {
             false,
             false
         );
-        RegisterOutputDto registerOutputDto = this.registerUsecase.execute(input);
+        CreateUserOutputDto createUserOutputDto = this.createUserUsecase.execute(input);
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(registerOutputDto);
+        return ResponseEntity.status(HttpStatus.CREATED).body(createUserOutputDto);
     }
 
     @PatchMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces =

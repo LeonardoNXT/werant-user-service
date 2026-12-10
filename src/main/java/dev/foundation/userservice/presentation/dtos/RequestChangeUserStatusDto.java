@@ -1,6 +1,6 @@
 package dev.foundation.userservice.presentation.dtos;
 
-import dev.foundation.userservice.application.commands.user.changeStatus.StatusTypeEnum;
+import dev.foundation.userservice.application.commands.user.change_status.StatusTypeEnum;
 import jakarta.validation.constraints.NotBlank;
 
 public record RequestChangeUserStatusDto(

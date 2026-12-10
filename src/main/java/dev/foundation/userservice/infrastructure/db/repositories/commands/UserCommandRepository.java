@@ -7,6 +7,7 @@ import dev.foundation.userservice.errors.InfrastructureException;
 import dev.foundation.userservice.errors.SystemException;
 import dev.foundation.userservice.errors.ValueObjectException;
 import dev.foundation.userservice.errors.types.ExceptionType;
+import dev.foundation.userservice.errors.types.ViolationEnum;
 import dev.foundation.userservice.infrastructure.db.entities.OutboxEntity;
 import dev.foundation.userservice.infrastructure.db.entities.UserEntity;
 import dev.foundation.userservice.infrastructure.db.mappers.OutboxMapper;
@@ -47,8 +48,9 @@ public class UserCommandRepository extends Repository implements UserCommandRepo
         } catch (IllegalArgumentException e) {
             throw exception(
                 e.getMessage(),
-                "INVALID ARGUMENT",
-                ExceptionType.INTERNAL_SERVER_ERROR
+                ViolationEnum.INVALID_ARGUMENT,
+                ExceptionType.INTERNAL_SERVER_ERROR,
+                UserCommandRepository.class
             );
         }
     }
@@ -69,13 +71,33 @@ public class UserCommandRepository extends Repository implements UserCommandRepo
             entityManager.flush();
 
         } catch (ConstraintViolationException e) {
-            throw exception(e.getMessage(), "CONFLICT", ExceptionType.CONFLICT);
+            throw exception(
+                e.getMessage(),
+                ViolationEnum.RESOURCE_CONFLICT,
+                ExceptionType.CONFLICT,
+                UserCommandRepository.class
+            );
         } catch (EntityExistsException e) {
-            throw exception(e.getMessage(), "USER_ALREADY_EXISTS", ExceptionType.CONFLICT);
+            throw exception(
+                e.getMessage(),
+                ViolationEnum.RESOURCE_ALREADY_EXISTS,
+                ExceptionType.CONFLICT,
+                UserCommandRepository.class
+            );
         } catch (IllegalArgumentException e) {
-            throw exception(e.getMessage(), "INVALID_ARGUMENT", ExceptionType.INVALID_ARGUMENT);
+            throw exception(
+                e.getMessage(),
+                ViolationEnum.INVALID_ARGUMENT,
+                ExceptionType.INVALID_ARGUMENT,
+                UserCommandRepository.class
+            );
         } catch (Exception e) {
-            throw exception(e.getMessage(), "UNKNOWN", ExceptionType.INTERNAL_SERVER_ERROR);
+            throw exception(
+                e.getMessage(),
+                ViolationEnum.PERSISTENCE_ERROR,
+                ExceptionType.INTERNAL_SERVER_ERROR,
+                UserCommandRepository.class
+            );
         }
     }
 
@@ -100,15 +122,35 @@ public class UserCommandRepository extends Repository implements UserCommandRepo
             return UserMapper.toDomain(entitySaved);
 
         } catch (OptimisticLockException e) {
-            throw exception(e.getMessage(), "OPTIMISTIC_LOCK_EXCEPTION", ExceptionType.CONFLICT);
+            throw exception(
+                e.getMessage(),
+                ViolationEnum.OPTIMISTIC_LOCK_CONFLICT,
+                ExceptionType.CONFLICT,
+                UserCommandRepository.class
+            );
         } catch (EntityExistsException e) {
-            throw exception(e.getMessage(), "USER_ALREADY_EXISTS", ExceptionType.CONFLICT);
+            throw exception(
+                e.getMessage(),
+                ViolationEnum.RESOURCE_ALREADY_EXISTS,
+                ExceptionType.CONFLICT,
+                UserCommandRepository.class
+            );
         } catch (IllegalArgumentException e) {
-            throw exception(e.getMessage(), "INVALID_ARGUMENT", ExceptionType.INVALID_ARGUMENT);
+            throw exception(
+                e.getMessage(),
+                ViolationEnum.INVALID_ARGUMENT,
+                ExceptionType.INVALID_ARGUMENT,
+                UserCommandRepository.class
+            );
         } catch (ValueObjectException e) {
             throw e;
         } catch (Exception e) {
-            throw exception(e.getMessage(), "UNKNOWN", ExceptionType.INTERNAL_SERVER_ERROR);
+            throw exception(
+                e.getMessage(),
+                ViolationEnum.PERSISTENCE_ERROR,
+                ExceptionType.INTERNAL_SERVER_ERROR,
+                UserCommandRepository.class
+            );
         }
     }
 
@@ -126,10 +168,20 @@ public class UserCommandRepository extends Repository implements UserCommandRepo
             outboxEntities.forEach(entityManager::persist);
 
         } catch (IllegalArgumentException e) {
-            throw exception(e.getMessage(), "INVALID_ARGUMENT", ExceptionType.INVALID_ARGUMENT);
+            throw exception(
+                e.getMessage(),
+                ViolationEnum.INVALID_ARGUMENT,
+                ExceptionType.INVALID_ARGUMENT,
+                UserCommandRepository.class
+            );
 
         } catch (Exception e) {
-            throw exception(e.getMessage(), "UNKNOWN", ExceptionType.INTERNAL_SERVER_ERROR);
+            throw exception(
+                e.getMessage(),
+                ViolationEnum.PERSISTENCE_ERROR,
+                ExceptionType.INTERNAL_SERVER_ERROR,
+                UserCommandRepository.class
+            );
         }
     }
 }

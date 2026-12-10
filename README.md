@@ -118,12 +118,12 @@ not leak into use cases or domain entities.
 
 This separation serves each architectural style explicitly:
 
-| Style | Application in this service |
-|:------|:----------------------------|
-| **DDD** | The `User` aggregate, value objects, lifecycle states, and domain events own business behavior. |
-| **EDA** | Aggregate changes produce durable events through the transactional outbox. |
-| **CQRS** | Command and query repository ports are separated and can evolve independently. |
-| **Clean Architecture** | Dependencies point inward toward application contracts and domain rules. |
+| Style                      | Application in this service                                                                                                     |
+|:---------------------------|:--------------------------------------------------------------------------------------------------------------------------------|
+| **DDD**                    | The `User` aggregate, value objects, lifecycle states, and domain events own business behavior.                                 |
+| **EDA**                    | Aggregate changes produce durable events through the transactional outbox.                                                      |
+| **CQRS**                   | Command and query repository ports are separated and can evolve independently.                                                  |
+| **Clean Architecture**     | Dependencies point inward toward application contracts and domain rules.                                                        |
 | **Hexagonal Architecture** | Ports describe required capabilities; adapters connect PostgreSQL, hashing, time, identifiers, HTTP, and future object storage. |
 
 ### Registration Flow
@@ -500,7 +500,7 @@ user-service/
 
 | Component                | Responsibility                                                                                                                            |
 |:-------------------------|:------------------------------------------------------------------------------------------------------------------------------------------|
-| `RegisterUsecase`        | Validates registration input, creates identity and timestamps, hashes the password, creates outbox records, and persists the transaction. |
+| `CreateUserUsecase`      | Validates registration input, creates identity and timestamps, hashes the password, creates outbox records, and persists the transaction. |
 | `User`                   | Represents user state and produces lifecycle domain events.                                                                               |
 | `OutboxCreateService`    | Converts aggregate events into pending outbox records.                                                                                    |
 | `UserCommandRepository`  | Persists users and outbox records transactionally.                                                                                        |

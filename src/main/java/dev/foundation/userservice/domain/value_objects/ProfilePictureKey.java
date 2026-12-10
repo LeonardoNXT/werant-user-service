@@ -6,18 +6,21 @@ import dev.foundation.userservice.errors.ValueObjectException;
 public class ProfilePictureKey {
     private final String key;
 
-    private ProfilePictureKey(String key){
+    private ProfilePictureKey(String key) {
         this.key = key;
     }
 
     public static ProfilePictureKey create(String key) throws ValueObjectException {
-        if(!ProfilePictureKeyPattern.PATTERN.matcher(key).matches()){
-            throw new ValueObjectException("The key offered is invalid. Please, try a new one to proceed.", ProfilePictureKey.class.getSimpleName(), "Invalid Argument");
+        if (!ProfilePictureKeyPattern.PATTERN.matcher(key).matches()) {
+            throw new ValueObjectException(
+                "The key offered is invalid. Please, try a new one to proceed.",
+                ProfilePictureKey.class.getSimpleName()
+            );
         }
         return new ProfilePictureKey(key);
     }
 
-    public String value(){
+    public String value() {
         return this.key;
     }
 }

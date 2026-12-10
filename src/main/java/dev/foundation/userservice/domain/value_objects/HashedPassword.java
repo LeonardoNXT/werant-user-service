@@ -5,31 +5,36 @@ import dev.foundation.userservice.errors.ValueObjectException;
 public class HashedPassword {
     private final String hashedPassword;
 
-    private HashedPassword(String hashedPassword){
+    private HashedPassword(String hashedPassword) {
         this.hashedPassword = hashedPassword;
     }
 
     public static HashedPassword create(String hashedPassword) throws ValueObjectException {
-        if(hashedPassword == null || hashedPassword.isEmpty()){
-            throw new ValueObjectException("The hashed password can't be empty", HashedPassword.class.getSimpleName(), "Invalid arguments");
+        if (hashedPassword == null || hashedPassword.isEmpty()) {
+            throw new ValueObjectException(
+                "The hashed password can't be empty",
+                HashedPassword.class.getSimpleName()
+            );
         }
 
-		return new HashedPassword(hashedPassword);
+        return new HashedPassword(hashedPassword);
     }
 
-    public String value(){
+    public String value() {
         return this.hashedPassword;
     }
 
     @Override
-    public boolean equals(Object o){
-        if(this == o) return true;
-        if(!(o instanceof HashedPassword hashedPasswordVo))return false;
+    public boolean equals(Object o) {
+        if (this == o)
+            return true;
+        if (!(o instanceof HashedPassword hashedPasswordVo))
+            return false;
         return this.hashedPassword.equals(hashedPasswordVo.value());
     }
 
     @Override
-    public int hashCode(){
+    public int hashCode() {
         return this.hashedPassword.hashCode();
     }
 }

@@ -2,6 +2,8 @@ package dev.foundation.userservice.domain.valueObjects;
 
 import dev.foundation.userservice.domain.value_objects.Password;
 import dev.foundation.userservice.errors.ValueObjectException;
+import dev.foundation.userservice.errors.types.ExceptionType;
+import dev.foundation.userservice.errors.types.ViolationEnum;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -31,9 +33,14 @@ public class PasswordTest {
 	@ParameterizedTest(name = "[{index}] Must reject invalid passoword: {0}")
 	@MethodSource("provideInvalidPasswords")
 	void shouldThrowExceptionForInvalidPasswords(String invalidPassword) {
-		assertThrows(ValueObjectException.class, () -> {
-			Password.create(invalidPassword);
-		});
+		ValueObjectException error = assertThrows(
+				ValueObjectException.class,
+				() -> Password.create(invalidPassword)
+		);
+
+		assertEquals(ViolationEnum.INVALID_ARGUMENT, error.violation);
+		assertEquals(ExceptionType.INVALID_ARGUMENT, error.code);
+		assertEquals(Password.class.getSimpleName(), error.locale);
 	}
 
 	@Test

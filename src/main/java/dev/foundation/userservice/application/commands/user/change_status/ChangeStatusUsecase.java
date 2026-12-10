@@ -1,4 +1,4 @@
-package dev.foundation.userservice.application.commands.user.changeStatus;
+package dev.foundation.userservice.application.commands.user.change_status;
 
 import dev.foundation.userservice.application.Usecase;
 import dev.foundation.userservice.application.commands.retry.OptimisticLockingRetry;
@@ -17,6 +17,7 @@ import dev.foundation.userservice.domain.value_objects.Date;
 import dev.foundation.userservice.errors.ApplicationException;
 import dev.foundation.userservice.errors.SystemException;
 import dev.foundation.userservice.errors.ValueObjectException;
+import dev.foundation.userservice.errors.types.ViolationEnum;
 
 import java.util.List;
 import java.util.Optional;
@@ -56,7 +57,7 @@ public class ChangeStatusUsecase implements Usecase<ChangeStatusInput, Void> {
             UUID actorUserId = UUID.fromString(input.actorUserId());
 
             OptimisticLockingRetry.execute(
-                () -> {
+                ChangeStatusUsecase.class, () -> {
 
                     Optional<User> user =
                         this.userCommandRepository.findById(UUID.fromString(input.affectedUserId()));
@@ -65,7 +66,7 @@ public class ChangeStatusUsecase implements Usecase<ChangeStatusInput, Void> {
                         throw new ApplicationException(
                             "User doesn't exist",
                             ChangeStatusUsecase.class.getSimpleName(),
-                            "INVALID ARGUMENT",
+                            ViolationEnum.INVALID_ARGUMENT,
                             400
                         );
                     }
@@ -83,7 +84,7 @@ public class ChangeStatusUsecase implements Usecase<ChangeStatusInput, Void> {
                         OutboxCreateService.execute(modifiedUser.allDomainEvents(), createdAt);
 
                     return this.userCommandRepository.save(modifiedUser, outboxes);
-                }, 0
+                }
             );
 
             return null;
@@ -92,7 +93,7 @@ public class ChangeStatusUsecase implements Usecase<ChangeStatusInput, Void> {
             throw new ApplicationException(
                 "Invalid user id",
                 ChangeStatusUsecase.class.getSimpleName(),
-                "INVALID ARGUMENT",
+                ViolationEnum.INVALID_ARGUMENT,
                 400
             );
         }
