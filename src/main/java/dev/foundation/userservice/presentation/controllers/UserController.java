@@ -33,7 +33,7 @@ public class UserController {
             false,
             false
         );
-        CreateUserOutputDto createUserUsecase = this.createUserUsecase.execute(input);
+        CreateUserOutputDto createUserOutputDto = this.createUserUsecase.execute(input);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(createUserOutputDto);
     }
