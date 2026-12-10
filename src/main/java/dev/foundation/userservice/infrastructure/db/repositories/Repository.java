@@ -3,6 +3,7 @@ package dev.foundation.userservice.infrastructure.db.repositories;
 import dev.foundation.userservice.errors.InfrastructureException;
 import dev.foundation.userservice.errors.SystemException;
 import dev.foundation.userservice.errors.types.ExceptionType;
+import dev.foundation.userservice.errors.types.ViolationEnum;
 import dev.foundation.userservice.infrastructure.db.repositories.queries.UserQueryRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityTransaction;
@@ -40,7 +41,7 @@ public abstract class Repository {
                 throw new InfrastructureException(
                     rollbackException.getMessage(),
                     Repository.class.getSimpleName(),
-                    "Invalid transaction",
+                    ViolationEnum.PERSISTENCE_ERROR,
                     ExceptionType.INTERNAL_SERVER_ERROR
                 );
             }
@@ -49,7 +50,7 @@ public abstract class Repository {
                 throw new InfrastructureException(
                     e.getMessage(),
                     Repository.class.getSimpleName(),
-                    "Invalid transaction",
+                    ViolationEnum.PERSISTENCE_ERROR,
                     ExceptionType.INTERNAL_SERVER_ERROR
                 );
             }
@@ -58,7 +59,7 @@ public abstract class Repository {
         }
     }
 
-    protected InfrastructureException exception(String message, String violation, int code) {
+    protected InfrastructureException exception(String message, ViolationEnum violation, int code) {
         return new InfrastructureException(
             message,
             UserQueryRepository.class.getSimpleName(),
