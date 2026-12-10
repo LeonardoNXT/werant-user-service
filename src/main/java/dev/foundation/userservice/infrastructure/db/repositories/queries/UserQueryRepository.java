@@ -54,21 +54,24 @@ public class UserQueryRepository extends Repository implements UserQueryReposito
                 e.getMessage(),
                 ViolationEnum.DATA_INTEGRITY_VIOLATION,
                 ExceptionType.INTERNAL_SERVER_ERROR,
-                UserQueryRepository.class
+                UserQueryRepository.class,
+                e
             );
         } catch (QueryTimeoutException e) {
             throw exception(
                 e.getMessage(),
                 ViolationEnum.OPERATION_TIMEOUT,
                 ExceptionType.TIME_OUT_ERROR,
-                UserQueryRepository.class
+                UserQueryRepository.class,
+                e
             );
         } catch (PersistenceException e) {
             throw exception(
                 e.getMessage(),
                 ViolationEnum.INTERNAL_ERROR,
                 ExceptionType.INTERNAL_SERVER_ERROR,
-                UserQueryRepository.class
+                UserQueryRepository.class,
+                e
             );
         }
     }
