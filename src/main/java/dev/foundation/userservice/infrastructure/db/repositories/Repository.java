@@ -59,12 +59,12 @@ public abstract class Repository {
         }
     }
 
-    protected InfrastructureException exception(String message, ViolationEnum violation, int code) {
-        return new InfrastructureException(
-            message,
-            UserQueryRepository.class.getSimpleName(),
-            violation,
-            code
-        );
+    protected InfrastructureException exception(
+        String message,
+        ViolationEnum violation,
+        int code,
+        Class<?> locale
+    ) {
+        return new InfrastructureException(message, locale.getSimpleName(), violation, code);
     }
 }

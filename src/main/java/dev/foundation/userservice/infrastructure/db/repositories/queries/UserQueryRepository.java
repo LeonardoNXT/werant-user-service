@@ -14,7 +14,6 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.NonUniqueResultException;
 import jakarta.persistence.PersistenceException;
 import jakarta.persistence.QueryTimeoutException;
-import jakarta.validation.ValidationException;
 
 import java.util.Optional;
 
@@ -31,7 +30,7 @@ public class UserQueryRepository extends Repository implements UserQueryReposito
     @Override
     public Optional<UserCredentialReadModel> findCredentialsByEmail(
         Email email
-    ) throws InfrastructureException, ValueObjectException {
+    ) throws InfrastructureException {
         try {
             UserCredentialProjection projection = this.entityManager.createQuery(
                 """
@@ -50,29 +49,26 @@ public class UserQueryRepository extends Repository implements UserQueryReposito
             return projection ==
                 null ? Optional.empty() : Optional.of(UserCredentialMapper.toReadModel(projection));
 
-        } catch (NonUniqueResultException e) {
+        } catch (NonUniqueResultException | ValueObjectException e) {
             throw exception(
                 e.getMessage(),
                 ViolationEnum.DATA_INTEGRITY_VIOLATION,
-                ExceptionType.INTERNAL_SERVER_ERROR
-            );
-        } catch (ValidationException e) {
-            throw exception(
-                e.getMessage(),
-                ViolationEnum.DATA_INTEGRITY_VIOLATION,
-                ExceptionType.INTERNAL_SERVER_ERROR
+                ExceptionType.INTERNAL_SERVER_ERROR,
+                UserQueryRepository.class
             );
         } catch (QueryTimeoutException e) {
             throw exception(
                 e.getMessage(),
                 ViolationEnum.OPERATION_TIMEOUT,
-                ExceptionType.TIME_OUT_ERROR
+                ExceptionType.TIME_OUT_ERROR,
+                UserQueryRepository.class
             );
         } catch (PersistenceException e) {
             throw exception(
                 e.getMessage(),
                 ViolationEnum.INTERNAL_ERROR,
-                ExceptionType.INTERNAL_SERVER_ERROR
+                ExceptionType.INTERNAL_SERVER_ERROR,
+                UserQueryRepository.class
             );
         }
     }
