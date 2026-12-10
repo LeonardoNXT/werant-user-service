@@ -3,6 +3,7 @@ package dev.foundation.userservice.errors;
 import dev.foundation.userservice.errors.types.ExceptionModuleEnum;
 import dev.foundation.userservice.errors.types.ViolationEnum;
 
+import java.util.Objects;
 import java.util.Optional;
 
 public class InfrastructureException extends SystemException {
@@ -19,7 +20,7 @@ public class InfrastructureException extends SystemException {
             locale,
             violation,
             type,
-            cause
+            Objects.requireNonNull(cause)
         );
     }
 }
