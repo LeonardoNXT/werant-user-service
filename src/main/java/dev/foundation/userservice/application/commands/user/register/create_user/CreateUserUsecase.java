@@ -14,6 +14,7 @@ import dev.foundation.userservice.errors.ApplicationException;
 import dev.foundation.userservice.errors.SystemException;
 import dev.foundation.userservice.errors.ValueObjectException;
 import dev.foundation.userservice.errors.types.ExceptionType;
+import dev.foundation.userservice.errors.types.ViolationEnum;
 
 import java.util.List;
 import java.util.Optional;
@@ -73,7 +74,7 @@ public class CreateUserUsecase implements Usecase<CreateUserInputDto, CreateUser
                 "No events found. Event generation is required to execute the registration " +
                     "usecase.",
                 CreateUserUsecase.class.getSimpleName(),
-                "INTERNAL",
+                ViolationEnum.INTERNAL_ERROR,
                 ExceptionType.INTERNAL_SERVER_ERROR
             );
         }
