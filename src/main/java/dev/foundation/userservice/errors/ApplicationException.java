@@ -3,6 +3,8 @@ package dev.foundation.userservice.errors;
 import dev.foundation.userservice.errors.types.ExceptionModuleEnum;
 import dev.foundation.userservice.errors.types.ViolationEnum;
 
+import java.util.Optional;
+
 public class ApplicationException extends SystemException {
     public ApplicationException(String message, String locale, ViolationEnum violation, int type) {
         super(
@@ -10,7 +12,8 @@ public class ApplicationException extends SystemException {
             ExceptionModuleEnum.APPLICATION.toString().toLowerCase(),
             locale,
             violation,
-            type
+            type,
+            Optional.empty()
         );
     }
 }
