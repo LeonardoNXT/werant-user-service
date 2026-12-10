@@ -12,8 +12,7 @@ public class ApplicationException extends SystemException {
             ExceptionModuleEnum.APPLICATION.toString().toLowerCase(),
             locale,
             violation,
-            type,
-            null
+            type
         );
     }
 }

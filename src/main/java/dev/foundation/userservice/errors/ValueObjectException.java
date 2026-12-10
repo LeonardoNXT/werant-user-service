@@ -13,8 +13,7 @@ public class ValueObjectException extends SystemException {
             ExceptionModuleEnum.VALUE_OBJECT.toString().toLowerCase(),
             locale,
             ViolationEnum.INVALID_ARGUMENT,
-            ExceptionType.INVALID_ARGUMENT,
-            null
+            ExceptionType.INVALID_ARGUMENT
         );
     }
 
