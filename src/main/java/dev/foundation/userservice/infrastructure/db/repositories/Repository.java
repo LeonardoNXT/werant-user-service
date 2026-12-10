@@ -43,7 +43,7 @@ public abstract class Repository {
                     Repository.class.getSimpleName(),
                     ViolationEnum.PERSISTENCE_ERROR,
                     ExceptionType.INTERNAL_SERVER_ERROR,
-                    e
+                    rollbackException
                 );
             }
 
