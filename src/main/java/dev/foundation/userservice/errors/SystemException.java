@@ -15,6 +15,16 @@ public class SystemException extends Exception {
         String module,
         String locale,
         ViolationEnum violation,
+        int code
+    ) {
+        this(message, module, locale, violation, code, null);
+    }
+
+    public SystemException(
+        String message,
+        String module,
+        String locale,
+        ViolationEnum violation,
         int code,
         Throwable cause
     ) {
