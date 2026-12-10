@@ -348,7 +348,7 @@ public class RegisterUsecaseTest {
         assertEquals(ViolationEnum.INVALID_ARGUMENT, error.violation);
         assertEquals(ExceptionType.INVALID_ARGUMENT, error.code);
         assertEquals(CreateUserUsecase.class.getSimpleName(), error.locale);
-        assertTrue(error.cause.isEmpty());
+        assertNull(error.getCause());
 
         verifyNoInteractions(passwordHasherPort);
         verifyNoInteractions(userCommandRepositoryPort);
@@ -461,7 +461,8 @@ public class RegisterUsecaseTest {
 
         mockDefaultDependencies();
 
-        Throwable cause = new IllegalStateException("Database operation failed");
+        Throwable rootCause = new IllegalStateException("Database connection closed");
+        Throwable cause = new IllegalStateException("Database operation failed", rootCause);
         InfrastructureException persistenceError = new InfrastructureException(
             "Persistence failed",
             "UserCommandRepository",
@@ -479,6 +480,7 @@ public class RegisterUsecaseTest {
         );
 
         assertSame(persistenceError, error);
-        assertSame(cause, error.cause.orElseThrow());
+        assertSame(cause, error.getCause());
+        assertSame(rootCause, error.getCause().getCause());
     }
 }
