@@ -21,8 +21,7 @@ public abstract class UserCredentialMapper {
         } catch (ValueObjectException e) {
             throw new ValueObjectException(
                 e.getMessage(),
-                UserCredentialMapper.class.getSimpleName(),
-                e.violation
+                UserCredentialMapper.class.getSimpleName()
             );
         }
     }
