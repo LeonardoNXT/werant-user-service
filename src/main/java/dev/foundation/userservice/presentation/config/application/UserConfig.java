@@ -1,7 +1,7 @@
 package dev.foundation.userservice.presentation.config.application;
 
 import dev.foundation.userservice.application.commands.user.change_status.ChangeStatusUsecase;
-import dev.foundation.userservice.application.commands.user.register.RegisterUsecase;
+import dev.foundation.userservice.application.commands.user.register.create_user.CreateUserUsecase;
 import dev.foundation.userservice.application.ports.*;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -10,13 +10,13 @@ import org.springframework.context.annotation.Configuration;
 public class UserConfig {
 
     @Bean
-    public RegisterUsecase registerUsecase(
+    public CreateUserUsecase registerUsecase(
         UserCommandRepositoryPort userCommandRepositoryPort,
         IdGeneratorPort idGeneratorPort,
         PasswordHasherPort passwordHasherPort,
         ClockPort clockPort
     ) {
-        return RegisterUsecase.create(
+        return CreateUserUsecase.create(
             userCommandRepositoryPort,
             passwordHasherPort,
             idGeneratorPort,
