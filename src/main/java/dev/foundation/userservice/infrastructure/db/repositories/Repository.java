@@ -42,7 +42,8 @@ public abstract class Repository {
                     rollbackException.getMessage(),
                     Repository.class.getSimpleName(),
                     ViolationEnum.PERSISTENCE_ERROR,
-                    ExceptionType.INTERNAL_SERVER_ERROR
+                    ExceptionType.INTERNAL_SERVER_ERROR,
+                    rollbackException
                 );
             }
 
@@ -51,7 +52,8 @@ public abstract class Repository {
                     e.getMessage(),
                     Repository.class.getSimpleName(),
                     ViolationEnum.PERSISTENCE_ERROR,
-                    ExceptionType.INTERNAL_SERVER_ERROR
+                    ExceptionType.INTERNAL_SERVER_ERROR,
+                    e
                 );
             }
 
@@ -63,8 +65,9 @@ public abstract class Repository {
         String message,
         ViolationEnum violation,
         int code,
-        Class<?> locale
+        Class<?> locale,
+        Throwable e
     ) {
-        return new InfrastructureException(message, locale.getSimpleName(), violation, code);
+        return new InfrastructureException(message, locale.getSimpleName(), violation, code, e);
     }
 }

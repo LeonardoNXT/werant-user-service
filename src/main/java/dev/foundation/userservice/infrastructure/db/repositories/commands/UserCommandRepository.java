@@ -50,7 +50,8 @@ public class UserCommandRepository extends Repository implements UserCommandRepo
                 e.getMessage(),
                 ViolationEnum.INVALID_ARGUMENT,
                 ExceptionType.INTERNAL_SERVER_ERROR,
-                UserCommandRepository.class
+                UserCommandRepository.class,
+                e
             );
         }
     }
@@ -75,28 +76,32 @@ public class UserCommandRepository extends Repository implements UserCommandRepo
                 e.getMessage(),
                 ViolationEnum.RESOURCE_CONFLICT,
                 ExceptionType.CONFLICT,
-                UserCommandRepository.class
+                UserCommandRepository.class,
+                e
             );
         } catch (EntityExistsException e) {
             throw exception(
                 e.getMessage(),
                 ViolationEnum.RESOURCE_ALREADY_EXISTS,
                 ExceptionType.CONFLICT,
-                UserCommandRepository.class
+                UserCommandRepository.class,
+                e
             );
         } catch (IllegalArgumentException e) {
             throw exception(
                 e.getMessage(),
                 ViolationEnum.INVALID_ARGUMENT,
                 ExceptionType.INVALID_ARGUMENT,
-                UserCommandRepository.class
+                UserCommandRepository.class,
+                e
             );
         } catch (Exception e) {
             throw exception(
                 e.getMessage(),
                 ViolationEnum.PERSISTENCE_ERROR,
                 ExceptionType.INTERNAL_SERVER_ERROR,
-                UserCommandRepository.class
+                UserCommandRepository.class,
+                e
             );
         }
     }
@@ -126,21 +131,24 @@ public class UserCommandRepository extends Repository implements UserCommandRepo
                 e.getMessage(),
                 ViolationEnum.OPTIMISTIC_LOCK_CONFLICT,
                 ExceptionType.CONFLICT,
-                UserCommandRepository.class
+                UserCommandRepository.class,
+                e
             );
         } catch (EntityExistsException e) {
             throw exception(
                 e.getMessage(),
                 ViolationEnum.RESOURCE_ALREADY_EXISTS,
                 ExceptionType.CONFLICT,
-                UserCommandRepository.class
+                UserCommandRepository.class,
+                e
             );
         } catch (IllegalArgumentException e) {
             throw exception(
                 e.getMessage(),
                 ViolationEnum.INVALID_ARGUMENT,
                 ExceptionType.INVALID_ARGUMENT,
-                UserCommandRepository.class
+                UserCommandRepository.class,
+                e
             );
         } catch (ValueObjectException e) {
             throw e;
@@ -149,7 +157,8 @@ public class UserCommandRepository extends Repository implements UserCommandRepo
                 e.getMessage(),
                 ViolationEnum.PERSISTENCE_ERROR,
                 ExceptionType.INTERNAL_SERVER_ERROR,
-                UserCommandRepository.class
+                UserCommandRepository.class,
+                e
             );
         }
     }
@@ -172,7 +181,8 @@ public class UserCommandRepository extends Repository implements UserCommandRepo
                 e.getMessage(),
                 ViolationEnum.INVALID_ARGUMENT,
                 ExceptionType.INVALID_ARGUMENT,
-                UserCommandRepository.class
+                UserCommandRepository.class,
+                e
             );
 
         } catch (Exception e) {
@@ -180,7 +190,8 @@ public class UserCommandRepository extends Repository implements UserCommandRepo
                 e.getMessage(),
                 ViolationEnum.PERSISTENCE_ERROR,
                 ExceptionType.INTERNAL_SERVER_ERROR,
-                UserCommandRepository.class
+                UserCommandRepository.class,
+                e
             );
         }
     }

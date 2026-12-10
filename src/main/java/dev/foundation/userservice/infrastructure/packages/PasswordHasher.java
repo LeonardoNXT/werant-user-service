@@ -27,7 +27,8 @@ public class PasswordHasher implements PasswordHasherPort {
                 e.getMessage(),
                 PasswordHasher.class.getSimpleName(),
                 ViolationEnum.SERIALIZATION_ERROR,
-                ExceptionType.INTERNAL_SERVER_ERROR
+                ExceptionType.INTERNAL_SERVER_ERROR,
+                e
             );
         }
     }
