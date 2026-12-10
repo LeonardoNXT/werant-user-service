@@ -2,6 +2,8 @@ package dev.foundation.userservice.domain.valueObjects;
 
 import dev.foundation.userservice.domain.value_objects.Name;
 import dev.foundation.userservice.errors.ValueObjectException;
+import dev.foundation.userservice.errors.types.ExceptionType;
+import dev.foundation.userservice.errors.types.ViolationEnum;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -42,8 +44,13 @@ public class NameTest {
 			"Leonardo  Leal"
 	})
 	void shouldConsiderInvalidUsernames(String name){
-		assertThrows(ValueObjectException.class, () -> {
-			Name.create(name);
-		});
+		ValueObjectException error = assertThrows(
+				ValueObjectException.class,
+				() -> Name.create(name)
+		);
+
+		assertEquals(ViolationEnum.INVALID_ARGUMENT, error.violation);
+		assertEquals(ExceptionType.INVALID_ARGUMENT, error.code);
+		assertEquals(Name.class.getSimpleName(), error.locale);
 	}
 }

@@ -2,6 +2,8 @@ package dev.foundation.userservice.domain.valueObjects;
 
 import dev.foundation.userservice.domain.value_objects.UserStatus;
 import dev.foundation.userservice.errors.ValueObjectException;
+import dev.foundation.userservice.errors.types.ExceptionType;
+import dev.foundation.userservice.errors.types.ViolationEnum;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -28,9 +30,14 @@ public class UserStatusTest {
 	@ParameterizedTest(name = "[{index}] Must reject a invalid status {0}")
 	@MethodSource("provideInvalidStatuses")
 	void shouldThrowExceptionForInvalidStatuses(String invalidStatus) {
-		assertThrows(ValueObjectException.class, () -> {
-			UserStatus.create(invalidStatus);
-		});
+		ValueObjectException error = assertThrows(
+				ValueObjectException.class,
+				() -> UserStatus.create(invalidStatus)
+		);
+
+		assertEquals(ViolationEnum.INVALID_ARGUMENT, error.violation);
+		assertEquals(ExceptionType.INVALID_ARGUMENT, error.code);
+		assertEquals(UserStatus.class.getSimpleName(), error.locale);
 	}
 
 	@Test

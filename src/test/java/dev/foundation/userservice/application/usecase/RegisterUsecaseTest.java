@@ -15,6 +15,7 @@ import dev.foundation.userservice.errors.InfrastructureException;
 import dev.foundation.userservice.errors.SystemException;
 import dev.foundation.userservice.errors.ValueObjectException;
 import dev.foundation.userservice.errors.types.ExceptionType;
+import dev.foundation.userservice.errors.types.ViolationEnum;
 import org.junit.jupiter.api.Test;
 
 import java.util.Optional;
@@ -339,7 +340,14 @@ public class RegisterUsecaseTest {
 
         CreateUserUsecase usecase = createUsecase();
 
-        assertThrows(ValueObjectException.class, () -> usecase.execute(input));
+        ValueObjectException error = assertThrows(
+            ValueObjectException.class,
+            () -> usecase.execute(input)
+        );
+
+        assertEquals(ViolationEnum.INVALID_ARGUMENT, error.violation);
+        assertEquals(ExceptionType.INVALID_ARGUMENT, error.code);
+        assertEquals(CreateUserUsecase.class.getSimpleName(), error.locale);
 
         verifyNoInteractions(passwordHasherPort);
         verifyNoInteractions(userCommandRepositoryPort);
@@ -356,7 +364,14 @@ public class RegisterUsecaseTest {
 
         CreateUserUsecase usecase = createUsecase();
 
-        assertThrows(ValueObjectException.class, () -> usecase.execute(input));
+        ValueObjectException error = assertThrows(
+            ValueObjectException.class,
+            () -> usecase.execute(input)
+        );
+
+        assertEquals(ViolationEnum.INVALID_ARGUMENT, error.violation);
+        assertEquals(ExceptionType.INVALID_ARGUMENT, error.code);
+        assertEquals(CreateUserUsecase.class.getSimpleName(), error.locale);
 
         verifyNoInteractions(passwordHasherPort);
         verifyNoInteractions(userCommandRepositoryPort);
@@ -380,7 +395,14 @@ public class RegisterUsecaseTest {
 
         CreateUserUsecase usecase = createUsecase();
 
-        assertThrows(ValueObjectException.class, () -> usecase.execute(input));
+        ValueObjectException error = assertThrows(
+            ValueObjectException.class,
+            () -> usecase.execute(input)
+        );
+
+        assertEquals(ViolationEnum.INVALID_ARGUMENT, error.violation);
+        assertEquals(ExceptionType.INVALID_ARGUMENT, error.code);
+        assertEquals(CreateUserUsecase.class.getSimpleName(), error.locale);
 
         verifyNoInteractions(passwordHasherPort);
         verifyNoInteractions(userCommandRepositoryPort);
@@ -397,7 +419,14 @@ public class RegisterUsecaseTest {
 
         CreateUserUsecase usecase = createUsecase();
 
-        assertThrows(ValueObjectException.class, () -> usecase.execute(input));
+        ValueObjectException error = assertThrows(
+            ValueObjectException.class,
+            () -> usecase.execute(input)
+        );
+
+        assertEquals(ViolationEnum.INVALID_ARGUMENT, error.violation);
+        assertEquals(ExceptionType.INVALID_ARGUMENT, error.code);
+        assertEquals(CreateUserUsecase.class.getSimpleName(), error.locale);
 
         verifyNoInteractions(passwordHasherPort);
         verifyNoInteractions(userCommandRepositoryPort);
@@ -431,15 +460,21 @@ public class RegisterUsecaseTest {
 
         mockDefaultDependencies();
 
-        doThrow(new InfrastructureException(
+        InfrastructureException persistenceError = new InfrastructureException(
             "Persistence failed",
-            CreateUserUsecase.class.getSimpleName(),
-            "Infrastructure Exception",
+            "UserCommandRepository",
+            ViolationEnum.PERSISTENCE_ERROR,
             ExceptionType.INTERNAL_SERVER_ERROR
-        )).when(userCommandRepositoryPort).persist(any(User.class), anyList());
+        );
+        doThrow(persistenceError).when(userCommandRepositoryPort).persist(any(User.class), anyList());
 
         CreateUserUsecase usecase = createUsecase();
 
-        assertThrows(InfrastructureException.class, () -> usecase.execute(createInput()));
+        InfrastructureException error = assertThrows(
+            InfrastructureException.class,
+            () -> usecase.execute(createInput())
+        );
+
+        assertSame(persistenceError, error);
     }
 }
