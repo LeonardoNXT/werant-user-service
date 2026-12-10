@@ -9,7 +9,6 @@ public class SystemException extends Exception {
     public String locale;
     public ViolationEnum violation;
     public int code;
-    public Optional<Throwable> cause;
 
     public SystemException(
         String message,
@@ -17,13 +16,12 @@ public class SystemException extends Exception {
         String locale,
         ViolationEnum violation,
         int code,
-        Optional<Throwable> cause
+        Throwable cause
     ) {
-        super(message);
+        super(message, cause);
         this.module = module;
         this.locale = locale;
         this.violation = violation;
         this.code = code;
-        this.cause = cause;
     }
 }

@@ -14,7 +14,7 @@ public class ValueObjectException extends SystemException {
             locale,
             ViolationEnum.INVALID_ARGUMENT,
             ExceptionType.INVALID_ARGUMENT,
-            Optional.empty()
+            null
         );
     }
 

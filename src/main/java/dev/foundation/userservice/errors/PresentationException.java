@@ -20,7 +20,7 @@ public class PresentationException extends SystemException {
             locale,
             violation,
             type,
-            Optional.of(cause)
+            cause
         );
     }
 }

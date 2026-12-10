@@ -13,7 +13,7 @@ public class ApplicationException extends SystemException {
             locale,
             violation,
             type,
-            Optional.empty()
+            null
         );
     }
 }
