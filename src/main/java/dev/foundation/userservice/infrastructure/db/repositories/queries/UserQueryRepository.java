@@ -4,7 +4,7 @@ import dev.foundation.userservice.application.ports.UserQueryRepositoryPort;
 import dev.foundation.userservice.application.query.user.read_models.UserCredentialReadModel;
 import dev.foundation.userservice.domain.value_objects.Email;
 import dev.foundation.userservice.errors.InfrastructureException;
-import dev.foundation.userservice.errors.ValueObjectException;
+import dev.foundation.userservice.errors.DomainException;
 import dev.foundation.userservice.errors.types.ExceptionType;
 import dev.foundation.userservice.errors.types.ViolationEnum;
 import dev.foundation.userservice.infrastructure.db.mappers.projections.user.UserCredentialMapper;
@@ -49,7 +49,7 @@ public class UserQueryRepository extends Repository implements UserQueryReposito
             return projection ==
                 null ? Optional.empty() : Optional.of(UserCredentialMapper.toReadModel(projection));
 
-        } catch (NonUniqueResultException | ValueObjectException e) {
+        } catch (NonUniqueResultException | DomainException e) {
             throw exception(
                 e.getMessage(),
                 ViolationEnum.DATA_INTEGRITY_VIOLATION,

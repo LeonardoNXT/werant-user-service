@@ -5,11 +5,11 @@ import dev.foundation.userservice.domain.value_objects.Email;
 import dev.foundation.userservice.domain.value_objects.HashedPassword;
 import dev.foundation.userservice.domain.value_objects.Name;
 import dev.foundation.userservice.domain.value_objects.UserStatus;
-import dev.foundation.userservice.errors.ValueObjectException;
+import dev.foundation.userservice.errors.DomainException;
 import dev.foundation.userservice.infrastructure.db.projections.user.UserCredentialProjection;
 
 public abstract class UserCredentialMapper {
-    public static UserCredentialReadModel toReadModel(UserCredentialProjection projection) throws ValueObjectException {
+    public static UserCredentialReadModel toReadModel(UserCredentialProjection projection) throws DomainException {
         try {
             return new UserCredentialReadModel(
                 projection.id(),
@@ -18,11 +18,8 @@ public abstract class UserCredentialMapper {
                 HashedPassword.create(projection.password()),
                 UserStatus.create(projection.status())
             );
-        } catch (ValueObjectException e) {
-            throw new ValueObjectException(
-                e.getMessage(),
-                UserCredentialMapper.class.getSimpleName()
-            );
+        } catch (DomainException e) {
+            throw new DomainException(e.getMessage(), UserCredentialMapper.class.getSimpleName());
         }
     }
 }

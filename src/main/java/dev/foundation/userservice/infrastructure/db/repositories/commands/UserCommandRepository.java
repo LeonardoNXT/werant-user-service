@@ -5,7 +5,7 @@ import dev.foundation.userservice.domain.entities.Outbox;
 import dev.foundation.userservice.domain.entities.User;
 import dev.foundation.userservice.errors.InfrastructureException;
 import dev.foundation.userservice.errors.SystemException;
-import dev.foundation.userservice.errors.ValueObjectException;
+import dev.foundation.userservice.errors.DomainException;
 import dev.foundation.userservice.errors.types.ExceptionType;
 import dev.foundation.userservice.errors.types.ViolationEnum;
 import dev.foundation.userservice.infrastructure.db.entities.OutboxEntity;
@@ -34,7 +34,7 @@ public class UserCommandRepository extends Repository implements UserCommandRepo
     }
 
     @Override
-    public Optional<User> findById(UUID id) throws InfrastructureException, ValueObjectException {
+    public Optional<User> findById(UUID id) throws InfrastructureException, DomainException {
         try {
             UserEntity userEntity = this.entityManager.find(UserEntity.class, id);
 
@@ -111,7 +111,7 @@ public class UserCommandRepository extends Repository implements UserCommandRepo
     public User save(
         User user,
         List<Outbox> outboxes
-    ) throws InfrastructureException, ValueObjectException {
+    ) throws InfrastructureException, DomainException {
 
         UserEntity userEntity = UserMapper.toOrm(user);
 
@@ -150,7 +150,7 @@ public class UserCommandRepository extends Repository implements UserCommandRepo
                 UserCommandRepository.class,
                 e
             );
-        } catch (ValueObjectException e) {
+        } catch (DomainException e) {
             throw e;
         } catch (Exception e) {
             throw exception(

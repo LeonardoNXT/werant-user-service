@@ -16,7 +16,7 @@ import dev.foundation.userservice.domain.message.events.user.payloads.SuspendUse
 import dev.foundation.userservice.domain.value_objects.Date;
 import dev.foundation.userservice.errors.ApplicationException;
 import dev.foundation.userservice.errors.SystemException;
-import dev.foundation.userservice.errors.ValueObjectException;
+import dev.foundation.userservice.errors.DomainException;
 import dev.foundation.userservice.errors.types.ViolationEnum;
 
 import java.util.List;
@@ -106,7 +106,7 @@ public class ChangeStatusUsecase implements Usecase<ChangeStatusInput, Void> {
         StatusTypeEnum statusType,
         UUID eventId,
         Date date
-    ) throws ValueObjectException {
+    ) throws DomainException {
         return switch (statusType) {
             case ACTIVATE -> {
                 ActivateUserEventPayload payload =

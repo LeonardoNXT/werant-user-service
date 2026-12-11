@@ -2,7 +2,7 @@ package dev.foundation.userservice.infrastructure.db.mappers;
 
 import dev.foundation.userservice.domain.entities.User;
 import dev.foundation.userservice.domain.value_objects.*;
-import dev.foundation.userservice.errors.ValueObjectException;
+import dev.foundation.userservice.errors.DomainException;
 import dev.foundation.userservice.infrastructure.db.entities.UserEntity;
 
 public class UserMapper {
@@ -25,7 +25,7 @@ public class UserMapper {
             .build();
     }
 
-    public static User toDomain(UserEntity entity) throws ValueObjectException {
+    public static User toDomain(UserEntity entity) throws DomainException {
         try {
             Name name = Name.create(entity.getName());
             Username username = Username.create(entity.getUsername());
@@ -70,7 +70,7 @@ public class UserMapper {
                 createdAt,
                 updatedAt
             );
-        } catch (ValueObjectException e) {
+        } catch (DomainException e) {
             throw e.at(UserMapper.class.getSimpleName());
         }
     }

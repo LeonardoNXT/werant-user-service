@@ -1,7 +1,7 @@
 package dev.foundation.userservice.domain.value_objects;
 
 import dev.foundation.userservice.domain.enums.ProfilePictureStatusEnum;
-import dev.foundation.userservice.errors.ValueObjectException;
+import dev.foundation.userservice.errors.DomainException;
 
 public class ProfilePictureStatus {
     private final ProfilePictureStatusEnum status;
@@ -10,13 +10,13 @@ public class ProfilePictureStatus {
         this.status = status;
     }
 
-    public static ProfilePictureStatus create(String input) throws ValueObjectException {
+    public static ProfilePictureStatus create(String input) throws DomainException {
         try {
             ProfilePictureStatusEnum status = ProfilePictureStatusEnum.valueOf(input.toUpperCase());
             return new ProfilePictureStatus(status);
         } catch (Exception e) {
             if (e instanceof NullPointerException || e instanceof IllegalArgumentException) {
-                throw new ValueObjectException(
+                throw new DomainException(
                     "This is not a valid Status. Please, try again with a valid Profile Status.",
                     ProfilePictureStatus.class.getSimpleName()
                 );

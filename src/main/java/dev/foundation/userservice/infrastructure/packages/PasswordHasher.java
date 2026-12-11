@@ -5,7 +5,7 @@ import dev.foundation.userservice.domain.value_objects.HashedPassword;
 import dev.foundation.userservice.domain.value_objects.Password;
 import dev.foundation.userservice.errors.InfrastructureException;
 import dev.foundation.userservice.errors.SystemException;
-import dev.foundation.userservice.errors.ValueObjectException;
+import dev.foundation.userservice.errors.DomainException;
 import dev.foundation.userservice.errors.types.ExceptionType;
 import dev.foundation.userservice.errors.types.ViolationEnum;
 import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
@@ -20,8 +20,8 @@ public class PasswordHasher implements PasswordHasherPort {
             String hash = this.encoder.encode(password.value());
             return HashedPassword.create(hash);
         } catch (Exception e) {
-            if (e instanceof ValueObjectException valueObjectException) {
-                throw valueObjectException.at(PasswordHasher.class.getSimpleName());
+            if (e instanceof DomainException domainException) {
+                throw domainException.at(PasswordHasher.class.getSimpleName());
             }
             throw new InfrastructureException(
                 e.getMessage(),

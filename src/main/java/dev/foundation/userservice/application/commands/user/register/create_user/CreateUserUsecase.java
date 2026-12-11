@@ -12,7 +12,7 @@ import dev.foundation.userservice.domain.entities.User;
 import dev.foundation.userservice.domain.value_objects.*;
 import dev.foundation.userservice.errors.ApplicationException;
 import dev.foundation.userservice.errors.SystemException;
-import dev.foundation.userservice.errors.ValueObjectException;
+import dev.foundation.userservice.errors.DomainException;
 import dev.foundation.userservice.errors.types.ExceptionType;
 import dev.foundation.userservice.errors.types.ViolationEnum;
 
@@ -94,7 +94,7 @@ public class CreateUserUsecase implements Usecase<CreateUserInputDto, CreateUser
         String inputEmail,
         Optional<String> inputPhoneNumber,
         String inputPassword
-    ) throws ValueObjectException {
+    ) throws DomainException {
         try {
             Name name = Name.create(inputName);
             Username username = Username.create(inputUsername);
@@ -103,7 +103,7 @@ public class CreateUserUsecase implements Usecase<CreateUserInputDto, CreateUser
             PhoneNumber phoneNumber =
                 inputPhoneNumber.isPresent() ? PhoneNumber.create(inputPhoneNumber.get()) : null;
             return new ValidatedInput(name, username, email, phoneNumber, password);
-        } catch (ValueObjectException e) {
+        } catch (DomainException e) {
             throw e.at(CreateUserUsecase.class.getSimpleName());
         }
     }

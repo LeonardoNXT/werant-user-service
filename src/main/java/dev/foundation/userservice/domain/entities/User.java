@@ -3,7 +3,7 @@ package dev.foundation.userservice.domain.entities;
 import dev.foundation.userservice.domain.aggregate.AggregateRoot;
 import dev.foundation.userservice.domain.message.events.user.*;
 import dev.foundation.userservice.domain.value_objects.*;
-import dev.foundation.userservice.errors.ValueObjectException;
+import dev.foundation.userservice.errors.DomainException;
 
 import java.util.UUID;
 
@@ -66,7 +66,7 @@ public class User extends AggregateRoot {
         Date createdAt,
         Date updatedAt,
         UUID eventId
-    ) throws ValueObjectException {
+    ) throws DomainException {
         User user = new User(
             id,
             name,
@@ -203,7 +203,7 @@ public class User extends AggregateRoot {
         return user;
     }
 
-    public User ban(UUID eventId, String payload, Date date) throws ValueObjectException {
+    public User ban(UUID eventId, String payload, Date date) throws DomainException {
         User user = new User(
             this.id,
             this.name,
@@ -223,7 +223,7 @@ public class User extends AggregateRoot {
         return user;
     }
 
-    public User suspend(UUID eventId, String payload, Date date) throws ValueObjectException {
+    public User suspend(UUID eventId, String payload, Date date) throws DomainException {
         User user = new User(
             this.id,
             this.name,
@@ -243,7 +243,7 @@ public class User extends AggregateRoot {
         return user;
     }
 
-    public User activate(UUID eventId, String payload, Date date) throws ValueObjectException {
+    public User activate(UUID eventId, String payload, Date date) throws DomainException {
         User user = new User(
             this.id,
             this.name,
@@ -263,7 +263,7 @@ public class User extends AggregateRoot {
         return user;
     }
 
-    public User deactivate(UUID eventId, String payload, Date date) throws ValueObjectException {
+    public User deactivate(UUID eventId, String payload, Date date) throws DomainException {
         User user = new User(
             this.id,
             this.name,

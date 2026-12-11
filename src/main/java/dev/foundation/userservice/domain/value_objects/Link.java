@@ -1,6 +1,6 @@
 package dev.foundation.userservice.domain.value_objects;
 
-import dev.foundation.userservice.errors.ValueObjectException;
+import dev.foundation.userservice.errors.DomainException;
 
 import java.net.URI;
 import java.net.URL;
@@ -12,14 +12,14 @@ public class Link {
         this.url = url;
     }
 
-    public static Link create(String link) throws ValueObjectException {
+    public static Link create(String link) throws DomainException {
         try {
             URI uri = new URI(link);
             URL url = uri.toURL();
 
             return new Link(url);
         } catch (Exception e) {
-            throw new ValueObjectException(e.getMessage(), Link.class.getSimpleName());
+            throw new DomainException(e.getMessage(), Link.class.getSimpleName());
         }
     }
 

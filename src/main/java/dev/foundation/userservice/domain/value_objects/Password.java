@@ -1,7 +1,7 @@
 package dev.foundation.userservice.domain.value_objects;
 
 import dev.foundation.userservice.domain.pattern.PasswordPattern;
-import dev.foundation.userservice.errors.ValueObjectException;
+import dev.foundation.userservice.errors.DomainException;
 
 public final class Password {
     private final String password;
@@ -10,9 +10,9 @@ public final class Password {
         this.password = password;
     }
 
-    public static Password create(String password) throws ValueObjectException {
+    public static Password create(String password) throws DomainException {
         if (password == null || !PasswordPattern.PATTERN.matcher(password).matches()) {
-            throw new ValueObjectException("Invalid password.", Password.class.getSimpleName());
+            throw new DomainException("Invalid password.", Password.class.getSimpleName());
         }
 
         return new Password(password);

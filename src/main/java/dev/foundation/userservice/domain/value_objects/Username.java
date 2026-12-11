@@ -1,7 +1,7 @@
 package dev.foundation.userservice.domain.value_objects;
 
 import dev.foundation.userservice.domain.pattern.UsernamePattern;
-import dev.foundation.userservice.errors.ValueObjectException;
+import dev.foundation.userservice.errors.DomainException;
 
 public class Username {
     private final String username;
@@ -10,9 +10,9 @@ public class Username {
         this.username = username;
     }
 
-    public static Username create(String username) throws ValueObjectException {
+    public static Username create(String username) throws DomainException {
         if (username == null || username.isEmpty()) {
-            throw new ValueObjectException(
+            throw new DomainException(
                 "The username typed is invalid. The username name can't be null or empty.",
                 Username.class.getSimpleName()
             );
@@ -21,14 +21,14 @@ public class Username {
         String trimmedUsername = username.trim();
 
         if (trimmedUsername.length() < 3 || trimmedUsername.length() > 20) {
-            throw new ValueObjectException(
+            throw new DomainException(
                 "The username typed is invalid. Try again with more than 3 characters do proceed.",
                 Username.class.getSimpleName()
             );
         }
 
         if (!UsernamePattern.PATTERN.matcher(trimmedUsername).matches()) {
-            throw new ValueObjectException(
+            throw new DomainException(
                 "The username typed is invalid. Try again without special characters.",
                 Username.class.getSimpleName()
             );

@@ -1,7 +1,7 @@
 package dev.foundation.userservice.domain.value_objects;
 
 import dev.foundation.userservice.domain.enums.StatusEnum;
-import dev.foundation.userservice.errors.ValueObjectException;
+import dev.foundation.userservice.errors.DomainException;
 
 public class UserStatus {
     private final StatusEnum status;
@@ -10,10 +10,10 @@ public class UserStatus {
         this.status = status;
     }
 
-    public static UserStatus create(String status) throws ValueObjectException {
+    public static UserStatus create(String status) throws DomainException {
 
         if (status == null || status.isBlank()) {
-            throw new ValueObjectException(
+            throw new DomainException(
                 "User status cannot be empty.",
                 UserStatus.class.getSimpleName()
             );
@@ -26,7 +26,7 @@ public class UserStatus {
 
         if (!condition) {
 
-            throw new ValueObjectException(
+            throw new DomainException(
                 "Invalid status provided. Must be active, deactivated, banned, or suspended.",
                 UserStatus.class.getSimpleName()
             );

@@ -1,9 +1,7 @@
 package dev.foundation.userservice.domain.value_objects;
 
 import dev.foundation.userservice.domain.pattern.EmailPattern;
-import dev.foundation.userservice.errors.ValueObjectException;
-
-import java.util.Locale;
+import dev.foundation.userservice.errors.DomainException;
 
 public class Email {
     private final String email;
@@ -12,7 +10,7 @@ public class Email {
         this.email = email;
     }
 
-    public static Email create(String email) throws ValueObjectException {
+    public static Email create(String email) throws DomainException {
         if (email == null || email.isBlank()) {
             throw createException();
         }
@@ -26,8 +24,8 @@ public class Email {
         return new Email(trimmedEmail);
     }
 
-    private static ValueObjectException createException() {
-        return new ValueObjectException(
+    private static DomainException createException() {
+        return new DomainException(
             "There's an error in your email. Please, try a different email.",
             Email.class.getSimpleName()
         );

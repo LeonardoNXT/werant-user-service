@@ -3,7 +3,7 @@ package dev.foundation.userservice.presentation.config.exceptions;
 import dev.foundation.userservice.errors.ApplicationException;
 import dev.foundation.userservice.errors.InfrastructureException;
 import dev.foundation.userservice.errors.SystemException;
-import dev.foundation.userservice.errors.ValueObjectException;
+import dev.foundation.userservice.errors.DomainException;
 import dev.foundation.userservice.errors.types.ViolationEnum;
 import org.springframework.context.support.DefaultMessageSourceResolvable;
 import org.springframework.http.ResponseEntity;
@@ -17,8 +17,8 @@ import java.util.Objects;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler(ValueObjectException.class)
-    public ResponseEntity<RecordExceptionMessage> handleValueObjectException(ValueObjectException e) {
+    @ExceptionHandler(DomainException.class)
+    public ResponseEntity<RecordExceptionMessage> handleValueObjectException(DomainException e) {
         return exception(e.code, e.getMessage(), e.locale, e.violation);
     }
 

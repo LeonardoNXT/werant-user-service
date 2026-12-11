@@ -1,8 +1,7 @@
 package dev.foundation.userservice.domain.value_objects;
 
-import dev.foundation.userservice.domain.entities.ProfilePicture;
 import dev.foundation.userservice.domain.enums.ImageTypesEnum;
-import dev.foundation.userservice.errors.ValueObjectException;
+import dev.foundation.userservice.errors.DomainException;
 
 public class ProfilePictureType {
     private final ImageTypesEnum profilePictureType;
@@ -11,13 +10,13 @@ public class ProfilePictureType {
         this.profilePictureType = imageTypesEnum;
     }
 
-    public static ProfilePictureType create(String imageType) throws ValueObjectException {
+    public static ProfilePictureType create(String imageType) throws DomainException {
         try {
             ImageTypesEnum type = ImageTypesEnum.valueOf(imageType.toUpperCase());
             return new ProfilePictureType(type);
         } catch (Exception e) {
             if (e instanceof NullPointerException || e instanceof IllegalArgumentException) {
-                throw new ValueObjectException(
+                throw new DomainException(
                     "This image type is not accepted. Please, try a new one.",
                     ProfilePictureType.class.getSimpleName()
                 );

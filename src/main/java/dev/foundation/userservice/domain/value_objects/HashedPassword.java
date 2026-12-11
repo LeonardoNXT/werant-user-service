@@ -1,6 +1,6 @@
 package dev.foundation.userservice.domain.value_objects;
 
-import dev.foundation.userservice.errors.ValueObjectException;
+import dev.foundation.userservice.errors.DomainException;
 
 public class HashedPassword {
     private final String hashedPassword;
@@ -9,9 +9,9 @@ public class HashedPassword {
         this.hashedPassword = hashedPassword;
     }
 
-    public static HashedPassword create(String hashedPassword) throws ValueObjectException {
+    public static HashedPassword create(String hashedPassword) throws DomainException {
         if (hashedPassword == null || hashedPassword.isEmpty()) {
-            throw new ValueObjectException(
+            throw new DomainException(
                 "The hashed password can't be empty",
                 HashedPassword.class.getSimpleName()
             );

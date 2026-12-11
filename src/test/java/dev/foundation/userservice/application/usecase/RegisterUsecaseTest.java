@@ -13,7 +13,7 @@ import dev.foundation.userservice.domain.value_objects.HashedPassword;
 import dev.foundation.userservice.domain.value_objects.Password;
 import dev.foundation.userservice.errors.InfrastructureException;
 import dev.foundation.userservice.errors.SystemException;
-import dev.foundation.userservice.errors.ValueObjectException;
+import dev.foundation.userservice.errors.DomainException;
 import dev.foundation.userservice.errors.types.ExceptionType;
 import dev.foundation.userservice.errors.types.ViolationEnum;
 import org.junit.jupiter.api.Test;
@@ -340,10 +340,7 @@ public class RegisterUsecaseTest {
 
         CreateUserUsecase usecase = createUsecase();
 
-        ValueObjectException error = assertThrows(
-            ValueObjectException.class,
-            () -> usecase.execute(input)
-        );
+        DomainException error = assertThrows(DomainException.class, () -> usecase.execute(input));
 
         assertEquals(ViolationEnum.INVALID_ARGUMENT, error.violation);
         assertEquals(ExceptionType.INVALID_ARGUMENT, error.code);
@@ -365,10 +362,7 @@ public class RegisterUsecaseTest {
 
         CreateUserUsecase usecase = createUsecase();
 
-        ValueObjectException error = assertThrows(
-            ValueObjectException.class,
-            () -> usecase.execute(input)
-        );
+        DomainException error = assertThrows(DomainException.class, () -> usecase.execute(input));
 
         assertEquals(ViolationEnum.INVALID_ARGUMENT, error.violation);
         assertEquals(ExceptionType.INVALID_ARGUMENT, error.code);
@@ -396,10 +390,7 @@ public class RegisterUsecaseTest {
 
         CreateUserUsecase usecase = createUsecase();
 
-        ValueObjectException error = assertThrows(
-            ValueObjectException.class,
-            () -> usecase.execute(input)
-        );
+        DomainException error = assertThrows(DomainException.class, () -> usecase.execute(input));
 
         assertEquals(ViolationEnum.INVALID_ARGUMENT, error.violation);
         assertEquals(ExceptionType.INVALID_ARGUMENT, error.code);
@@ -420,10 +411,7 @@ public class RegisterUsecaseTest {
 
         CreateUserUsecase usecase = createUsecase();
 
-        ValueObjectException error = assertThrows(
-            ValueObjectException.class,
-            () -> usecase.execute(input)
-        );
+        DomainException error = assertThrows(DomainException.class, () -> usecase.execute(input));
 
         assertEquals(ViolationEnum.INVALID_ARGUMENT, error.violation);
         assertEquals(ExceptionType.INVALID_ARGUMENT, error.code);
@@ -444,7 +432,7 @@ public class RegisterUsecaseTest {
 
         CreateUserUsecase usecase = createUsecase();
 
-        assertThrows(ValueObjectException.class, () -> usecase.execute(input));
+        assertThrows(DomainException.class, () -> usecase.execute(input));
 
         verify(userCommandRepositoryPort, never()).persist(any(User.class), anyList());
     }
@@ -470,14 +458,14 @@ public class RegisterUsecaseTest {
             ExceptionType.INTERNAL_SERVER_ERROR,
             cause
         );
-        doThrow(persistenceError).when(userCommandRepositoryPort).persist(any(User.class), anyList());
+        doThrow(persistenceError)
+            .when(userCommandRepositoryPort)
+            .persist(any(User.class), anyList());
 
         CreateUserUsecase usecase = createUsecase();
 
-        InfrastructureException error = assertThrows(
-            InfrastructureException.class,
-            () -> usecase.execute(createInput())
-        );
+        InfrastructureException error =
+            assertThrows(InfrastructureException.class, () -> usecase.execute(createInput()));
 
         assertSame(persistenceError, error);
         assertSame(cause, error.getCause());

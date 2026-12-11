@@ -4,7 +4,7 @@ import dev.foundation.userservice.application.services.OutboxCreate.OutboxCreate
 import dev.foundation.userservice.domain.entities.Outbox;
 import dev.foundation.userservice.domain.message.DomainEvent;
 import dev.foundation.userservice.domain.value_objects.Date;
-import dev.foundation.userservice.errors.ValueObjectException;
+import dev.foundation.userservice.errors.DomainException;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -19,12 +19,12 @@ public class OutboxCreateServiceTest {
     static {
         try {
             DATE = Date.create("2026-12-01T00:00:00Z");
-        } catch (ValueObjectException e) {
+        } catch (DomainException e) {
             throw new RuntimeException(e);
         }
     }
 
-    private DomainEvent createEvent() throws ValueObjectException {
+    private DomainEvent createEvent() throws DomainException {
         return new DomainEvent(
             UUID.randomUUID(),
             UUID.randomUUID(),
@@ -36,7 +36,7 @@ public class OutboxCreateServiceTest {
     }
 
     @Test
-    void shouldCreateOutboxFromDomainEvent() throws ValueObjectException {
+    void shouldCreateOutboxFromDomainEvent() throws DomainException {
         DomainEvent event = createEvent();
 
         List<Outbox> outboxes = OutboxCreateService.execute(List.of(event), DATE);
@@ -46,7 +46,7 @@ public class OutboxCreateServiceTest {
     }
 
     @Test
-    void shouldCreateOneOutboxForEachDomainEvent() throws ValueObjectException {
+    void shouldCreateOneOutboxForEachDomainEvent() throws DomainException {
         DomainEvent firstEvent = createEvent();
         DomainEvent secondEvent = createEvent();
         DomainEvent thirdEvent = createEvent();
@@ -58,19 +58,13 @@ public class OutboxCreateServiceTest {
     }
 
     @Test
-    void shouldPreserveDomainEventData() throws ValueObjectException {
+    void shouldPreserveDomainEventData() throws DomainException {
         UUID eventId = UUID.randomUUID();
         UUID aggregateId = UUID.randomUUID();
         Date occurredAt = Date.create("2026-12-01T00:00:00Z");
 
-        DomainEvent event = new DomainEvent(
-            eventId,
-            aggregateId,
-            "{}",
-            "user.created",
-            "User",
-            occurredAt
-        );
+        DomainEvent event =
+            new DomainEvent(eventId, aggregateId, "{}", "user.created", "User", occurredAt);
 
         List<Outbox> outboxes = OutboxCreateService.execute(List.of(event), DATE);
 
@@ -85,7 +79,7 @@ public class OutboxCreateServiceTest {
     }
 
     @Test
-    void shouldUseProvidedDateForOutboxCreation() throws ValueObjectException {
+    void shouldUseProvidedDateForOutboxCreation() throws DomainException {
         Date date = Date.create("2026-12-05T12:30:00Z");
 
         List<Outbox> outboxes = OutboxCreateService.execute(List.of(createEvent()), date);
@@ -97,14 +91,14 @@ public class OutboxCreateServiceTest {
     }
 
     @Test
-    void shouldReturnEmptyListWhenNoDomainEventsAreProvided() throws ValueObjectException {
+    void shouldReturnEmptyListWhenNoDomainEventsAreProvided() throws DomainException {
         List<Outbox> outboxes = OutboxCreateService.execute(List.of(), DATE);
 
         assertTrue(outboxes.isEmpty());
     }
 
     @Test
-    void shouldPreserveDomainEventOrder() throws ValueObjectException {
+    void shouldPreserveDomainEventOrder() throws DomainException {
         DomainEvent firstEvent = createEvent();
         DomainEvent secondEvent = createEvent();
         DomainEvent thirdEvent = createEvent();
@@ -118,7 +112,7 @@ public class OutboxCreateServiceTest {
     }
 
     @Test
-    void shouldCreateOutboxesWithPendingStatus() throws ValueObjectException {
+    void shouldCreateOutboxesWithPendingStatus() throws DomainException {
         List<Outbox> outboxes =
             OutboxCreateService.execute(List.of(createEvent(), createEvent()), DATE);
 
@@ -127,7 +121,7 @@ public class OutboxCreateServiceTest {
     }
 
     @Test
-    void shouldCreateOutboxesWithZeroRetryCount() throws ValueObjectException {
+    void shouldCreateOutboxesWithZeroRetryCount() throws DomainException {
         List<Outbox> outboxes =
             OutboxCreateService.execute(List.of(createEvent(), createEvent()), DATE);
 
@@ -136,7 +130,7 @@ public class OutboxCreateServiceTest {
     }
 
     @Test
-    void shouldCreateOutboxesWithDefaultRetryLimit() throws ValueObjectException {
+    void shouldCreateOutboxesWithDefaultRetryLimit() throws DomainException {
         List<Outbox> outboxes =
             OutboxCreateService.execute(List.of(createEvent(), createEvent()), DATE);
 

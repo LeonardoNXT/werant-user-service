@@ -5,7 +5,7 @@ import dev.foundation.userservice.domain.message.events.user.CreateUserEvent;
 import dev.foundation.userservice.domain.message.DomainEvent;
 import dev.foundation.userservice.domain.message.Message;
 import dev.foundation.userservice.domain.value_objects.Date;
-import dev.foundation.userservice.errors.ValueObjectException;
+import dev.foundation.userservice.errors.DomainException;
 import org.junit.jupiter.api.Test;
 
 import java.util.UUID;
@@ -25,43 +25,30 @@ public class OutboxTest {
         String payload,
         Date occurredAt
     ) {
-        return new DomainEvent(
-            eventId,
-            aggregateId,
-            payload,
-            eventType,
-            aggregateType,
-            occurredAt
-        );
+        return new DomainEvent(eventId, aggregateId, payload, eventType, aggregateType, occurredAt);
     }
 
-    private Outbox createOutbox() throws ValueObjectException {
+    private Outbox createOutbox() throws DomainException {
         UUID eventId = UUID.randomUUID();
         UUID aggregateId = UUID.randomUUID();
         Date occurredAt = Date.create(OCCURRED_AT);
         Date createdAt = Date.create(CREATED_AT);
 
-        DomainEvent event = createDomainEvent(
-            eventId,
-            aggregateId,
-            "user.created",
-            "User",
-            "{}",
-            occurredAt
-        );
+        DomainEvent event =
+            createDomainEvent(eventId, aggregateId, "user.created", "User", "{}", occurredAt);
 
         return Outbox.create(event, createdAt);
     }
 
     @Test
-    void shouldCreateOutbox() throws ValueObjectException {
+    void shouldCreateOutbox() throws DomainException {
         Outbox outbox = createOutbox();
 
         assertNotNull(outbox);
     }
 
     @Test
-    void shouldPreserveDomainEventId() throws ValueObjectException {
+    void shouldPreserveDomainEventId() throws DomainException {
         UUID eventId = UUID.randomUUID();
 
         DomainEvent event = createDomainEvent(
@@ -79,7 +66,7 @@ public class OutboxTest {
     }
 
     @Test
-    void shouldPreserveAggregateId() throws ValueObjectException {
+    void shouldPreserveAggregateId() throws DomainException {
         UUID aggregateId = UUID.randomUUID();
 
         DomainEvent event = createDomainEvent(
@@ -97,7 +84,7 @@ public class OutboxTest {
     }
 
     @Test
-    void shouldPreserveEventType() throws ValueObjectException {
+    void shouldPreserveEventType() throws DomainException {
         DomainEvent event = createDomainEvent(
             UUID.randomUUID(),
             UUID.randomUUID(),
@@ -113,7 +100,7 @@ public class OutboxTest {
     }
 
     @Test
-    void shouldPreserveAggregateType() throws ValueObjectException {
+    void shouldPreserveAggregateType() throws DomainException {
         DomainEvent event = createDomainEvent(
             UUID.randomUUID(),
             UUID.randomUUID(),
@@ -129,7 +116,7 @@ public class OutboxTest {
     }
 
     @Test
-    void shouldPreservePayload() throws ValueObjectException {
+    void shouldPreservePayload() throws DomainException {
         DomainEvent event = createDomainEvent(
             UUID.randomUUID(),
             UUID.randomUUID(),
@@ -145,7 +132,7 @@ public class OutboxTest {
     }
 
     @Test
-    void shouldPreserveOccurredAt() throws ValueObjectException {
+    void shouldPreserveOccurredAt() throws DomainException {
         Date occurredAt = Date.create(OCCURRED_AT);
 
         DomainEvent event = createDomainEvent(
@@ -163,7 +150,7 @@ public class OutboxTest {
     }
 
     @Test
-    void shouldSetCreatedAt() throws ValueObjectException {
+    void shouldSetCreatedAt() throws DomainException {
         Date createdAt = Date.create(CREATED_AT);
 
         DomainEvent event = createDomainEvent(
@@ -181,7 +168,7 @@ public class OutboxTest {
     }
 
     @Test
-    void shouldSetUpdatedAtToCreatedAt() throws ValueObjectException {
+    void shouldSetUpdatedAtToCreatedAt() throws DomainException {
         Date createdAt = Date.create(CREATED_AT);
 
         DomainEvent event = createDomainEvent(
@@ -199,76 +186,70 @@ public class OutboxTest {
     }
 
     @Test
-    void shouldStartWithDefaultRetryLimit() throws ValueObjectException {
+    void shouldStartWithDefaultRetryLimit() throws DomainException {
         Outbox outbox = createOutbox();
 
         assertEquals(5, outbox.retryLimit());
     }
 
     @Test
-    void shouldStartWithZeroRetryCount() throws ValueObjectException {
+    void shouldStartWithZeroRetryCount() throws DomainException {
         Outbox outbox = createOutbox();
 
         assertEquals(0, outbox.retryCount());
     }
 
     @Test
-    void shouldStartWithPendingStatus() throws ValueObjectException {
+    void shouldStartWithPendingStatus() throws DomainException {
         Outbox outbox = createOutbox();
 
         assertEquals("pending", outbox.status());
     }
 
     @Test
-    void shouldStartWithoutProcessingStartedAt() throws ValueObjectException {
+    void shouldStartWithoutProcessingStartedAt() throws DomainException {
         Outbox outbox = createOutbox();
 
         assertNull(outbox.processingStartedAt());
     }
 
     @Test
-    void shouldStartWithoutLastAttemptAt() throws ValueObjectException {
+    void shouldStartWithoutLastAttemptAt() throws DomainException {
         Outbox outbox = createOutbox();
 
         assertNull(outbox.lastAttemptAt());
     }
 
     @Test
-    void shouldStartWithoutNextAttemptAt() throws ValueObjectException {
+    void shouldStartWithoutNextAttemptAt() throws DomainException {
         Outbox outbox = createOutbox();
 
         assertNull(outbox.nextAttemptAt());
     }
 
     @Test
-    void shouldStartWithoutPublishedAt() throws ValueObjectException {
+    void shouldStartWithoutPublishedAt() throws DomainException {
         Outbox outbox = createOutbox();
 
         assertNull(outbox.publishedAt());
     }
 
     @Test
-    void shouldExtendMessage() throws ValueObjectException {
+    void shouldExtendMessage() throws DomainException {
         Outbox outbox = createOutbox();
 
         assertInstanceOf(Message.class, outbox);
     }
 
     @Test
-    void shouldPreserveAllDomainEventData() throws ValueObjectException {
+    void shouldPreserveAllDomainEventData() throws DomainException {
         UUID eventId = UUID.randomUUID();
         UUID aggregateId = UUID.randomUUID();
         Date occurredAt = Date.create(OCCURRED_AT);
         Date createdAt = Date.create(CREATED_AT);
 
-        DomainEvent event = createDomainEvent(
-            eventId,
-            aggregateId,
-            "user.created",
-            "User",
-            "{}",
-            occurredAt
-        );
+        DomainEvent event =
+            createDomainEvent(eventId, aggregateId, "user.created", "User", "{}", occurredAt);
 
         Outbox outbox = Outbox.create(event, createdAt);
 
@@ -281,7 +262,7 @@ public class OutboxTest {
     }
 
     @Test
-    void shouldCreateOutboxFromCreateUserEvent() throws ValueObjectException {
+    void shouldCreateOutboxFromCreateUserEvent() throws DomainException {
         UUID eventId = UUID.randomUUID();
         UUID aggregateId = UUID.randomUUID();
         Date occurredAt = Date.create(OCCURRED_AT);
