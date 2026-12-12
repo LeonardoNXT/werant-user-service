@@ -7,12 +7,12 @@ import dev.foundation.userservice.domain.value_objects.Date;
 
 import java.util.UUID;
 
-public class ActivateUserEvent extends DomainEvent {
+public class ReactivateUserEvent extends DomainEvent {
     private final static String eventType =
         EventsEnum.USER_EVENTS_ENUM.ACTIVATE.toString().toLowerCase();
     private final static String aggregateType = AggregateTypeEnum.USER.toString().toLowerCase();
 
-    private ActivateUserEvent(
+    private ReactivateUserEvent(
         UUID eventId,
 
         UUID aggregateId, String payload, Date occurredAt
@@ -20,11 +20,11 @@ public class ActivateUserEvent extends DomainEvent {
         super(eventId, aggregateId, payload, eventType, aggregateType, occurredAt);
     }
 
-    public static ActivateUserEvent create(
+    public static ReactivateUserEvent create(
         UUID eventId,
 
         UUID aggregateId, String payload, Date occurredAt
     ) {
-        return new ActivateUserEvent(eventId, aggregateId, payload, occurredAt);
+        return new ReactivateUserEvent(eventId, aggregateId, payload, occurredAt);
     }
 }
