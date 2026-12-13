@@ -84,7 +84,7 @@ public class CreateUserUsecase implements Usecase<CreateUserInputDto, CreateUser
         return new CreateUserOutputDto(
             user.id().toString(),
             user.email().value(),
-            user.status().value()
+            user.status().type().value()
         );
     }
 

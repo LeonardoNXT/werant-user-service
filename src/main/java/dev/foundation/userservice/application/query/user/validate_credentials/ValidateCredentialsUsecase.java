@@ -61,9 +61,9 @@ public class ValidateCredentialsUsecase implements Usecase<ValidateCredentialsIn
             );
         }
 
-        if (!credentials.get().status().value().equals("active")) {
+        if (!credentials.get().status().isActive()) {
             throw new ApplicationException(
-                String.format("User are %s", credentials.get().status().value()),
+                String.format("User are %s", credentials.get().status().type().value()),
                 ValidateCredentialsUsecase.class.getSimpleName(),
                 OriginResolver.currentMethod(),
                 ViolationEnum.INVALID_CREDENTIALS

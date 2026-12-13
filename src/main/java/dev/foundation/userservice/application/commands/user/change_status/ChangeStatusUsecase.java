@@ -115,7 +115,7 @@ public class ChangeStatusUsecase implements Usecase<ChangeStatusInput, Void> {
                 ReactivateUserEventPayload payload = new ReactivateUserEventPayload(
                     actorUserId,
                     user.id(),
-                    user.status().value(),
+                    user.status().type().value(),
                     reason
                 );
 
