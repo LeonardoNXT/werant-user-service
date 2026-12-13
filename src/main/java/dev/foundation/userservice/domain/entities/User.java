@@ -2,13 +2,13 @@ package dev.foundation.userservice.domain.entities;
 
 import dev.foundation.userservice.domain.aggregate.AggregateRoot;
 import dev.foundation.userservice.domain.message.events.user.*;
+import dev.foundation.userservice.domain.message.events.user.payloads.*;
 import dev.foundation.userservice.domain.value_objects.*;
 import dev.foundation.userservice.errors.DomainException;
 import dev.foundation.userservice.errors.helpers.OriginResolver;
 import dev.foundation.userservice.errors.types.ViolationEnum;
 
 import java.util.Objects;
-import java.util.Optional;
 import java.util.UUID;
 
 public class User extends AggregateRoot {
@@ -17,12 +17,9 @@ public class User extends AggregateRoot {
     private final Username username;
     private final AccountStatus status;
     private final UserVersion version;
-    private final Email email;
-    private final PhoneNumber phoneNumber;
+    private final AccountContact contact;
     private final HashedPassword password;
     private final UUID profilePictureId;
-    private final boolean emailVerified;
-    private final boolean numberVerified;
     private final Date createdAt;
     private final Date updatedAt;
 
@@ -30,29 +27,23 @@ public class User extends AggregateRoot {
         UUID id,
         Name name,
         Username username,
-        Email email,
+        AccountContact contact,
         UserVersion version,
-        PhoneNumber phoneNumber,
         AccountStatus status,
         HashedPassword password,
         UUID profilePictureId,
-        boolean emailVerified,
-        boolean numberVerified,
         Date createdAt,
         Date updatedAt
     ) {
         super();
         this.id = Objects.requireNonNull(id, "id");
-        this.email = Objects.requireNonNull(email, "email");
-        this.phoneNumber = phoneNumber;
+        this.contact = Objects.requireNonNull(contact, "contact");
         this.status = Objects.requireNonNull(status, "status");
         this.version = Objects.requireNonNull(version, "version");
         this.name = Objects.requireNonNull(name, "name");
         this.username = Objects.requireNonNull(username, "username");
         this.password = Objects.requireNonNull(password, "password");
         this.profilePictureId = profilePictureId;
-        this.emailVerified = emailVerified;
-        this.numberVerified = numberVerified;
         this.createdAt = Objects.requireNonNull(createdAt, "createdAt");
         this.updatedAt = Objects.requireNonNull(updatedAt, "updatedAt");
     }
@@ -65,8 +56,6 @@ public class User extends AggregateRoot {
         PhoneNumber phoneNumber,
         HashedPassword password,
         UUID profilePictureId,
-        boolean emailVerified,
-        boolean numberVerified,
         Date createdAt,
         Date updatedAt,
         UUID eventId
@@ -75,14 +64,11 @@ public class User extends AggregateRoot {
             id,
             name,
             username,
-            email,
+            AccountContact.create(email, phoneNumber),
             UserVersion.create(0),
-            phoneNumber,
             AccountStatus.active(),
             password,
             profilePictureId,
-            emailVerified,
-            numberVerified,
             createdAt,
             updatedAt
         );
@@ -95,13 +81,10 @@ public class User extends AggregateRoot {
         Name name,
         Username username,
         AccountStatus status,
-        Email email,
+        AccountContact contact,
         UserVersion version,
-        PhoneNumber phoneNumber,
         HashedPassword password,
         UUID profilePictureId,
-        boolean emailVerified,
-        boolean numberVerified,
         Date createdAt,
         Date updatedAt
     ) {
@@ -109,32 +92,33 @@ public class User extends AggregateRoot {
             id,
             name,
             username,
-            email,
+            contact,
             version,
-            phoneNumber,
             status,
             password,
             profilePictureId,
-            emailVerified,
-            numberVerified,
             createdAt,
             updatedAt
         );
     }
 
-    public User changeEmail(Email email, UUID eventId, String payload, Date date) {
+    public User changeEmail(
+        Email email,
+        UUID eventId,
+        ChangeEmailEventPayload payload,
+        Date date
+    ) throws DomainException {
+        AccountContact updatedContact = this.contact.changeEmail(email);
+
         User user = new User(
             this.id,
             this.name,
             this.username,
-            email,
+            updatedContact,
             this.version,
-            this.phoneNumber,
             this.status,
             this.password,
             this.profilePictureId,
-            this.emailVerified,
-            this.numberVerified,
             this.createdAt,
             date
         );
@@ -145,21 +129,20 @@ public class User extends AggregateRoot {
     public User changePhoneNumber(
         PhoneNumber phoneNumber,
         UUID eventId,
-        String payload,
+        ChangePhoneNumberEventPayload payload,
         Date date
-    ) {
+    ) throws DomainException {
+        AccountContact updatedContact = this.contact.changePhoneNumber(phoneNumber);
+
         User user = new User(
             this.id,
             this.name,
             this.username,
-            this.email,
+            updatedContact,
             this.version,
-            phoneNumber,
             this.status,
             this.password,
             this.profilePictureId,
-            this.emailVerified,
-            this.numberVerified,
             this.createdAt,
             date
         );
@@ -167,19 +150,20 @@ public class User extends AggregateRoot {
         return user;
     }
 
-    public User changePassword(HashedPassword password, UUID eventId, Date date) {
+    public User changePassword(
+        HashedPassword password,
+        UUID eventId,
+        Date date
+    ) {
         User user = new User(
             this.id,
             this.name,
             this.username,
-            this.email,
+            this.contact,
             this.version,
-            this.phoneNumber,
             this.status,
             password,
             this.profilePictureId,
-            this.emailVerified,
-            this.numberVerified,
             this.createdAt,
             date
         );
@@ -187,19 +171,21 @@ public class User extends AggregateRoot {
         return user;
     }
 
-    public User changeUsername(Username username, UUID eventId, String payload, Date date) {
+    public User changeUsername(
+        Username username,
+        UUID eventId,
+        ChangeUsernameEventPayload payload,
+        Date date
+    ) {
         User user = new User(
             this.id,
             this.name,
             username,
-            this.email,
+            this.contact,
             this.version,
-            this.phoneNumber,
             this.status,
             this.password,
             this.profilePictureId,
-            this.emailVerified,
-            this.numberVerified,
             this.createdAt,
             date
         );
@@ -210,7 +196,7 @@ public class User extends AggregateRoot {
     public User ban(
         Date statusDeadlineAt,
         UUID eventId,
-        String payload,
+        BanUserEventPayload payload,
         Date now
     ) throws DomainException {
         if (this.status.isBanned()) {
@@ -223,14 +209,11 @@ public class User extends AggregateRoot {
             this.id,
             this.name,
             this.username,
-            this.email,
+            this.contact,
             this.version,
-            this.phoneNumber,
             bannedStatus,
             this.password,
             this.profilePictureId,
-            this.emailVerified,
-            this.numberVerified,
             this.createdAt,
             now
         );
@@ -241,7 +224,7 @@ public class User extends AggregateRoot {
     public User suspend(
         Date statusDeadlineAt,
         UUID eventId,
-        String payload,
+        SuspendUserEventPayload payload,
         Date now
     ) throws DomainException {
         if (this.status.isSuspended()) {
@@ -258,14 +241,11 @@ public class User extends AggregateRoot {
             this.id,
             this.name,
             this.username,
-            this.email,
+            this.contact,
             this.version,
-            this.phoneNumber,
             suspendedStatus,
             this.password,
             this.profilePictureId,
-            this.emailVerified,
-            this.numberVerified,
             this.createdAt,
             now
         );
@@ -274,7 +254,11 @@ public class User extends AggregateRoot {
         return user;
     }
 
-    public User activate(UUID eventId, String payload, Date now) throws DomainException {
+    public User activate(
+        UUID eventId,
+        ReactivateUserEventPayload payload,
+        Date now
+    ) throws DomainException {
         if (this.status.isActive()) {
             this.exception("This user is already active", ViolationEnum.INVALID_STATE);
         }
@@ -292,14 +276,11 @@ public class User extends AggregateRoot {
             this.id,
             this.name,
             this.username,
-            this.email,
+            this.contact,
             this.version,
-            this.phoneNumber,
             activeStatus,
             this.password,
             this.profilePictureId,
-            this.emailVerified,
-            this.numberVerified,
             this.createdAt,
             now
         );
@@ -310,7 +291,7 @@ public class User extends AggregateRoot {
     public User deactivate(
         Date statusDeadlineAt,
         UUID eventId,
-        String payload,
+        DeactivateUserEventPayload payload,
         Date now
     ) throws DomainException {
         if (this.status.isDeactivated()) {
@@ -331,14 +312,11 @@ public class User extends AggregateRoot {
             this.id,
             this.name,
             this.username,
-            this.email,
+            this.contact,
             this.version,
-            this.phoneNumber,
             deactivatedStatus,
             this.password,
             this.profilePictureId,
-            this.emailVerified,
-            this.numberVerified,
             this.createdAt,
             now
         );
@@ -366,12 +344,8 @@ public class User extends AggregateRoot {
         return this.status;
     }
 
-    public Email email() {
-        return this.email;
-    }
-
-    public Optional<PhoneNumber> phoneNumber() {
-        return Optional.ofNullable(this.phoneNumber);
+    public AccountContact contact() {
+        return this.contact;
     }
 
     public HashedPassword password() {
@@ -380,14 +354,6 @@ public class User extends AggregateRoot {
 
     public UUID profilePictureId() {
         return this.profilePictureId;
-    }
-
-    public boolean emailVerified() {
-        return this.emailVerified;
-    }
-
-    public boolean numberVerified() {
-        return this.numberVerified;
     }
 
     public Date createdAt() {
