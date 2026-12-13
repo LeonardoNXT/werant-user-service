@@ -1,6 +1,7 @@
 package dev.foundation.userservice.domain.value_objects;
 
 import dev.foundation.userservice.errors.DomainException;
+import dev.foundation.userservice.errors.helpers.OriginResolver;
 
 import java.net.URI;
 import java.net.URL;
@@ -19,7 +20,11 @@ public class Link {
 
             return new Link(url);
         } catch (Exception e) {
-            throw new DomainException(e.getMessage(), Link.class.getSimpleName());
+            throw new DomainException(
+                e.getMessage(),
+                Link.class.getSimpleName(),
+                OriginResolver.currentMethod()
+            );
         }
     }
 

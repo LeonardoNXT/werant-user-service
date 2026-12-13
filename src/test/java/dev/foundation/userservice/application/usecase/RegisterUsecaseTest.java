@@ -341,8 +341,9 @@ public class RegisterUsecaseTest {
 
         DomainException error = assertThrows(DomainException.class, () -> usecase.execute(input));
 
-        assertEquals(ViolationEnum.INVALID_ARGUMENT, error.violation);
-        assertEquals(CreateUserUsecase.class.getSimpleName(), error.locale);
+        assertEquals(ViolationEnum.INVALID_ARGUMENT, error.violation());
+        assertEquals(CreateUserUsecase.class.getSimpleName(), error.locale());
+        assertTrue(error.origin().matches("^Name\\.create:\\d+$"));
         assertNull(error.getCause());
 
         verifyNoInteractions(passwordHasherPort);
@@ -362,8 +363,9 @@ public class RegisterUsecaseTest {
 
         DomainException error = assertThrows(DomainException.class, () -> usecase.execute(input));
 
-        assertEquals(ViolationEnum.INVALID_ARGUMENT, error.violation);
-        assertEquals(CreateUserUsecase.class.getSimpleName(), error.locale);
+        assertEquals(ViolationEnum.INVALID_ARGUMENT, error.violation());
+        assertEquals(CreateUserUsecase.class.getSimpleName(), error.locale());
+        assertTrue(error.origin().matches("^Username\\.create:\\d+$"));
 
         verifyNoInteractions(passwordHasherPort);
         verifyNoInteractions(userCommandRepositoryPort);
@@ -389,8 +391,9 @@ public class RegisterUsecaseTest {
 
         DomainException error = assertThrows(DomainException.class, () -> usecase.execute(input));
 
-        assertEquals(ViolationEnum.INVALID_ARGUMENT, error.violation);
-        assertEquals(CreateUserUsecase.class.getSimpleName(), error.locale);
+        assertEquals(ViolationEnum.INVALID_ARGUMENT, error.violation());
+        assertEquals(CreateUserUsecase.class.getSimpleName(), error.locale());
+        assertTrue(error.origin().matches("^Email\\.create:\\d+$"));
 
         verifyNoInteractions(passwordHasherPort);
         verifyNoInteractions(userCommandRepositoryPort);
@@ -409,8 +412,9 @@ public class RegisterUsecaseTest {
 
         DomainException error = assertThrows(DomainException.class, () -> usecase.execute(input));
 
-        assertEquals(ViolationEnum.INVALID_ARGUMENT, error.violation);
-        assertEquals(CreateUserUsecase.class.getSimpleName(), error.locale);
+        assertEquals(ViolationEnum.INVALID_ARGUMENT, error.violation());
+        assertEquals(CreateUserUsecase.class.getSimpleName(), error.locale());
+        assertTrue(error.origin().matches("^Password\\.create:\\d+$"));
 
         verifyNoInteractions(passwordHasherPort);
         verifyNoInteractions(userCommandRepositoryPort);
@@ -449,6 +453,7 @@ public class RegisterUsecaseTest {
         InfrastructureException persistenceError = new InfrastructureException(
             "Persistence failed",
             "UserCommandRepository",
+            "UserCommandRepository.persist:72",
             ViolationEnum.PERSISTENCE_ERROR,
             cause
         );

@@ -47,8 +47,9 @@ public class PasswordTest {
         DomainException error =
             assertThrows(DomainException.class, () -> Password.create(invalidPassword));
 
-        assertEquals(ViolationEnum.INVALID_ARGUMENT, error.violation);
-        assertEquals(Password.class.getSimpleName(), error.locale);
+        assertEquals(ViolationEnum.INVALID_ARGUMENT, error.violation());
+        assertEquals(Password.class.getSimpleName(), error.locale());
+        assertTrue(error.origin().matches("^Password\\.create:\\d+$"));
     }
 
     @Test

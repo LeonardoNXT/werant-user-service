@@ -2,6 +2,7 @@ package dev.foundation.userservice.domain.value_objects;
 
 import dev.foundation.userservice.domain.pattern.PhoneNumberPattern;
 import dev.foundation.userservice.errors.DomainException;
+import dev.foundation.userservice.errors.helpers.OriginResolver;
 
 public final class PhoneNumber {
     private final String phoneNumber;
@@ -26,7 +27,11 @@ public final class PhoneNumber {
     }
 
     private static DomainException exception(String message) {
-        return new DomainException(message, PhoneNumber.class.getSimpleName());
+        return new DomainException(
+            message,
+            PhoneNumber.class.getSimpleName(),
+            OriginResolver.callerMethod()
+        );
     }
 
     public String value() {

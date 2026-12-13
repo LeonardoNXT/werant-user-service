@@ -4,6 +4,7 @@ import dev.foundation.userservice.application.functional.ThrowingSupplier;
 import dev.foundation.userservice.errors.ApplicationException;
 import dev.foundation.userservice.errors.InfrastructureException;
 import dev.foundation.userservice.errors.SystemException;
+import dev.foundation.userservice.errors.helpers.OriginResolver;
 import dev.foundation.userservice.errors.types.ViolationEnum;
 
 public final class OptimisticLockingRetry {
@@ -27,7 +28,7 @@ public final class OptimisticLockingRetry {
         try {
             return pipeline.get();
         } catch (InfrastructureException e) {
-            if (e.violation != ViolationEnum.OPTIMISTIC_LOCK_CONFLICT) {
+            if (e.violation() != ViolationEnum.OPTIMISTIC_LOCK_CONFLICT) {
                 throw e;
             }
 
@@ -35,6 +36,7 @@ public final class OptimisticLockingRetry {
                 throw new ApplicationException(
                     "The aggregate was concurrently modified by another transaction.",
                     type.getSimpleName(),
+                    OriginResolver.currentMethod(),
                     ViolationEnum.OPTIMISTIC_LOCK_CONFLICT
                 );
             }

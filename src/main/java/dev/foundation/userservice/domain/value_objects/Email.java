@@ -2,6 +2,7 @@ package dev.foundation.userservice.domain.value_objects;
 
 import dev.foundation.userservice.domain.pattern.EmailPattern;
 import dev.foundation.userservice.errors.DomainException;
+import dev.foundation.userservice.errors.helpers.OriginResolver;
 
 public class Email {
     private final String email;
@@ -27,7 +28,8 @@ public class Email {
     private static DomainException createException() {
         return new DomainException(
             "There's an error in your email. Please, try a different email.",
-            Email.class.getSimpleName()
+            Email.class.getSimpleName(),
+            OriginResolver.callerMethod()
         );
     }
 

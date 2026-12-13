@@ -1,6 +1,7 @@
 package dev.foundation.userservice.domain.value_objects;
 
 import dev.foundation.userservice.errors.DomainException;
+import dev.foundation.userservice.errors.helpers.OriginResolver;
 
 public class HashedPassword {
     private final String hashedPassword;
@@ -13,7 +14,8 @@ public class HashedPassword {
         if (hashedPassword == null || hashedPassword.isEmpty()) {
             throw new DomainException(
                 "The hashed password can't be empty",
-                HashedPassword.class.getSimpleName()
+                HashedPassword.class.getSimpleName(),
+                OriginResolver.currentMethod()
             );
         }
 

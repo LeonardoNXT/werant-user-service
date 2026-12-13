@@ -2,6 +2,7 @@ package dev.foundation.userservice.domain.value_objects;
 
 import dev.foundation.userservice.domain.pattern.UsernamePattern;
 import dev.foundation.userservice.errors.DomainException;
+import dev.foundation.userservice.errors.helpers.OriginResolver;
 
 public class Username {
     private final String username;
@@ -14,7 +15,8 @@ public class Username {
         if (username == null || username.isEmpty()) {
             throw new DomainException(
                 "The username typed is invalid. The username name can't be null or empty.",
-                Username.class.getSimpleName()
+                Username.class.getSimpleName(),
+                OriginResolver.currentMethod()
             );
         }
 
@@ -23,14 +25,16 @@ public class Username {
         if (trimmedUsername.length() < 3 || trimmedUsername.length() > 20) {
             throw new DomainException(
                 "The username typed is invalid. Try again with more than 3 characters do proceed.",
-                Username.class.getSimpleName()
+                Username.class.getSimpleName(),
+                OriginResolver.currentMethod()
             );
         }
 
         if (!UsernamePattern.PATTERN.matcher(trimmedUsername).matches()) {
             throw new DomainException(
                 "The username typed is invalid. Try again without special characters.",
-                Username.class.getSimpleName()
+                Username.class.getSimpleName(),
+                OriginResolver.currentMethod()
             );
         }
 

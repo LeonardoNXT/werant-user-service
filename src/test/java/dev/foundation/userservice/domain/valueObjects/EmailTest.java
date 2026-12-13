@@ -48,8 +48,9 @@ public class EmailTest {
     void shouldNotConsiderInvalidEmailFirst(String email) throws DomainException {
         DomainException error = assertThrows(DomainException.class, () -> Email.create(email));
 
-        assertEquals(ViolationEnum.INVALID_ARGUMENT, error.violation);
-        assertEquals(Email.class.getSimpleName(), error.locale);
+        assertEquals(ViolationEnum.INVALID_ARGUMENT, error.violation());
+        assertEquals(Email.class.getSimpleName(), error.locale());
+        assertTrue(error.origin().matches("^Email\\.create:\\d+$"));
     }
 
 }

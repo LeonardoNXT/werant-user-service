@@ -17,6 +17,7 @@ import dev.foundation.userservice.domain.value_objects.Date;
 import dev.foundation.userservice.errors.ApplicationException;
 import dev.foundation.userservice.errors.SystemException;
 import dev.foundation.userservice.errors.DomainException;
+import dev.foundation.userservice.errors.helpers.OriginResolver;
 import dev.foundation.userservice.errors.types.ViolationEnum;
 
 import java.util.List;
@@ -66,6 +67,7 @@ public class ChangeStatusUsecase implements Usecase<ChangeStatusInput, Void> {
                         throw new ApplicationException(
                             "User doesn't exist",
                             ChangeStatusUsecase.class.getSimpleName(),
+                            OriginResolver.currentMethod(),
                             ViolationEnum.INVALID_ARGUMENT
                         );
                     }
@@ -93,6 +95,7 @@ public class ChangeStatusUsecase implements Usecase<ChangeStatusInput, Void> {
             throw new ApplicationException(
                 "Invalid user id",
                 ChangeStatusUsecase.class.getSimpleName(),
+                OriginResolver.currentMethod(),
                 ViolationEnum.INVALID_ARGUMENT
             );
         }

@@ -6,6 +6,7 @@ import dev.foundation.userservice.domain.value_objects.Password;
 import dev.foundation.userservice.errors.InfrastructureException;
 import dev.foundation.userservice.errors.SystemException;
 import dev.foundation.userservice.errors.DomainException;
+import dev.foundation.userservice.errors.helpers.OriginResolver;
 import dev.foundation.userservice.errors.types.ViolationEnum;
 import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -25,6 +26,7 @@ public class PasswordHasher implements PasswordHasherPort {
             throw new InfrastructureException(
                 e.getMessage(),
                 PasswordHasher.class.getSimpleName(),
+                OriginResolver.currentMethod(),
                 ViolationEnum.SERIALIZATION_ERROR,
                 e
             );

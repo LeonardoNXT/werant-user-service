@@ -2,6 +2,7 @@ package dev.foundation.userservice.domain.value_objects;
 
 import dev.foundation.userservice.domain.pattern.NamePattern;
 import dev.foundation.userservice.errors.DomainException;
+import dev.foundation.userservice.errors.helpers.OriginResolver;
 
 public class Name {
     private final String name;
@@ -30,7 +31,11 @@ public class Name {
     }
 
     private static DomainException exception(String message) {
-        return new DomainException(message, Name.class.getSimpleName());
+        return new DomainException(
+            message,
+            Name.class.getSimpleName(),
+            OriginResolver.callerMethod()
+        );
     }
 
     public String value() {

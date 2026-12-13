@@ -33,7 +33,8 @@ public class NameTest {
     void shouldConsiderInvalidUsernames(String name) {
         DomainException error = assertThrows(DomainException.class, () -> Name.create(name));
 
-        assertEquals(ViolationEnum.INVALID_ARGUMENT, error.violation);
-        assertEquals(Name.class.getSimpleName(), error.locale);
+        assertEquals(ViolationEnum.INVALID_ARGUMENT, error.violation());
+        assertEquals(Name.class.getSimpleName(), error.locale());
+        assertTrue(error.origin().matches("^Name\\.create:\\d+$"));
     }
 }

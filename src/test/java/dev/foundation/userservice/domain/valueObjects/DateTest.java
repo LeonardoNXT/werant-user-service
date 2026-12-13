@@ -43,8 +43,9 @@ public class DateTest {
     void shouldNotAcceptInvalidDate(String value) {
         DomainException error = assertThrows(DomainException.class, () -> Date.create(value));
 
-        assertEquals(ViolationEnum.INVALID_ARGUMENT, error.violation);
-        assertEquals(Date.class.getSimpleName(), error.locale);
+        assertEquals(ViolationEnum.INVALID_ARGUMENT, error.violation());
+        assertEquals(Date.class.getSimpleName(), error.locale());
+        assertTrue(error.origin().matches("^Date\\.create:\\d+$"));
     }
 
 }

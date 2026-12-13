@@ -8,6 +8,7 @@ import dev.foundation.userservice.domain.value_objects.Email;
 import dev.foundation.userservice.domain.value_objects.Password;
 import dev.foundation.userservice.errors.ApplicationException;
 import dev.foundation.userservice.errors.SystemException;
+import dev.foundation.userservice.errors.helpers.OriginResolver;
 import dev.foundation.userservice.errors.types.ViolationEnum;
 
 import java.util.Optional;
@@ -43,6 +44,7 @@ public class ValidateCredentialsUsecase implements Usecase<ValidateCredentialsIn
             throw new ApplicationException(
                 "Email or password are invalid.",
                 ValidateCredentialsUsecase.class.getSimpleName(),
+                OriginResolver.currentMethod(),
                 ViolationEnum.INVALID_CREDENTIALS
             );
         }
@@ -54,6 +56,7 @@ public class ValidateCredentialsUsecase implements Usecase<ValidateCredentialsIn
             throw new ApplicationException(
                 "Email or password are invalid.",
                 ValidateCredentialsUsecase.class.getSimpleName(),
+                OriginResolver.currentMethod(),
                 ViolationEnum.INVALID_CREDENTIALS
             );
         }
@@ -62,6 +65,7 @@ public class ValidateCredentialsUsecase implements Usecase<ValidateCredentialsIn
             throw new ApplicationException(
                 String.format("User are %s", credentials.get().status().value()),
                 ValidateCredentialsUsecase.class.getSimpleName(),
+                OriginResolver.currentMethod(),
                 ViolationEnum.INVALID_CREDENTIALS
             );
         }

@@ -2,6 +2,7 @@ package dev.foundation.userservice.domain.value_objects;
 
 import dev.foundation.userservice.domain.pattern.ProfilePictureMaxWidthPattern;
 import dev.foundation.userservice.errors.DomainException;
+import dev.foundation.userservice.errors.helpers.OriginResolver;
 
 public class ProfilePictureWidth {
     private final int width;
@@ -14,7 +15,9 @@ public class ProfilePictureWidth {
         if (width > ProfilePictureMaxWidthPattern.PATTERN) {
             throw new DomainException(
                 "The height exceeds the allowed limit. Please, try a new image those size is " +
-                    "within the limits.", ProfilePictureHeight.class.getSimpleName()
+                    "within the limits.",
+                ProfilePictureHeight.class.getSimpleName(),
+                OriginResolver.currentMethod()
             );
         }
 

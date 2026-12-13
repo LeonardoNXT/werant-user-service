@@ -45,8 +45,9 @@ public class UserStatusTest {
         DomainException error =
             assertThrows(DomainException.class, () -> UserStatus.create(invalidStatus));
 
-        assertEquals(ViolationEnum.INVALID_ARGUMENT, error.violation);
-        assertEquals(UserStatus.class.getSimpleName(), error.locale);
+        assertEquals(ViolationEnum.INVALID_ARGUMENT, error.violation());
+        assertEquals(UserStatus.class.getSimpleName(), error.locale());
+        assertTrue(error.origin().matches("^UserStatus\\.create:\\d+$"));
     }
 
     @Test

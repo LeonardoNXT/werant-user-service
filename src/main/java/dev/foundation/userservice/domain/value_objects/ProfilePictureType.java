@@ -2,6 +2,7 @@ package dev.foundation.userservice.domain.value_objects;
 
 import dev.foundation.userservice.domain.enums.ImageTypesEnum;
 import dev.foundation.userservice.errors.DomainException;
+import dev.foundation.userservice.errors.helpers.OriginResolver;
 
 public class ProfilePictureType {
     private final ImageTypesEnum profilePictureType;
@@ -18,7 +19,8 @@ public class ProfilePictureType {
             if (e instanceof NullPointerException || e instanceof IllegalArgumentException) {
                 throw new DomainException(
                     "This image type is not accepted. Please, try a new one.",
-                    ProfilePictureType.class.getSimpleName()
+                    ProfilePictureType.class.getSimpleName(),
+                    OriginResolver.currentMethod()
                 );
             }
         }

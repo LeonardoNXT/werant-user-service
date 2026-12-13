@@ -2,6 +2,7 @@ package dev.foundation.userservice.domain.value_objects;
 
 import dev.foundation.userservice.domain.enums.ProfilePictureStatusEnum;
 import dev.foundation.userservice.errors.DomainException;
+import dev.foundation.userservice.errors.helpers.OriginResolver;
 
 public class ProfilePictureStatus {
     private final ProfilePictureStatusEnum status;
@@ -18,7 +19,8 @@ public class ProfilePictureStatus {
             if (e instanceof NullPointerException || e instanceof IllegalArgumentException) {
                 throw new DomainException(
                     "This is not a valid Status. Please, try again with a valid Profile Status.",
-                    ProfilePictureStatus.class.getSimpleName()
+                    ProfilePictureStatus.class.getSimpleName(),
+                    OriginResolver.currentMethod()
                 );
             }
         }

@@ -13,6 +13,7 @@ import dev.foundation.userservice.domain.value_objects.*;
 import dev.foundation.userservice.errors.ApplicationException;
 import dev.foundation.userservice.errors.SystemException;
 import dev.foundation.userservice.errors.DomainException;
+import dev.foundation.userservice.errors.helpers.OriginResolver;
 import dev.foundation.userservice.errors.types.ViolationEnum;
 
 import java.util.List;
@@ -73,6 +74,7 @@ public class CreateUserUsecase implements Usecase<CreateUserInputDto, CreateUser
                 "No events found. Event generation is required to execute the registration " +
                     "usecase.",
                 CreateUserUsecase.class.getSimpleName(),
+                OriginResolver.currentMethod(),
                 ViolationEnum.INTERNAL_ERROR
             );
         }

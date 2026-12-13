@@ -6,6 +6,7 @@ import dev.foundation.userservice.domain.value_objects.HashedPassword;
 import dev.foundation.userservice.domain.value_objects.Name;
 import dev.foundation.userservice.domain.value_objects.UserStatus;
 import dev.foundation.userservice.errors.DomainException;
+import dev.foundation.userservice.errors.helpers.OriginResolver;
 import dev.foundation.userservice.infrastructure.db.projections.user.UserCredentialProjection;
 
 public abstract class UserCredentialMapper {
@@ -19,7 +20,11 @@ public abstract class UserCredentialMapper {
                 UserStatus.create(projection.status())
             );
         } catch (DomainException e) {
-            throw new DomainException(e.getMessage(), UserCredentialMapper.class.getSimpleName());
+            throw new DomainException(
+                e.getMessage(),
+                UserCredentialMapper.class.getSimpleName(),
+                OriginResolver.currentMethod()
+            );
         }
     }
 }

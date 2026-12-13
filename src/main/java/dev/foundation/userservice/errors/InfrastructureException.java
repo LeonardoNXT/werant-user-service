@@ -10,12 +10,14 @@ public class InfrastructureException extends SystemException {
     public InfrastructureException(
         String message,
         String locale,
+        String origin,
         ViolationEnum violation
     ) {
         super(
             message,
             ExceptionModuleEnum.INFRASTRUCTURE.toString().toLowerCase(),
             locale,
+            origin,
             violation,
             null
         );
@@ -24,6 +26,7 @@ public class InfrastructureException extends SystemException {
     public InfrastructureException(
         String message,
         String locale,
+        String origin,
         ViolationEnum violation,
         Throwable cause
     ) {
@@ -31,6 +34,7 @@ public class InfrastructureException extends SystemException {
             message,
             ExceptionModuleEnum.INFRASTRUCTURE.toString().toLowerCase(),
             locale,
+            origin,
             violation,
             Objects.requireNonNull(cause)
         );

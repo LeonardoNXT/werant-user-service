@@ -7,6 +7,7 @@ public class PresentationException extends SystemException {
     public PresentationException(
         String message,
         String locale,
+        String origin,
         ViolationEnum violation,
         Throwable cause
     ) {
@@ -14,6 +15,7 @@ public class PresentationException extends SystemException {
             message,
             ExceptionModuleEnum.PRESENTATION.toString().toLowerCase(),
             locale,
+            origin,
             violation,
             cause
         );

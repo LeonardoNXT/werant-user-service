@@ -34,7 +34,8 @@ public class UsernameTest {
         DomainException error =
             assertThrows(DomainException.class, () -> Username.create(username));
 
-        assertEquals(ViolationEnum.INVALID_ARGUMENT, error.violation);
-        assertEquals(Username.class.getSimpleName(), error.locale);
+        assertEquals(ViolationEnum.INVALID_ARGUMENT, error.violation());
+        assertEquals(Username.class.getSimpleName(), error.locale());
+        assertTrue(error.origin().matches("^Username\\.create:\\d+$"));
     }
 }

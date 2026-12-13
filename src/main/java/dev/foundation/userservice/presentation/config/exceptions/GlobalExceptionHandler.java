@@ -19,24 +19,24 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(DomainException.class)
     public ResponseEntity<RecordExceptionMessage> handleValueObjectException(DomainException e) {
-        return exception(400, e.getMessage(), e.locale, e.violation);
+        return exception(400, e.getMessage(), e.locale(), e.violation());
     }
 
     @ExceptionHandler(ApplicationException.class)
     public ResponseEntity<RecordExceptionMessage> handleApplicationException(ApplicationException e) {
-        return exception(400, e.getMessage(), e.locale, e.violation);
+        return exception(400, e.getMessage(), e.locale(), e.violation());
     }
 
     @ExceptionHandler(InfrastructureException.class)
     public ResponseEntity<RecordExceptionMessage> handleInfrastructureException(
         InfrastructureException e
     ) {
-        return exception(500, e.getMessage(), e.locale, e.violation);
+        return exception(500, e.getMessage(), e.locale(), e.violation());
     }
 
     @ExceptionHandler(SystemException.class)
     public ResponseEntity<RecordExceptionMessage> handleSystemException(SystemException e) {
-        return exception(500, e.getMessage(), e.locale, e.violation);
+        return exception(500, e.getMessage(), e.locale(), e.violation());
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
