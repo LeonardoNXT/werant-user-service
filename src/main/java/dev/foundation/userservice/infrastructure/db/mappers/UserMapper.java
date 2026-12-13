@@ -19,12 +19,12 @@ public class UserMapper {
             .name(user.name().value())
             .username(user.username().value())
             .version(user.version().value())
-            .email(user.email().value())
-            .phoneNumber(user.phoneNumber().map(PhoneNumber::value).orElse(null))
+            .email(user.contact().email().value())
+            .phoneNumber(user.contact().phoneNumber().map(PhoneNumber::value).orElse(null))
             .password(user.password().value())
             .status(user.status().type().value())
-            .emailVerified(user.emailVerified())
-            .numberVerified(user.numberVerified())
+            .emailVerified(user.contact().isEmailVerified())
+            .numberVerified(user.contact().isPhoneNumberVerified())
             .profilePictureId(user.profilePictureId())
             .statusChangedAt(user.status().changedAt().map(Date::value).orElse(null))
             .statusDeadlineAt(user.status().deadlineAt().map(Date::value).orElse(null))
@@ -64,18 +64,22 @@ public class UserMapper {
             AccountStatus status =
                 AccountStatus.restore(entity.getStatus(), statusChangedAt, statusDeadlineAt);
 
+            AccountContact contact = AccountContact.restore(
+                email,
+                phoneNumber,
+                entity.isEmailVerified(),
+                entity.isNumberVerified()
+            );
+
             return User.restore(
                 entity.getId(),
                 name,
                 username,
                 status,
-                email,
+                contact,
                 version,
-                phoneNumber,
                 password,
                 entity.getProfilePictureId(),
-                entity.isEmailVerified(),
-                entity.isNumberVerified(),
                 createdAt,
                 updatedAt
             );
