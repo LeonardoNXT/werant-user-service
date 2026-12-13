@@ -62,7 +62,7 @@ public class CreateUserUsecase implements Usecase<CreateUserInputDto, CreateUser
             input.password()
         );
 
-        User user = this.createUser(validatedInput, input.numberVerified(), input.emailVerified());
+        User user = this.createUser(validatedInput);
 
         Date outboxDate = this.clockPort.nowIso8601();
 
@@ -83,7 +83,7 @@ public class CreateUserUsecase implements Usecase<CreateUserInputDto, CreateUser
 
         return new CreateUserOutputDto(
             user.id().toString(),
-            user.email().value(),
+            user.contact().email().value(),
             user.status().type().value()
         );
     }
@@ -108,11 +108,7 @@ public class CreateUserUsecase implements Usecase<CreateUserInputDto, CreateUser
         }
     }
 
-    private User createUser(
-        ValidatedInput validInput,
-        boolean numberVerified,
-        boolean emailVerified
-    ) throws SystemException {
+    private User createUser(ValidatedInput validInput) throws SystemException {
 
         UUID userId = this.idGeneratorPort.generate();
         UUID eventId = this.idGeneratorPort.generate();
@@ -128,8 +124,6 @@ public class CreateUserUsecase implements Usecase<CreateUserInputDto, CreateUser
             validInput.phoneNumber(),
             hashedPassword,
             null,
-            emailVerified,
-            numberVerified,
             date,
             date,
             eventId
