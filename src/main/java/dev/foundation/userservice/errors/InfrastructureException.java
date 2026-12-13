@@ -7,6 +7,23 @@ import java.util.Objects;
 import java.util.Optional;
 
 public class InfrastructureException extends SystemException {
+
+    public InfrastructureException(
+        String message,
+        String locale,
+        ViolationEnum violation,
+        int type
+    ) {
+        super(
+            message,
+            ExceptionModuleEnum.INFRASTRUCTURE.toString().toLowerCase(),
+            locale,
+            violation,
+            type,
+            null
+        );
+    }
+
     public InfrastructureException(
         String message,
         String locale,
