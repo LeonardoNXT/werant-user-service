@@ -1,21 +1,21 @@
 package dev.foundation.userservice.domain.entities;
 
 import dev.foundation.userservice.domain.aggregate.AggregateRoot;
-import dev.foundation.userservice.domain.enums.StatusEnum;
 import dev.foundation.userservice.domain.message.events.user.*;
 import dev.foundation.userservice.domain.value_objects.*;
 import dev.foundation.userservice.errors.DomainException;
-import dev.foundation.userservice.errors.types.ExceptionType;
+import dev.foundation.userservice.errors.helpers.OriginResolver;
 import dev.foundation.userservice.errors.types.ViolationEnum;
 
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 
 public class User extends AggregateRoot {
     private final UUID id;
     private final Name name;
     private final Username username;
-    private final UserStatus status;
+    private final AccountStatus status;
     private final UserVersion version;
     private final Email email;
     private final PhoneNumber phoneNumber;
@@ -23,8 +23,6 @@ public class User extends AggregateRoot {
     private final UUID profilePictureId;
     private final boolean emailVerified;
     private final boolean numberVerified;
-    private final Date statusChangedAt;
-    private final Date statusDeadlineAt;
     private final Date createdAt;
     private final Date updatedAt;
 
@@ -35,32 +33,28 @@ public class User extends AggregateRoot {
         Email email,
         UserVersion version,
         PhoneNumber phoneNumber,
-        UserStatus status,
+        AccountStatus status,
         HashedPassword password,
         UUID profilePictureId,
         boolean emailVerified,
         boolean numberVerified,
-        Date statusChangedAt,
-        Date statusDeadlineAt,
         Date createdAt,
         Date updatedAt
     ) {
         super();
-        this.id = id;
-        this.email = email;
+        this.id = Objects.requireNonNull(id, "id");
+        this.email = Objects.requireNonNull(email, "email");
         this.phoneNumber = phoneNumber;
-        this.status = status;
-        this.version = version;
-        this.name = name;
-        this.username = username;
-        this.password = password;
+        this.status = Objects.requireNonNull(status, "status");
+        this.version = Objects.requireNonNull(version, "version");
+        this.name = Objects.requireNonNull(name, "name");
+        this.username = Objects.requireNonNull(username, "username");
+        this.password = Objects.requireNonNull(password, "password");
         this.profilePictureId = profilePictureId;
         this.emailVerified = emailVerified;
         this.numberVerified = numberVerified;
-        this.statusChangedAt = statusChangedAt;
-        this.statusDeadlineAt = statusDeadlineAt;
-        this.createdAt = createdAt;
-        this.updatedAt = updatedAt;
+        this.createdAt = Objects.requireNonNull(createdAt, "createdAt");
+        this.updatedAt = Objects.requireNonNull(updatedAt, "updatedAt");
     }
 
     public static User create(
@@ -84,13 +78,11 @@ public class User extends AggregateRoot {
             email,
             UserVersion.create(0),
             phoneNumber,
-            UserStatus.create("active"),
+            AccountStatus.active(),
             password,
             profilePictureId,
             emailVerified,
             numberVerified,
-            null,
-            null,
             createdAt,
             updatedAt
         );
@@ -102,7 +94,7 @@ public class User extends AggregateRoot {
         UUID id,
         Name name,
         Username username,
-        UserStatus userStatus,
+        AccountStatus status,
         Email email,
         UserVersion version,
         PhoneNumber phoneNumber,
@@ -110,8 +102,6 @@ public class User extends AggregateRoot {
         UUID profilePictureId,
         boolean emailVerified,
         boolean numberVerified,
-        Date statusChangedAt,
-        Date statusDeadlineAt,
         Date createdAt,
         Date updatedAt
     ) {
@@ -122,13 +112,11 @@ public class User extends AggregateRoot {
             email,
             version,
             phoneNumber,
-            userStatus,
+            status,
             password,
             profilePictureId,
             emailVerified,
             numberVerified,
-            statusChangedAt,
-            statusDeadlineAt,
             createdAt,
             updatedAt
         );
@@ -147,8 +135,6 @@ public class User extends AggregateRoot {
             this.profilePictureId,
             this.emailVerified,
             this.numberVerified,
-            this.statusChangedAt,
-            this.statusDeadlineAt,
             this.createdAt,
             date
         );
@@ -174,8 +160,6 @@ public class User extends AggregateRoot {
             this.profilePictureId,
             this.emailVerified,
             this.numberVerified,
-            this.statusChangedAt,
-            this.statusDeadlineAt,
             this.createdAt,
             date
         );
@@ -196,8 +180,6 @@ public class User extends AggregateRoot {
             this.profilePictureId,
             this.emailVerified,
             this.numberVerified,
-            this.statusChangedAt,
-            this.statusDeadlineAt,
             this.createdAt,
             date
         );
@@ -218,8 +200,6 @@ public class User extends AggregateRoot {
             this.profilePictureId,
             this.emailVerified,
             this.numberVerified,
-            this.statusChangedAt,
-            this.statusDeadlineAt,
             this.createdAt,
             date
         );
@@ -231,25 +211,13 @@ public class User extends AggregateRoot {
         Date statusDeadlineAt,
         UUID eventId,
         String payload,
-        Date date
+        Date now
     ) throws DomainException {
-
-        if (statusDeadlineAt == null) {
-            this.exception(
-                "A status deadline is required when banning a user.",
-                ViolationEnum.INVALID_ARGUMENT,
-                ExceptionType.INVALID_ARGUMENT
-            );
+        if (this.status.isBanned()) {
+            this.exception("This user is already banned", ViolationEnum.INVALID_STATE);
         }
 
-        if (this.status.value().equals(StatusEnum.BANNED.name().toLowerCase())) {
-            this.exception(
-                "This user is already banned",
-                ViolationEnum.INVALID_STATE,
-                ExceptionType.FAILED_PRECONDITION
-            );
-        }
-
+        AccountStatus bannedStatus = AccountStatus.banned(now, statusDeadlineAt);
 
         User user = new User(
             this.id,
@@ -258,17 +226,15 @@ public class User extends AggregateRoot {
             this.email,
             this.version,
             this.phoneNumber,
-            UserStatus.create("banned"),
+            bannedStatus,
             this.password,
             this.profilePictureId,
-            emailVerified,
-            numberVerified,
-            date,
-            Objects.requireNonNull(statusDeadlineAt),
-            createdAt,
-            date
+            this.emailVerified,
+            this.numberVerified,
+            this.createdAt,
+            now
         );
-        user.addDomainEvents(BanUserEvent.create(eventId, user.id(), payload, date));
+        user.addDomainEvents(BanUserEvent.create(eventId, user.id(), payload, now));
         return user;
     }
 
@@ -276,31 +242,17 @@ public class User extends AggregateRoot {
         Date statusDeadlineAt,
         UUID eventId,
         String payload,
-        Date date
+        Date now
     ) throws DomainException {
-        if (this.status.value().equals(StatusEnum.SUSPENDED.name().toLowerCase())) {
-            this.exception(
-                "User is already suspended",
-                ViolationEnum.INVALID_STATE,
-                ExceptionType.FAILED_PRECONDITION
-            );
+        if (this.status.isSuspended()) {
+            this.exception("User is already suspended", ViolationEnum.INVALID_STATE);
         }
 
-        if (this.status().value().equals(StatusEnum.BANNED.name().toLowerCase())) {
-            this.exception(
-                "A banned user cannot be suspended.",
-                ViolationEnum.INVALID_STATE,
-                ExceptionType.FAILED_PRECONDITION
-            );
+        if (this.status.isBanned()) {
+            this.exception("A banned user cannot be suspended.", ViolationEnum.INVALID_STATE);
         }
 
-        if (statusDeadlineAt != null && !statusDeadlineAt.value().isAfter(date.value())) {
-            this.exception(
-                "The status deadline must be in the future.",
-                ViolationEnum.INVALID_ARGUMENT,
-                ExceptionType.INVALID_ARGUMENT
-            );
-        }
+        AccountStatus suspendedStatus = AccountStatus.suspended(now, statusDeadlineAt);
 
         User user = new User(
             this.id,
@@ -309,39 +261,32 @@ public class User extends AggregateRoot {
             this.email,
             this.version,
             this.phoneNumber,
-            UserStatus.create("suspended"),
+            suspendedStatus,
             this.password,
             this.profilePictureId,
-            emailVerified,
-            numberVerified,
-            date,
-            statusDeadlineAt,
-            createdAt,
-            date
+            this.emailVerified,
+            this.numberVerified,
+            this.createdAt,
+            now
         );
-        user.addDomainEvents(SuspendUserEvent.create(eventId, user.id(), payload, date));
+
+        user.addDomainEvents(SuspendUserEvent.create(eventId, user.id(), payload, now));
         return user;
     }
 
-    public User activate(UUID eventId, String payload, Date date) throws DomainException {
-        if (this.status.value().equals(StatusEnum.ACTIVE.name().toLowerCase())) {
-            this.exception(
-                "This user is already active",
-                ViolationEnum.INVALID_STATE,
-                ExceptionType.FAILED_PRECONDITION
-            );
+    public User activate(UUID eventId, String payload, Date now) throws DomainException {
+        if (this.status.isActive()) {
+            this.exception("This user is already active", ViolationEnum.INVALID_STATE);
         }
 
-        if (this.status.value().equals(StatusEnum.BANNED.name().toLowerCase()) &&
-            this.statusDeadlineAt != null &&
-            !date.value().isBefore(this.statusDeadlineAt.value())) {
-
+        if (this.status.isBanned() && this.status.isDeadlineExpired(now)) {
             this.exception(
                 "This user is permanently banned and cannot be reactivated.",
-                ViolationEnum.INVALID_STATE,
-                ExceptionType.FAILED_PRECONDITION
+                ViolationEnum.INVALID_STATE
             );
         }
+
+        AccountStatus activeStatus = AccountStatus.active(now);
 
         User user = new User(
             this.id,
@@ -350,17 +295,15 @@ public class User extends AggregateRoot {
             this.email,
             this.version,
             this.phoneNumber,
-            UserStatus.create("active"),
+            activeStatus,
             this.password,
             this.profilePictureId,
-            emailVerified,
-            numberVerified,
-            date,
-            null,
-            createdAt,
-            date
+            this.emailVerified,
+            this.numberVerified,
+            this.createdAt,
+            now
         );
-        user.addDomainEvents(ActivateUserEvent.create(eventId, user.id(), payload, date));
+        user.addDomainEvents(ReactivateUserEvent.create(eventId, user.id(), payload, now));
         return user;
     }
 
@@ -368,48 +311,21 @@ public class User extends AggregateRoot {
         Date statusDeadlineAt,
         UUID eventId,
         String payload,
-        Date date
+        Date now
     ) throws DomainException {
-        if (statusDeadlineAt == null) {
-            this.exception(
-                "A status deadline is required when deactivating a user.",
-                ViolationEnum.INVALID_ARGUMENT,
-                ExceptionType.INVALID_ARGUMENT
-            );
+        if (this.status.isDeactivated()) {
+            this.exception("This user is already deactivated", ViolationEnum.INVALID_STATE);
         }
 
-        if (!statusDeadlineAt.value().isAfter(date.value())) {
-            this.exception(
-                "The status deadline must be in the future.",
-                ViolationEnum.INVALID_ARGUMENT,
-                ExceptionType.INVALID_ARGUMENT
-            );
+        if (this.status.isSuspended()) {
+            this.exception("A suspended user cannot be deactivated", ViolationEnum.INVALID_STATE);
         }
 
-
-        if (this.status.value().equals(StatusEnum.DEACTIVATED.name().toLowerCase())) {
-            this.exception(
-                "This user is already deactivated",
-                ViolationEnum.INVALID_STATE,
-                ExceptionType.FAILED_PRECONDITION
-            );
+        if (this.status.isBanned()) {
+            this.exception("A banned user cannot be deactivated", ViolationEnum.INVALID_STATE);
         }
 
-        if (this.status.value().equals(StatusEnum.SUSPENDED.name().toLowerCase())) {
-            this.exception(
-                "A suspended user cannot be deactivated",
-                ViolationEnum.INVALID_STATE,
-                ExceptionType.FAILED_PRECONDITION
-            );
-        }
-
-        if (this.status.value().equals(StatusEnum.BANNED.name().toLowerCase())) {
-            this.exception(
-                "A banned user cannot be deactivated",
-                ViolationEnum.INVALID_STATE,
-                ExceptionType.FAILED_PRECONDITION
-            );
-        }
+        AccountStatus deactivatedStatus = AccountStatus.deactivated(now, statusDeadlineAt);
 
         User user = new User(
             this.id,
@@ -418,17 +334,15 @@ public class User extends AggregateRoot {
             this.email,
             this.version,
             this.phoneNumber,
-            UserStatus.create("deactivated"),
+            deactivatedStatus,
             this.password,
             this.profilePictureId,
-            emailVerified,
-            numberVerified,
-            date,
-            statusDeadlineAt,
-            createdAt,
-            date
+            this.emailVerified,
+            this.numberVerified,
+            this.createdAt,
+            now
         );
-        user.addDomainEvents(DeactivateUserEvent.create(eventId, user.id(), payload, date));
+        user.addDomainEvents(DeactivateUserEvent.create(eventId, user.id(), payload, now));
         return user;
     }
 
@@ -448,7 +362,7 @@ public class User extends AggregateRoot {
         return this.version;
     }
 
-    public UserStatus status() {
+    public AccountStatus status() {
         return this.status;
     }
 
@@ -456,8 +370,8 @@ public class User extends AggregateRoot {
         return this.email;
     }
 
-    public PhoneNumber phoneNumber() {
-        return this.phoneNumber;
+    public Optional<PhoneNumber> phoneNumber() {
+        return Optional.ofNullable(this.phoneNumber);
     }
 
     public HashedPassword password() {
@@ -476,14 +390,6 @@ public class User extends AggregateRoot {
         return this.numberVerified;
     }
 
-    public Date statusChangedAt() {
-        return this.statusChangedAt;
-    }
-
-    public Date statusDeadlineAt() {
-        return this.statusDeadlineAt;
-    }
-
     public Date createdAt() {
         return this.createdAt;
     }
@@ -492,12 +398,13 @@ public class User extends AggregateRoot {
         return this.updatedAt;
     }
 
-    private void exception(
-        String message,
-        ViolationEnum violation,
-        int code
-    ) throws DomainException {
-        throw new DomainException(message, User.class.getSimpleName(), violation, code);
+    private void exception(String message, ViolationEnum violation) throws DomainException {
+        throw new DomainException(
+            message,
+            User.class.getSimpleName(),
+            OriginResolver.callerMethod(),
+            violation
+        );
     }
 
     @Override

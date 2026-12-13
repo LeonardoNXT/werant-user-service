@@ -1,9 +1,29 @@
 package dev.foundation.userservice.domain.enums;
 
+import java.util.Arrays;
+import java.util.Locale;
+import java.util.Optional;
+
 public enum StatusEnum {
     ACTIVE,
     SUSPENDED,
     BANNED,
-    DEACTIVATED,
+    DEACTIVATED;
+
+    public String value() {
+        return this.name().toLowerCase(Locale.ROOT);
+    }
+
+    public static Optional<StatusEnum> fromValue(String value) {
+        if (value == null || value.isBlank()) {
+            return Optional.empty();
+        }
+
+        String normalized = value.trim().toUpperCase(Locale.ROOT);
+
+        return Arrays.stream(values())
+            .filter(status -> status.name().equals(normalized))
+            .findFirst();
+    }
 }
 
