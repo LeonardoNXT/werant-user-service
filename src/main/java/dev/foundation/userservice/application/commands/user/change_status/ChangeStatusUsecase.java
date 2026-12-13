@@ -9,7 +9,7 @@ import dev.foundation.userservice.application.ports.UserCommandRepositoryPort;
 import dev.foundation.userservice.application.services.OutboxCreate.OutboxCreateService;
 import dev.foundation.userservice.domain.entities.Outbox;
 import dev.foundation.userservice.domain.entities.User;
-import dev.foundation.userservice.domain.message.events.user.payloads.ActivateUserEventPayload;
+import dev.foundation.userservice.domain.message.events.user.payloads.ReactivateUserEventPayload;
 import dev.foundation.userservice.domain.message.events.user.payloads.BanUserEventPayload;
 import dev.foundation.userservice.domain.message.events.user.payloads.DeactivateUserEventPayload;
 import dev.foundation.userservice.domain.message.events.user.payloads.SuspendUserEventPayload;
@@ -77,6 +77,7 @@ public class ChangeStatusUsecase implements Usecase<ChangeStatusInput, Void> {
                         actorUserId,
                         input.status(),
                         eventId,
+                        Date.create(input.statusDeadlineAt()),
                         createdAt
                     );
 
@@ -105,12 +106,17 @@ public class ChangeStatusUsecase implements Usecase<ChangeStatusInput, Void> {
         UUID actorUserId,
         StatusTypeEnum statusType,
         UUID eventId,
+        Date statusDeadlineAt,
         Date date
     ) throws DomainException {
         return switch (statusType) {
             case ACTIVATE -> {
-                ActivateUserEventPayload payload =
-                    new ActivateUserEventPayload(actorUserId, user.id(), reason);
+                ReactivateUserEventPayload payload = new ReactivateUserEventPayload(
+                    actorUserId,
+                    user.id(),
+                    user.status().value(),
+                    reason
+                );
 
                 String stringedPayload = this.json.stringfy(payload);
 
@@ -123,8 +129,8 @@ public class ChangeStatusUsecase implements Usecase<ChangeStatusInput, Void> {
                     new SuspendUserEventPayload(actorUserId, user.id(), reason);
 
                 String stringedPayload = this.json.stringfy(payload);
-
-                yield user.suspend(eventId, stringedPayload, date);
+                
+                yield user.suspend(statusDeadlineAt, eventId, stringedPayload, date);
             }
             case DEACTIVATE -> {
                 DeactivateUserEventPayload payload =
@@ -132,7 +138,7 @@ public class ChangeStatusUsecase implements Usecase<ChangeStatusInput, Void> {
 
                 String stringedPayload = this.json.stringfy(payload);
 
-                yield user.deactivate(eventId, stringedPayload, date);
+                yield user.deactivate(statusDeadlineAt, eventId, stringedPayload, date);
             }
 
             case BAN -> {
@@ -141,7 +147,7 @@ public class ChangeStatusUsecase implements Usecase<ChangeStatusInput, Void> {
 
                 String stringedPayload = this.json.stringfy(payload);
 
-                yield user.ban(eventId, stringedPayload, date);
+                yield user.ban(statusDeadlineAt, eventId, stringedPayload, date);
             }
         };
     }
