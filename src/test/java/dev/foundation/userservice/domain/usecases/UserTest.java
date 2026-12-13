@@ -1,12 +1,14 @@
 package dev.foundation.userservice.domain.usecases;
 
 import dev.foundation.userservice.domain.entities.User;
+import dev.foundation.userservice.domain.enums.StatusEnum;
 import dev.foundation.userservice.domain.message.DomainEvent;
 import dev.foundation.userservice.domain.message.events.user.*;
 import dev.foundation.userservice.domain.value_objects.*;
 import dev.foundation.userservice.errors.DomainException;
 import org.junit.jupiter.api.Test;
 
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -18,6 +20,7 @@ public class UserTest {
     private static final String CREATED_AT = "2026-12-01T00:00:00Z";
     private static final String UPDATED_AT = "2026-12-01T00:00:00Z";
     private static final String NEXT_UPDATE = "2026-12-02T00:00:00Z";
+    private static final String VALID_DEADLINE = "2027-01-15T00:00:00Z";
 
     private User createUser() throws DomainException {
         return User.create(
@@ -41,7 +44,7 @@ public class UserTest {
             id,
             Name.create("Leonardo Silva"),
             Username.create("leonardox"),
-            UserStatus.create("active"),
+            AccountStatus.active(),
             Email.create("leo@email.com"),
             UserVersion.create(1),
             PhoneNumber.create("21999999999"),
@@ -65,7 +68,10 @@ public class UserTest {
     void shouldCreateUserWithActiveStatus() throws DomainException {
         User user = createUser();
 
-        assertEquals("active", user.status().value());
+        assertEquals(StatusEnum.ACTIVE, user.status().type());
+        assertEquals("active", user.status().type().value());
+        assertEquals(Optional.empty(), user.status().changedAt());
+        assertEquals(Optional.empty(), user.status().deadlineAt());
     }
 
     @Test
@@ -100,7 +106,7 @@ public class UserTest {
         assertEquals(name, user.name());
         assertEquals(username, user.username());
         assertEquals(email, user.email());
-        assertEquals(phoneNumber, user.phoneNumber());
+        assertEquals(Optional.of(phoneNumber), user.phoneNumber());
         assertEquals(password, user.password());
         assertEquals(profilePictureId, user.profilePictureId());
         assertTrue(user.emailVerified());
@@ -152,11 +158,14 @@ public class UserTest {
 
     @Test
     void shouldRestoreUserWithProvidedStatus() throws DomainException {
+        Date changedAt = Date.create(CREATED_AT);
+        Date deadlineAt = Date.create(VALID_DEADLINE);
+
         User user = User.restore(
             UUID.randomUUID(),
             Name.create("Leonardo Silva"),
             Username.create("leonardox"),
-            UserStatus.create("banned"),
+            AccountStatus.restore(StatusEnum.BANNED, changedAt, deadlineAt),
             Email.create("leo@email.com"),
             UserVersion.create(1),
             PhoneNumber.create("21999999999"),
@@ -168,7 +177,9 @@ public class UserTest {
             Date.create(UPDATED_AT)
         );
 
-        assertEquals("banned", user.status().value());
+        assertEquals(StatusEnum.BANNED, user.status().type());
+        assertEquals(Optional.of(changedAt), user.status().changedAt());
+        assertEquals(Optional.of(deadlineAt), user.status().deadlineAt());
     }
 
     @Test
@@ -263,7 +274,7 @@ public class UserTest {
 
         User updated = original.changePhoneNumber(newPhoneNumber, UUID.randomUUID(), PAYLOAD, date);
 
-        assertEquals(newPhoneNumber, updated.phoneNumber());
+        assertEquals(Optional.of(newPhoneNumber), updated.phoneNumber());
         assertEquals(date, updated.updatedAt());
     }
 
@@ -271,7 +282,7 @@ public class UserTest {
     void shouldNotMutateOriginalUserWhenChangingPhoneNumber() throws DomainException {
         User original = createUser();
 
-        PhoneNumber originalPhoneNumber = original.phoneNumber();
+        Optional<PhoneNumber> originalPhoneNumber = original.phoneNumber();
 
         User updated = original.changePhoneNumber(
             PhoneNumber.create("21979818980"),
@@ -435,10 +446,13 @@ public class UserTest {
         User original = createUser();
 
         Date date = Date.create(NEXT_UPDATE);
+        Date deadline = Date.create(VALID_DEADLINE);
 
-        User banned = original.ban(UUID.randomUUID(), PAYLOAD, date);
+        User banned = original.ban(deadline, UUID.randomUUID(), PAYLOAD, date);
 
-        assertEquals("banned", banned.status().value());
+        assertEquals(StatusEnum.BANNED, banned.status().type());
+        assertEquals(Optional.of(date), banned.status().changedAt());
+        assertEquals(Optional.of(deadline), banned.status().deadlineAt());
         assertEquals(date, banned.updatedAt());
     }
 
@@ -446,10 +460,15 @@ public class UserTest {
     void shouldNotMutateOriginalUserWhenBanning() throws DomainException {
         User original = createUser();
 
-        User banned = original.ban(UUID.randomUUID(), PAYLOAD, Date.create(NEXT_UPDATE));
+        User banned = original.ban(
+            Date.create(VALID_DEADLINE),
+            UUID.randomUUID(),
+            PAYLOAD,
+            Date.create(NEXT_UPDATE)
+        );
 
-        assertEquals("active", original.status().value());
-        assertEquals("banned", banned.status().value());
+        assertEquals(StatusEnum.ACTIVE, original.status().type());
+        assertEquals(StatusEnum.BANNED, banned.status().type());
     }
 
     @Test
@@ -457,7 +476,7 @@ public class UserTest {
         UUID eventId = UUID.randomUUID();
         Date date = Date.create(NEXT_UPDATE);
 
-        User banned = createUser().ban(eventId, PAYLOAD, date);
+        User banned = createUser().ban(Date.create(VALID_DEADLINE), eventId, PAYLOAD, date);
 
         assertEquals(1, banned.allDomainEvents().size());
 
@@ -474,10 +493,13 @@ public class UserTest {
         User original = createUser();
 
         Date date = Date.create(NEXT_UPDATE);
+        Date deadline = Date.create(VALID_DEADLINE);
 
-        User suspended = original.suspend(UUID.randomUUID(), PAYLOAD, date);
+        User suspended = original.suspend(deadline, UUID.randomUUID(), PAYLOAD, date);
 
-        assertEquals("suspended", suspended.status().value());
+        assertEquals(StatusEnum.SUSPENDED, suspended.status().type());
+        assertEquals(Optional.of(date), suspended.status().changedAt());
+        assertEquals(Optional.of(deadline), suspended.status().deadlineAt());
         assertEquals(date, suspended.updatedAt());
     }
 
@@ -485,10 +507,15 @@ public class UserTest {
     void shouldNotMutateOriginalUserWhenSuspending() throws DomainException {
         User original = createUser();
 
-        User suspended = original.suspend(UUID.randomUUID(), PAYLOAD, Date.create(NEXT_UPDATE));
+        User suspended = original.suspend(
+            Date.create(VALID_DEADLINE),
+            UUID.randomUUID(),
+            PAYLOAD,
+            Date.create(NEXT_UPDATE)
+        );
 
-        assertEquals("active", original.status().value());
-        assertEquals("suspended", suspended.status().value());
+        assertEquals(StatusEnum.ACTIVE, original.status().type());
+        assertEquals(StatusEnum.SUSPENDED, suspended.status().type());
     }
 
     @Test
@@ -496,7 +523,7 @@ public class UserTest {
         UUID eventId = UUID.randomUUID();
         Date date = Date.create(NEXT_UPDATE);
 
-        User suspended = createUser().suspend(eventId, PAYLOAD, date);
+        User suspended = createUser().suspend(Date.create(VALID_DEADLINE), eventId, PAYLOAD, date);
 
         assertEquals(1, suspended.allDomainEvents().size());
 
@@ -511,41 +538,59 @@ public class UserTest {
 
     @Test
     void shouldActivateUser() throws DomainException {
-        User original = createUser().suspend(UUID.randomUUID(), PAYLOAD, Date.create(NEXT_UPDATE));
+        User original = createUser().suspend(
+            Date.create(VALID_DEADLINE),
+            UUID.randomUUID(),
+            PAYLOAD,
+            Date.create(NEXT_UPDATE)
+        );
+        Date reactivatedAt = Date.create("2026-12-03T00:00:00Z");
 
-        User activated =
-            original.activate(UUID.randomUUID(), PAYLOAD, Date.create("2026-12-03T00:00:00Z"));
+        User activated = original.activate(UUID.randomUUID(), PAYLOAD, reactivatedAt);
 
-        assertEquals("active", activated.status().value());
+        assertEquals(StatusEnum.ACTIVE, activated.status().type());
+        assertEquals(Optional.of(reactivatedAt), activated.status().changedAt());
+        assertEquals(Optional.empty(), activated.status().deadlineAt());
     }
 
     @Test
     void shouldNotMutateOriginalUserWhenActivating() throws DomainException {
-        User original = createUser().suspend(UUID.randomUUID(), PAYLOAD, Date.create(NEXT_UPDATE));
+        User original = createUser().suspend(
+            Date.create(VALID_DEADLINE),
+            UUID.randomUUID(),
+            PAYLOAD,
+            Date.create(NEXT_UPDATE)
+        );
 
         User activated =
             original.activate(UUID.randomUUID(), PAYLOAD, Date.create("2026-12-03T00:00:00Z"));
 
-        assertEquals("suspended", original.status().value());
-        assertEquals("active", activated.status().value());
+        assertEquals(StatusEnum.SUSPENDED, original.status().type());
+        assertEquals(StatusEnum.ACTIVE, activated.status().type());
     }
 
     @Test
     void shouldCreateActivateUserDomainEvent() throws DomainException {
         UUID eventId = UUID.randomUUID();
-        Date date = Date.create(NEXT_UPDATE);
+        Date reactivatedAt = Date.create("2026-12-03T00:00:00Z");
 
-        User activated = createUser().activate(eventId, PAYLOAD, date);
+        User suspended = createUser().suspend(
+            Date.create(VALID_DEADLINE),
+            UUID.randomUUID(),
+            PAYLOAD,
+            Date.create(NEXT_UPDATE)
+        );
+        User activated = suspended.activate(eventId, PAYLOAD, reactivatedAt);
 
         assertEquals(1, activated.allDomainEvents().size());
 
         DomainEvent event = activated.allDomainEvents().getFirst();
 
-        assertInstanceOf(ActivateUserEvent.class, event);
+        assertInstanceOf(ReactivateUserEvent.class, event);
         assertEquals(PAYLOAD, event.payload());
         assertEquals(eventId, event.eventId());
         assertEquals(activated.id(), event.aggregateId());
-        assertEquals(date, event.occurredAt());
+        assertEquals(reactivatedAt, event.occurredAt());
     }
 
     @Test
@@ -553,10 +598,13 @@ public class UserTest {
         User original = createUser();
 
         Date date = Date.create(NEXT_UPDATE);
+        Date deadline = Date.create(VALID_DEADLINE);
 
-        User deactivated = original.deactivate(UUID.randomUUID(), PAYLOAD, date);
+        User deactivated = original.deactivate(deadline, UUID.randomUUID(), PAYLOAD, date);
 
-        assertEquals("deactivated", deactivated.status().value());
+        assertEquals(StatusEnum.DEACTIVATED, deactivated.status().type());
+        assertEquals(Optional.of(date), deactivated.status().changedAt());
+        assertEquals(Optional.of(deadline), deactivated.status().deadlineAt());
         assertEquals(date, deactivated.updatedAt());
     }
 
@@ -564,11 +612,15 @@ public class UserTest {
     void shouldNotMutateOriginalUserWhenDeactivating() throws DomainException {
         User original = createUser();
 
-        User deactivated =
-            original.deactivate(UUID.randomUUID(), PAYLOAD, Date.create(NEXT_UPDATE));
+        User deactivated = original.deactivate(
+            Date.create(VALID_DEADLINE),
+            UUID.randomUUID(),
+            PAYLOAD,
+            Date.create(NEXT_UPDATE)
+        );
 
-        assertEquals("active", original.status().value());
-        assertEquals("deactivated", deactivated.status().value());
+        assertEquals(StatusEnum.ACTIVE, original.status().type());
+        assertEquals(StatusEnum.DEACTIVATED, deactivated.status().type());
     }
 
     @Test
@@ -576,7 +628,12 @@ public class UserTest {
         UUID eventId = UUID.randomUUID();
         Date date = Date.create(NEXT_UPDATE);
 
-        User deactivated = createUser().deactivate(eventId, PAYLOAD, date);
+        User deactivated = createUser().deactivate(
+            Date.create(VALID_DEADLINE),
+            eventId,
+            PAYLOAD,
+            date
+        );
 
         assertEquals(1, deactivated.allDomainEvents().size());
 
@@ -599,7 +656,11 @@ public class UserTest {
             id,
             Name.create("Another Name"),
             Username.create("anotherx"),
-            UserStatus.create("banned"),
+            AccountStatus.restore(
+                StatusEnum.BANNED,
+                Date.create("2026-12-02T00:00:00Z"),
+                Date.create(VALID_DEADLINE)
+            ),
             Email.create("second@email.com"),
             UserVersion.create(1),
             PhoneNumber.create("21 97981-8980"),
@@ -653,7 +714,11 @@ public class UserTest {
             id,
             Name.create("Another Name"),
             Username.create("anotherx"),
-            UserStatus.create("banned"),
+            AccountStatus.restore(
+                StatusEnum.BANNED,
+                Date.create("2026-12-02T00:00:00Z"),
+                Date.create(VALID_DEADLINE)
+            ),
             Email.create("second@email.com"),
             UserVersion.create(1),
             PhoneNumber.create("21 979818980"),
@@ -728,7 +793,12 @@ public class UserTest {
     void shouldPreserveUserIdWhenChangingStatus() throws DomainException {
         User original = createUser();
 
-        User banned = original.ban(UUID.randomUUID(), PAYLOAD, Date.create(NEXT_UPDATE));
+        User banned = original.ban(
+            Date.create(VALID_DEADLINE),
+            UUID.randomUUID(),
+            PAYLOAD,
+            Date.create(NEXT_UPDATE)
+        );
 
         assertEquals(original.id(), banned.id());
     }
