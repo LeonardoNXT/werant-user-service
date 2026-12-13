@@ -38,7 +38,9 @@ public class UserQueryRepository extends Repository implements UserQueryReposito
                         u.email,
                         u.name,
                         u.password,
-                        u.status
+                        u.status,
+                        u.statusChangedAt,
+                        u.statusDeadlineAt
                     )
                     FROM UserEntity u
                     WHERE u.email = :email
