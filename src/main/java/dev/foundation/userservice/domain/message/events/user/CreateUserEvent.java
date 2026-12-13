@@ -7,7 +7,7 @@ import dev.foundation.userservice.domain.value_objects.Date;
 
 import java.util.UUID;
 
-public class CreateUserEvent extends DomainEvent {
+public class CreateUserEvent extends DomainEvent<Void> {
     private final static String eventType =
         EventsEnum.USER_EVENTS_ENUM.CREATE.toString().toLowerCase();
     private final static String aggregateType = AggregateTypeEnum.USER.toString().toLowerCase();

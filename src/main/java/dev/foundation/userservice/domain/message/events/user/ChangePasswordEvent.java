@@ -7,7 +7,7 @@ import dev.foundation.userservice.domain.value_objects.Date;
 
 import java.util.UUID;
 
-public class ChangePasswordEvent extends DomainEvent {
+public class ChangePasswordEvent extends DomainEvent<Void> {
     private final static String eventType =
         EventsEnum.USER_EVENTS_ENUM.CHANGE_PASSWORD.toString().toLowerCase();
     private final static String aggregateType = AggregateTypeEnum.USER.toString().toLowerCase();

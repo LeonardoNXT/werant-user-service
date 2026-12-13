@@ -6,13 +6,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class AggregateRoot {
-    private final List<DomainEvent> domainEvents;
+    private final List<DomainEvent<?>> domainEvents;
 
     protected AggregateRoot() {
-        this.domainEvents = new ArrayList<DomainEvent>();
+        this.domainEvents = new ArrayList<>();
     }
 
-    protected void addDomainEvents(DomainEvent domainEvent) {
+    protected void addDomainEvents(DomainEvent<?> domainEvent) {
         this.domainEvents.add(domainEvent);
     }
 
@@ -20,7 +20,7 @@ public class AggregateRoot {
         this.domainEvents.clear();
     }
 
-    public List<DomainEvent> allDomainEvents() {
+    public List<DomainEvent<?>> allDomainEvents() {
         return List.copyOf(this.domainEvents);
     }
 

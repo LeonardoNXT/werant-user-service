@@ -4,11 +4,11 @@ import dev.foundation.userservice.domain.value_objects.Date;
 
 import java.util.UUID;
 
-public class Command extends Message {
+public class Command<T> extends Message<T> {
     public Command(
         UUID eventId,
         UUID aggregateId,
-        String payload,
+        T payload,
         String eventType,
         String aggregateType,
         Date occurredAt

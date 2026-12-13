@@ -4,12 +4,12 @@ import dev.foundation.userservice.domain.value_objects.Date;
 
 import java.util.UUID;
 
-public class DomainEvent extends Message {
+public class DomainEvent<T> extends Message<T> {
 
     public DomainEvent(
         UUID eventId,
         UUID aggregateId,
-        String payload,
+        T payload,
         String eventType,
         String aggregateType,
         Date occurredAt
