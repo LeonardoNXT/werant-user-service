@@ -74,9 +74,7 @@ public class RegisterUsecaseTest {
             USERNAME,
             EMAIL,
             Optional.of(PHONE),
-            PASSWORD,
-            false,
-            false
+            PASSWORD
         );
     }
 
@@ -225,61 +223,24 @@ public class RegisterUsecaseTest {
 
     /*
      * -------------------------------------------------------------------------
-     * User verification flags
+     * Initial contact verification state
      * -------------------------------------------------------------------------
-     *
-     * The CreateUserInputDto currently exposes two boolean values.
-     * The tests below assume:
-     *
-     *   boolean #1 -> emailVerified
-     *   boolean #2 -> numberVerified
-     *
-     * If your DTO uses another meaning, adjust the fixtures accordingly.
      */
 
     @Test
-    void shouldPreserveEmailVerifiedValue() throws Exception {
+    void shouldRegisterUserWithUnverifiedContact() throws Exception {
 
         mockDefaultDependencies();
 
-        CreateUserInputDto input = new CreateUserInputDto(
-            NAME,
-            USERNAME,
-            EMAIL,
-            Optional.of(PHONE),
-            PASSWORD,
-            true,
-            false
-        );
-
         CreateUserUsecase usecase = createUsecase();
 
-        usecase.execute(input);
+        usecase.execute(createInput());
 
-        verify(userCommandRepositoryPort).persist(argThat(User::emailVerified), anyList());
-    }
-
-
-    @Test
-    void shouldPreserveNumberVerifiedValue() throws Exception {
-
-        mockDefaultDependencies();
-
-        CreateUserInputDto input = new CreateUserInputDto(
-            NAME,
-            USERNAME,
-            EMAIL,
-            Optional.of(PHONE),
-            PASSWORD,
-            false,
-            true
+        verify(userCommandRepositoryPort).persist(
+            argThat(user -> !user.contact().isEmailVerified() &&
+                !user.contact().isPhoneNumberVerified()),
+            anyList()
         );
-
-        CreateUserUsecase usecase = createUsecase();
-
-        usecase.execute(input);
-
-        verify(userCommandRepositoryPort).persist(argThat(User::numberVerified), anyList());
     }
 
 
@@ -335,7 +296,7 @@ public class RegisterUsecaseTest {
         mockDefaultDependencies();
 
         CreateUserInputDto input =
-            new CreateUserInputDto("", USERNAME, EMAIL, Optional.of(PHONE), PASSWORD, false, false);
+            new CreateUserInputDto("", USERNAME, EMAIL, Optional.of(PHONE), PASSWORD);
 
         CreateUserUsecase usecase = createUsecase();
 
@@ -357,7 +318,7 @@ public class RegisterUsecaseTest {
         mockDefaultDependencies();
 
         CreateUserInputDto input =
-            new CreateUserInputDto(NAME, "", EMAIL, Optional.of(PHONE), PASSWORD, false, false);
+            new CreateUserInputDto(NAME, "", EMAIL, Optional.of(PHONE), PASSWORD);
 
         CreateUserUsecase usecase = createUsecase();
 
@@ -382,9 +343,7 @@ public class RegisterUsecaseTest {
             USERNAME,
             "invalid-email",
             Optional.of(PHONE),
-            PASSWORD,
-            false,
-            false
+            PASSWORD
         );
 
         CreateUserUsecase usecase = createUsecase();
@@ -406,7 +365,7 @@ public class RegisterUsecaseTest {
         mockDefaultDependencies();
 
         CreateUserInputDto input =
-            new CreateUserInputDto(NAME, USERNAME, EMAIL, Optional.of(PHONE), "", false, false);
+            new CreateUserInputDto(NAME, USERNAME, EMAIL, Optional.of(PHONE), "");
 
         CreateUserUsecase usecase = createUsecase();
 
@@ -427,7 +386,7 @@ public class RegisterUsecaseTest {
         mockDefaultDependencies();
 
         CreateUserInputDto input =
-            new CreateUserInputDto("", USERNAME, EMAIL, Optional.of(PHONE), PASSWORD, false, false);
+            new CreateUserInputDto("", USERNAME, EMAIL, Optional.of(PHONE), PASSWORD);
 
         CreateUserUsecase usecase = createUsecase();
 
