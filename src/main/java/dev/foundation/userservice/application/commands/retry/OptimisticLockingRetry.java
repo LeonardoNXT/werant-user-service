@@ -35,8 +35,7 @@ public final class OptimisticLockingRetry {
                 throw new ApplicationException(
                     "The aggregate was concurrently modified by another transaction.",
                     type.getSimpleName(),
-                    ViolationEnum.OPTIMISTIC_LOCK_CONFLICT,
-                    409
+                    ViolationEnum.OPTIMISTIC_LOCK_CONFLICT
                 );
             }
             return attempt(retryCount + 1, type, pipeline);

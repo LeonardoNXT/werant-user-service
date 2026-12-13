@@ -2,7 +2,6 @@ package dev.foundation.userservice.domain.valueObjects;
 
 import dev.foundation.userservice.domain.value_objects.Password;
 import dev.foundation.userservice.errors.DomainException;
-import dev.foundation.userservice.errors.types.ExceptionType;
 import dev.foundation.userservice.errors.types.ViolationEnum;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -49,7 +48,6 @@ public class PasswordTest {
             assertThrows(DomainException.class, () -> Password.create(invalidPassword));
 
         assertEquals(ViolationEnum.INVALID_ARGUMENT, error.violation);
-        assertEquals(ExceptionType.INVALID_ARGUMENT, error.code);
         assertEquals(Password.class.getSimpleName(), error.locale);
     }
 

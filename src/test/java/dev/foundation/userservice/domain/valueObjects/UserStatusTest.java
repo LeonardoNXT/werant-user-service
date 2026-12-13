@@ -2,7 +2,6 @@ package dev.foundation.userservice.domain.valueObjects;
 
 import dev.foundation.userservice.domain.value_objects.UserStatus;
 import dev.foundation.userservice.errors.DomainException;
-import dev.foundation.userservice.errors.types.ExceptionType;
 import dev.foundation.userservice.errors.types.ViolationEnum;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -47,7 +46,6 @@ public class UserStatusTest {
             assertThrows(DomainException.class, () -> UserStatus.create(invalidStatus));
 
         assertEquals(ViolationEnum.INVALID_ARGUMENT, error.violation);
-        assertEquals(ExceptionType.INVALID_ARGUMENT, error.code);
         assertEquals(UserStatus.class.getSimpleName(), error.locale);
     }
 

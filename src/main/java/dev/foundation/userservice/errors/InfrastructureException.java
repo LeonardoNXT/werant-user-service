@@ -4,22 +4,19 @@ import dev.foundation.userservice.errors.types.ExceptionModuleEnum;
 import dev.foundation.userservice.errors.types.ViolationEnum;
 
 import java.util.Objects;
-import java.util.Optional;
 
 public class InfrastructureException extends SystemException {
 
     public InfrastructureException(
         String message,
         String locale,
-        ViolationEnum violation,
-        int type
+        ViolationEnum violation
     ) {
         super(
             message,
             ExceptionModuleEnum.INFRASTRUCTURE.toString().toLowerCase(),
             locale,
             violation,
-            type,
             null
         );
     }
@@ -28,7 +25,6 @@ public class InfrastructureException extends SystemException {
         String message,
         String locale,
         ViolationEnum violation,
-        int type,
         Throwable cause
     ) {
         super(
@@ -36,7 +32,6 @@ public class InfrastructureException extends SystemException {
             ExceptionModuleEnum.INFRASTRUCTURE.toString().toLowerCase(),
             locale,
             violation,
-            type,
             Objects.requireNonNull(cause)
         );
     }

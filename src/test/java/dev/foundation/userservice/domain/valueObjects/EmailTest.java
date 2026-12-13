@@ -2,7 +2,6 @@ package dev.foundation.userservice.domain.valueObjects;
 
 import dev.foundation.userservice.domain.value_objects.Email;
 import dev.foundation.userservice.errors.DomainException;
-import dev.foundation.userservice.errors.types.ExceptionType;
 import dev.foundation.userservice.errors.types.ViolationEnum;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -50,7 +49,6 @@ public class EmailTest {
         DomainException error = assertThrows(DomainException.class, () -> Email.create(email));
 
         assertEquals(ViolationEnum.INVALID_ARGUMENT, error.violation);
-        assertEquals(ExceptionType.INVALID_ARGUMENT, error.code);
         assertEquals(Email.class.getSimpleName(), error.locale);
     }
 

@@ -66,8 +66,7 @@ public class ChangeStatusUsecase implements Usecase<ChangeStatusInput, Void> {
                         throw new ApplicationException(
                             "User doesn't exist",
                             ChangeStatusUsecase.class.getSimpleName(),
-                            ViolationEnum.INVALID_ARGUMENT,
-                            400
+                            ViolationEnum.INVALID_ARGUMENT
                         );
                     }
 
@@ -94,8 +93,7 @@ public class ChangeStatusUsecase implements Usecase<ChangeStatusInput, Void> {
             throw new ApplicationException(
                 "Invalid user id",
                 ChangeStatusUsecase.class.getSimpleName(),
-                ViolationEnum.INVALID_ARGUMENT,
-                400
+                ViolationEnum.INVALID_ARGUMENT
             );
         }
     }

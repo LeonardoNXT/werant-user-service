@@ -5,7 +5,6 @@ import dev.foundation.userservice.application.query.user.read_models.UserCredent
 import dev.foundation.userservice.domain.value_objects.Email;
 import dev.foundation.userservice.errors.InfrastructureException;
 import dev.foundation.userservice.errors.DomainException;
-import dev.foundation.userservice.errors.types.ExceptionType;
 import dev.foundation.userservice.errors.types.ViolationEnum;
 import dev.foundation.userservice.infrastructure.db.mappers.projections.user.UserCredentialMapper;
 import dev.foundation.userservice.infrastructure.db.projections.user.UserCredentialProjection;
@@ -53,7 +52,6 @@ public class UserQueryRepository extends Repository implements UserQueryReposito
             throw exception(
                 e.getMessage(),
                 ViolationEnum.DATA_INTEGRITY_VIOLATION,
-                ExceptionType.INTERNAL_SERVER_ERROR,
                 UserQueryRepository.class,
                 e
             );
@@ -61,7 +59,6 @@ public class UserQueryRepository extends Repository implements UserQueryReposito
             throw exception(
                 e.getMessage(),
                 ViolationEnum.OPERATION_TIMEOUT,
-                ExceptionType.TIME_OUT_ERROR,
                 UserQueryRepository.class,
                 e
             );
@@ -69,7 +66,6 @@ public class UserQueryRepository extends Repository implements UserQueryReposito
             throw exception(
                 e.getMessage(),
                 ViolationEnum.INTERNAL_ERROR,
-                ExceptionType.INTERNAL_SERVER_ERROR,
                 UserQueryRepository.class,
                 e
             );

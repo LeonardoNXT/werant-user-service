@@ -1,6 +1,5 @@
 package dev.foundation.userservice.errors;
 
-import dev.foundation.userservice.errors.types.ExceptionType;
 import dev.foundation.userservice.errors.types.ExceptionModuleEnum;
 import dev.foundation.userservice.errors.types.ViolationEnum;
 
@@ -8,13 +7,12 @@ import java.util.Locale;
 
 public class DomainException extends SystemException {
 
-    public DomainException(String message, String locale, ViolationEnum violation, int code) {
+    public DomainException(String message, String locale, ViolationEnum violation) {
         super(
             message,
             ExceptionModuleEnum.DOMAIN.toString().toLowerCase(Locale.ROOT),
             locale,
-            violation,
-            code
+            violation
         );
     }
 
@@ -23,8 +21,7 @@ public class DomainException extends SystemException {
             message,
             ExceptionModuleEnum.DOMAIN.toString().toLowerCase(),
             locale,
-            ViolationEnum.INVALID_ARGUMENT,
-            ExceptionType.INVALID_ARGUMENT
+            ViolationEnum.INVALID_ARGUMENT
         );
     }
 

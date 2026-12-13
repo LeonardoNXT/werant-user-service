@@ -43,8 +43,7 @@ public class ValidateCredentialsUsecase implements Usecase<ValidateCredentialsIn
             throw new ApplicationException(
                 "Email or password are invalid.",
                 ValidateCredentialsUsecase.class.getSimpleName(),
-                ViolationEnum.INVALID_CREDENTIALS,
-                401
+                ViolationEnum.INVALID_CREDENTIALS
             );
         }
 
@@ -55,8 +54,7 @@ public class ValidateCredentialsUsecase implements Usecase<ValidateCredentialsIn
             throw new ApplicationException(
                 "Email or password are invalid.",
                 ValidateCredentialsUsecase.class.getSimpleName(),
-                ViolationEnum.INVALID_CREDENTIALS,
-                401
+                ViolationEnum.INVALID_CREDENTIALS
             );
         }
 
@@ -64,8 +62,7 @@ public class ValidateCredentialsUsecase implements Usecase<ValidateCredentialsIn
             throw new ApplicationException(
                 String.format("User are %s", credentials.get().status().value()),
                 ValidateCredentialsUsecase.class.getSimpleName(),
-                ViolationEnum.INVALID_CREDENTIALS,
-                403
+                ViolationEnum.INVALID_CREDENTIALS
             );
         }
 

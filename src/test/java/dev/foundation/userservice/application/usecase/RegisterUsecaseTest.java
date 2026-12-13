@@ -14,7 +14,6 @@ import dev.foundation.userservice.domain.value_objects.Password;
 import dev.foundation.userservice.errors.InfrastructureException;
 import dev.foundation.userservice.errors.SystemException;
 import dev.foundation.userservice.errors.DomainException;
-import dev.foundation.userservice.errors.types.ExceptionType;
 import dev.foundation.userservice.errors.types.ViolationEnum;
 import org.junit.jupiter.api.Test;
 
@@ -343,7 +342,6 @@ public class RegisterUsecaseTest {
         DomainException error = assertThrows(DomainException.class, () -> usecase.execute(input));
 
         assertEquals(ViolationEnum.INVALID_ARGUMENT, error.violation);
-        assertEquals(ExceptionType.INVALID_ARGUMENT, error.code);
         assertEquals(CreateUserUsecase.class.getSimpleName(), error.locale);
         assertNull(error.getCause());
 
@@ -365,7 +363,6 @@ public class RegisterUsecaseTest {
         DomainException error = assertThrows(DomainException.class, () -> usecase.execute(input));
 
         assertEquals(ViolationEnum.INVALID_ARGUMENT, error.violation);
-        assertEquals(ExceptionType.INVALID_ARGUMENT, error.code);
         assertEquals(CreateUserUsecase.class.getSimpleName(), error.locale);
 
         verifyNoInteractions(passwordHasherPort);
@@ -393,7 +390,6 @@ public class RegisterUsecaseTest {
         DomainException error = assertThrows(DomainException.class, () -> usecase.execute(input));
 
         assertEquals(ViolationEnum.INVALID_ARGUMENT, error.violation);
-        assertEquals(ExceptionType.INVALID_ARGUMENT, error.code);
         assertEquals(CreateUserUsecase.class.getSimpleName(), error.locale);
 
         verifyNoInteractions(passwordHasherPort);
@@ -414,7 +410,6 @@ public class RegisterUsecaseTest {
         DomainException error = assertThrows(DomainException.class, () -> usecase.execute(input));
 
         assertEquals(ViolationEnum.INVALID_ARGUMENT, error.violation);
-        assertEquals(ExceptionType.INVALID_ARGUMENT, error.code);
         assertEquals(CreateUserUsecase.class.getSimpleName(), error.locale);
 
         verifyNoInteractions(passwordHasherPort);
@@ -455,7 +450,6 @@ public class RegisterUsecaseTest {
             "Persistence failed",
             "UserCommandRepository",
             ViolationEnum.PERSISTENCE_ERROR,
-            ExceptionType.INTERNAL_SERVER_ERROR,
             cause
         );
         doThrow(persistenceError)
