@@ -1,6 +1,7 @@
 package dev.foundation.userservice.domain.value_objects;
 
-import dev.foundation.userservice.errors.ValueObjectException;
+import dev.foundation.userservice.errors.DomainException;
+import dev.foundation.userservice.errors.helpers.OriginResolver;
 
 public class UserVersion {
     private final Integer version;
@@ -9,12 +10,13 @@ public class UserVersion {
         this.version = version;
     }
 
-    public static UserVersion create(int version) throws ValueObjectException {
+    public static UserVersion create(int version) throws DomainException {
 
         if (version < 0) {
-            throw new ValueObjectException(
+            throw new DomainException(
                 "Version cannot be < 0",
-                UserVersion.class.getSimpleName()
+                UserVersion.class.getSimpleName(),
+                OriginResolver.currentMethod()
             );
         }
 

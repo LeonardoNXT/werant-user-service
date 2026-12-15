@@ -6,17 +6,16 @@ import dev.foundation.userservice.application.ports.ClockPort;
 import dev.foundation.userservice.application.ports.IdGeneratorPort;
 import dev.foundation.userservice.application.ports.PasswordHasherPort;
 import dev.foundation.userservice.application.ports.UserCommandRepositoryPort;
-import dev.foundation.userservice.application.services.OutboxCreate.OutboxCreateService;
-import dev.foundation.userservice.domain.entities.Outbox;
+import dev.foundation.userservice.application.services.domain_events.DomainEventHandler;
 import dev.foundation.userservice.domain.entities.User;
 import dev.foundation.userservice.domain.value_objects.*;
 import dev.foundation.userservice.errors.ApplicationException;
+import dev.foundation.userservice.errors.DomainException;
 import dev.foundation.userservice.errors.SystemException;
-import dev.foundation.userservice.errors.ValueObjectException;
-import dev.foundation.userservice.errors.types.ExceptionType;
+import dev.foundation.userservice.errors.helpers.OriginResolver;
 import dev.foundation.userservice.errors.types.ViolationEnum;
 
-import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -25,30 +24,35 @@ public class CreateUserUsecase implements Usecase<CreateUserInputDto, CreateUser
     private final IdGeneratorPort idGeneratorPort;
     private final PasswordHasherPort passwordHasherPort;
     private final ClockPort clockPort;
+    private final DomainEventHandler<User> userDomainEventHandler;
 
     private CreateUserUsecase(
         UserCommandRepositoryPort userCommandRepositoryPort,
         PasswordHasherPort passwordHasherPort,
         IdGeneratorPort idGeneratorPort,
-        ClockPort clockPort
+        ClockPort clockPort,
+        DomainEventHandler<User> userDomainEventHandler
     ) {
-        this.userCommandRepositoryPort = userCommandRepositoryPort;
-        this.idGeneratorPort = idGeneratorPort;
-        this.passwordHasherPort = passwordHasherPort;
-        this.clockPort = clockPort;
+        this.userCommandRepositoryPort = Objects.requireNonNull(userCommandRepositoryPort, "userCommandRepositoryPort");
+        this.idGeneratorPort = Objects.requireNonNull(idGeneratorPort, "idGeneratorPort");
+        this.passwordHasherPort = Objects.requireNonNull(passwordHasherPort, "passwordHasherPort");
+        this.clockPort = Objects.requireNonNull(clockPort, "clockPort");
+        this.userDomainEventHandler = Objects.requireNonNull(userDomainEventHandler, "userDomainEventHandler");
     }
 
     public static CreateUserUsecase create(
         UserCommandRepositoryPort userCommandRepositoryPort,
         PasswordHasherPort passwordHasherPort,
         IdGeneratorPort idGeneratorPort,
-        ClockPort clockPort
+        ClockPort clockPort,
+        DomainEventHandler<User> userDomainEventHandler
     ) {
         return new CreateUserUsecase(
             userCommandRepositoryPort,
             passwordHasherPort,
             idGeneratorPort,
-            clockPort
+            clockPort,
+            userDomainEventHandler
         );
     }
 
@@ -62,29 +66,28 @@ public class CreateUserUsecase implements Usecase<CreateUserInputDto, CreateUser
             input.password()
         );
 
-        User user = this.createUser(validatedInput, input.numberVerified(), input.emailVerified());
+        User user = this.createUser(validatedInput);
 
-        Date outboxDate = this.clockPort.nowIso8601();
-
-        List<Outbox> outboxCreateOutput =
-            OutboxCreateService.execute(user.allDomainEvents(), outboxDate);
-
-        if (outboxCreateOutput.isEmpty()) {
+        if (user.allDomainEvents().isEmpty()) {
             throw new ApplicationException(
                 "No events found. Event generation is required to execute the registration " +
                     "usecase.",
                 CreateUserUsecase.class.getSimpleName(),
-                ViolationEnum.INTERNAL_ERROR,
-                ExceptionType.INTERNAL_SERVER_ERROR
+                OriginResolver.currentMethod(),
+                ViolationEnum.INTERNAL_ERROR
             );
         }
 
-        userCommandRepositoryPort.persist(user, outboxCreateOutput);
+        userCommandRepositoryPort.persist(user);
+
+        this.userDomainEventHandler
+            .handle(user)
+            .accept(user.allDomainEvents());
 
         return new CreateUserOutputDto(
             user.id().toString(),
-            user.email().value(),
-            user.status().value()
+            user.contact().email().value(),
+            user.status().type().value()
         );
     }
 
@@ -94,7 +97,7 @@ public class CreateUserUsecase implements Usecase<CreateUserInputDto, CreateUser
         String inputEmail,
         Optional<String> inputPhoneNumber,
         String inputPassword
-    ) throws ValueObjectException {
+    ) throws DomainException {
         try {
             Name name = Name.create(inputName);
             Username username = Username.create(inputUsername);
@@ -103,16 +106,12 @@ public class CreateUserUsecase implements Usecase<CreateUserInputDto, CreateUser
             PhoneNumber phoneNumber =
                 inputPhoneNumber.isPresent() ? PhoneNumber.create(inputPhoneNumber.get()) : null;
             return new ValidatedInput(name, username, email, phoneNumber, password);
-        } catch (ValueObjectException e) {
+        } catch (DomainException e) {
             throw e.at(CreateUserUsecase.class.getSimpleName());
         }
     }
 
-    private User createUser(
-        ValidatedInput validInput,
-        boolean numberVerified,
-        boolean emailVerified
-    ) throws SystemException {
+    private User createUser(ValidatedInput validInput) throws SystemException {
 
         UUID userId = this.idGeneratorPort.generate();
         UUID eventId = this.idGeneratorPort.generate();
@@ -128,14 +127,10 @@ public class CreateUserUsecase implements Usecase<CreateUserInputDto, CreateUser
             validInput.phoneNumber(),
             hashedPassword,
             null,
-            emailVerified,
-            numberVerified,
             date,
             date,
             eventId
         );
 
     }
-
-
 }

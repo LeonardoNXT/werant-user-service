@@ -3,7 +3,7 @@ package dev.foundation.userservice.presentation.config.exceptions;
 import dev.foundation.userservice.errors.ApplicationException;
 import dev.foundation.userservice.errors.InfrastructureException;
 import dev.foundation.userservice.errors.SystemException;
-import dev.foundation.userservice.errors.ValueObjectException;
+import dev.foundation.userservice.errors.DomainException;
 import dev.foundation.userservice.errors.types.ViolationEnum;
 import org.springframework.context.support.DefaultMessageSourceResolvable;
 import org.springframework.http.ResponseEntity;
@@ -17,26 +17,26 @@ import java.util.Objects;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler(ValueObjectException.class)
-    public ResponseEntity<RecordExceptionMessage> handleValueObjectException(ValueObjectException e) {
-        return exception(e.code, e.getMessage(), e.locale, e.violation);
+    @ExceptionHandler(DomainException.class)
+    public ResponseEntity<RecordExceptionMessage> handleValueObjectException(DomainException e) {
+        return exception(400, e.getMessage(), e.locale(), e.violation());
     }
 
     @ExceptionHandler(ApplicationException.class)
     public ResponseEntity<RecordExceptionMessage> handleApplicationException(ApplicationException e) {
-        return exception(e.code, e.getMessage(), e.locale, e.violation);
+        return exception(400, e.getMessage(), e.locale(), e.violation());
     }
 
     @ExceptionHandler(InfrastructureException.class)
     public ResponseEntity<RecordExceptionMessage> handleInfrastructureException(
         InfrastructureException e
     ) {
-        return exception(e.code, e.getMessage(), e.locale, e.violation);
+        return exception(500, e.getMessage(), e.locale(), e.violation());
     }
 
     @ExceptionHandler(SystemException.class)
     public ResponseEntity<RecordExceptionMessage> handleSystemException(SystemException e) {
-        return exception(e.code, e.getMessage(), e.locale, e.violation);
+        return exception(500, e.getMessage(), e.locale(), e.violation());
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

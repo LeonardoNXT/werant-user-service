@@ -1,7 +1,8 @@
 package dev.foundation.userservice.domain.value_objects;
 
 import dev.foundation.userservice.domain.pattern.DatePattern;
-import dev.foundation.userservice.errors.ValueObjectException;
+import dev.foundation.userservice.errors.DomainException;
+import dev.foundation.userservice.errors.helpers.OriginResolver;
 
 import java.time.Instant;
 import java.time.format.DateTimeParseException;
@@ -13,25 +14,28 @@ public class Date {
         this.date = date;
     }
 
-    public static Date create(String date) throws ValueObjectException {
+    public static Date create(String date) throws DomainException {
         if (date == null || date.isEmpty()) {
-            throw new ValueObjectException(
+            throw new DomainException(
                 "There's an error on date verification. Please, try a date.",
-                Date.class.getSimpleName()
+                Date.class.getSimpleName(),
+                OriginResolver.currentMethod()
             );
         }
 
         if (!DatePattern.PATTERN.matcher(date).matches()) {
-            throw new ValueObjectException(
+            throw new DomainException(
                 "There's an error on date verification. Please, try a date.",
-                Date.class.getSimpleName()
+                Date.class.getSimpleName(),
+                OriginResolver.currentMethod()
             );
         }
 
         if (date.contains("T24:")) {
-            throw new ValueObjectException(
+            throw new DomainException(
                 "Invalid time. Hours must be between 00 and 23.",
-                Date.class.getSimpleName()
+                Date.class.getSimpleName(),
+                OriginResolver.currentMethod()
             );
         }
 
@@ -39,7 +43,11 @@ public class Date {
             Instant dateInstant = Instant.parse(date);
             return new Date(dateInstant);
         } catch (DateTimeParseException e) {
-            throw new ValueObjectException(e.getMessage(), Date.class.getSimpleName());
+            throw new DomainException(
+                e.getMessage(),
+                Date.class.getSimpleName(),
+                OriginResolver.currentMethod()
+            );
         }
 
     }

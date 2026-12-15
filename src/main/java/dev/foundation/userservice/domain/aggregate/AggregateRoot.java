@@ -1,18 +1,18 @@
 package dev.foundation.userservice.domain.aggregate;
 
-import dev.foundation.userservice.domain.message.DomainEvent;
+import dev.foundation.userservice.domain.events.DomainEvent;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class AggregateRoot {
-    private final List<DomainEvent> domainEvents;
+    private final List<DomainEvent<?>> domainEvents;
 
     protected AggregateRoot() {
-        this.domainEvents = new ArrayList<DomainEvent>();
+        this.domainEvents = new ArrayList<>();
     }
 
-    protected void addDomainEvents(DomainEvent domainEvent) {
+    protected void addDomainEvent(DomainEvent<?> domainEvent) {
         this.domainEvents.add(domainEvent);
     }
 
@@ -20,8 +20,11 @@ public class AggregateRoot {
         this.domainEvents.clear();
     }
 
-    public List<DomainEvent> allDomainEvents() {
-        return List.copyOf(this.domainEvents);
+    public void recoverAllDomainEvents(List<DomainEvent<?>> domainEvents) {
+        this.domainEvents.addAll(domainEvents);
     }
 
+    public List<DomainEvent<?>> allDomainEvents() {
+        return List.copyOf(this.domainEvents);
+    }
 }

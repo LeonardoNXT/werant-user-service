@@ -29,9 +29,7 @@ public class UserController {
             requestRegisterUserDto.username(),
             requestRegisterUserDto.email(),
             Optional.ofNullable(requestRegisterUserDto.phoneNumber()),
-            requestRegisterUserDto.password(),
-            false,
-            false
+            requestRegisterUserDto.password()
         );
         CreateUserOutputDto createUserOutputDto = this.createUserUsecase.execute(input);
 

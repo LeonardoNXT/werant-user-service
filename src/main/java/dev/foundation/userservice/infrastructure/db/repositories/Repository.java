@@ -2,7 +2,7 @@ package dev.foundation.userservice.infrastructure.db.repositories;
 
 import dev.foundation.userservice.errors.InfrastructureException;
 import dev.foundation.userservice.errors.SystemException;
-import dev.foundation.userservice.errors.types.ExceptionType;
+import dev.foundation.userservice.errors.helpers.OriginResolver;
 import dev.foundation.userservice.errors.types.ViolationEnum;
 import dev.foundation.userservice.infrastructure.db.repositories.queries.UserQueryRepository;
 import jakarta.persistence.EntityManager;
@@ -41,8 +41,9 @@ public abstract class Repository {
                 throw new InfrastructureException(
                     rollbackException.getMessage(),
                     Repository.class.getSimpleName(),
+                    OriginResolver.currentMethod(),
                     ViolationEnum.PERSISTENCE_ERROR,
-                    ExceptionType.INTERNAL_SERVER_ERROR
+                    rollbackException
                 );
             }
 
@@ -50,8 +51,9 @@ public abstract class Repository {
                 throw new InfrastructureException(
                     e.getMessage(),
                     Repository.class.getSimpleName(),
+                    OriginResolver.currentMethod(),
                     ViolationEnum.PERSISTENCE_ERROR,
-                    ExceptionType.INTERNAL_SERVER_ERROR
+                    e
                 );
             }
 
@@ -62,9 +64,15 @@ public abstract class Repository {
     protected InfrastructureException exception(
         String message,
         ViolationEnum violation,
-        int code,
-        Class<?> locale
+        Class<?> locale,
+        Throwable e
     ) {
-        return new InfrastructureException(message, locale.getSimpleName(), violation, code);
+        return new InfrastructureException(
+            message,
+            locale.getSimpleName(),
+            OriginResolver.callerMethod(),
+            violation,
+            e
+        );
     }
 }
