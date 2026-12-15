@@ -1,7 +1,6 @@
 package dev.foundation.userservice.domain.entities;
 
 import dev.foundation.userservice.domain.aggregate.AggregateRoot;
-import dev.foundation.userservice.domain.message.actions.UserActionsEnum;
 import dev.foundation.userservice.domain.events.entities.*;
 import dev.foundation.userservice.domain.events.entities.payloads.*;
 import dev.foundation.userservice.domain.value_objects.*;
@@ -74,9 +73,8 @@ public class User extends AggregateRoot {
             updatedAt
         );
 
-        user.addDomainAction(UserActionsEnum.NOTIFY_USER_CREATION);
         user.addDomainEvent(CreateUserEvent.create(eventId, user.id(), createdAt));
-        
+
         return user;
     }
 
@@ -128,9 +126,6 @@ public class User extends AggregateRoot {
         );
 
         user.recoverAllDomainEvents(this.allDomainEvents());
-        user.recoverAllDomainActions(this.allDomainActions());
-
-        user.addDomainAction(UserActionsEnum.NOTIFY_EMAIL_CHANGING);
         user.addDomainEvent(ChangeEmailEvent.create(eventId, user.id(), payload, date));
         return user;
     }
@@ -156,10 +151,7 @@ public class User extends AggregateRoot {
             date
         );
 
-        user.recoverAllDomainActions(this.allDomainActions());
         user.recoverAllDomainEvents(this.allDomainEvents());
-
-        user.addDomainAction(UserActionsEnum.NOTIFY_PHONE_NUMBER_CHANGING);
         user.addDomainEvent(ChangePhoneNumberEvent.create(eventId, user.id(), payload, date));
         return user;
     }
@@ -178,10 +170,7 @@ public class User extends AggregateRoot {
             date
         );
 
-        user.recoverAllDomainActions(this.allDomainActions());
         user.recoverAllDomainEvents(this.allDomainEvents());
-
-        user.addDomainAction(UserActionsEnum.NOTIFY_PASSWORD_CHANGING);
         user.addDomainEvent(ChangePasswordEvent.create(eventId, user.id(), date));
         return user;
     }
@@ -205,9 +194,7 @@ public class User extends AggregateRoot {
             date
         );
 
-        user.recoverAllDomainActions(this.allDomainActions());
         user.recoverAllDomainEvents(this.allDomainEvents());
-
         user.addDomainEvent(ChangeUsernameEvent.create(eventId, user.id(), payload, date));
         return user;
     }
@@ -237,10 +224,7 @@ public class User extends AggregateRoot {
             now
         );
 
-        user.recoverAllDomainActions(this.allDomainActions());
         user.recoverAllDomainEvents(this.allDomainEvents());
-
-        user.addDomainAction(UserActionsEnum.NOTIFY_ACCOUNT_BANISHMENT);
         user.addDomainEvent(BanUserEvent.create(eventId, user.id(), payload, now));
         return user;
     }
@@ -274,10 +258,7 @@ public class User extends AggregateRoot {
             now
         );
 
-        user.recoverAllDomainActions(this.allDomainActions());
         user.recoverAllDomainEvents(this.allDomainEvents());
-
-        user.addDomainAction(UserActionsEnum.NOTIFY_ACCOUNT_SUSPENSION);
         user.addDomainEvent(SuspendUserEvent.create(eventId, user.id(), payload, now));
         return user;
     }
@@ -313,10 +294,7 @@ public class User extends AggregateRoot {
             now
         );
 
-        user.recoverAllDomainActions(this.allDomainActions());
         user.recoverAllDomainEvents(this.allDomainEvents());
-
-        user.addDomainAction(UserActionsEnum.NOTIFY_ACCOUNT_REACTIVATION);
         user.addDomainEvent(ReactivateUserEvent.create(eventId, user.id(), payload, now));
         return user;
     }
@@ -354,10 +332,7 @@ public class User extends AggregateRoot {
             now
         );
 
-        user.recoverAllDomainActions(this.allDomainActions());
         user.recoverAllDomainEvents(this.allDomainEvents());
-
-        user.addDomainAction(UserActionsEnum.NOTIFY_ACCOUNT_DEACTIVATION);
         user.addDomainEvent(DeactivateUserEvent.create(eventId, user.id(), payload, now));
         return user;
     }
