@@ -1,9 +1,8 @@
 package dev.foundation.userservice.domain.value_objects;
 
 import dev.foundation.userservice.domain.pattern.ProfilePictureMaxHeightPattern;
-import dev.foundation.userservice.errors.ValueObjectException;
-
-import javax.swing.*;
+import dev.foundation.userservice.errors.DomainException;
+import dev.foundation.userservice.errors.helpers.OriginResolver;
 
 public class ProfilePictureHeight {
     private final int height;
@@ -12,12 +11,13 @@ public class ProfilePictureHeight {
         this.height = height;
     }
 
-    public static ProfilePictureHeight create(int height) throws ValueObjectException {
+    public static ProfilePictureHeight create(int height) throws DomainException {
         if (height > ProfilePictureMaxHeightPattern.PATTERN) {
-            throw new ValueObjectException(
+            throw new DomainException(
                 "The height exceeds the allowed limit. Please, try a new image those size is " +
                     "within the limits.",
-                ProfilePictureHeight.class.getSimpleName()
+                ProfilePictureHeight.class.getSimpleName(),
+                OriginResolver.currentMethod()
             );
         }
 

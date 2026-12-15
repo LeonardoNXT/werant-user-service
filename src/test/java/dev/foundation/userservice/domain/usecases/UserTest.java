@@ -1,25 +1,63 @@
 package dev.foundation.userservice.domain.usecases;
 
 import dev.foundation.userservice.domain.entities.User;
-import dev.foundation.userservice.domain.message.DomainEvent;
-import dev.foundation.userservice.domain.message.events.user.*;
+import dev.foundation.userservice.domain.enums.StatusEnum;
+import dev.foundation.userservice.domain.events.DomainEvent;
+import dev.foundation.userservice.domain.events.entities.*;
+import dev.foundation.userservice.domain.events.entities.payloads.*;
 import dev.foundation.userservice.domain.value_objects.*;
-import dev.foundation.userservice.errors.ValueObjectException;
+import dev.foundation.userservice.errors.DomainException;
 import org.junit.jupiter.api.Test;
 
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 public class UserTest {
 
-    private static final String PAYLOAD = "{}";
+    private static final UUID ACTOR_ID = UUID.randomUUID();
+    private static final String REASON = "administrative action";
 
     private static final String CREATED_AT = "2026-12-01T00:00:00Z";
     private static final String UPDATED_AT = "2026-12-01T00:00:00Z";
     private static final String NEXT_UPDATE = "2026-12-02T00:00:00Z";
+    private static final String VALID_DEADLINE = "2027-01-15T00:00:00Z";
 
-    private User createUser() throws ValueObjectException {
+    private ChangeEmailEventPayload changeEmailPayload(User user) {
+        return new ChangeEmailEventPayload(ACTOR_ID, user.id(), REASON);
+    }
+
+    private ChangePhoneNumberEventPayload changePhonePayload(User user) {
+        return new ChangePhoneNumberEventPayload(ACTOR_ID, user.id(), REASON);
+    }
+
+    private ChangeUsernameEventPayload changeUsernamePayload(User user) {
+        return new ChangeUsernameEventPayload(ACTOR_ID, user.id(), REASON);
+    }
+
+    private BanUserEventPayload banPayload(User user) {
+        return new BanUserEventPayload(ACTOR_ID, user.id(), REASON);
+    }
+
+    private SuspendUserEventPayload suspendPayload(User user) {
+        return new SuspendUserEventPayload(ACTOR_ID, user.id(), REASON);
+    }
+
+    private ReactivateUserEventPayload reactivatePayload(User user) {
+        return new ReactivateUserEventPayload(
+            ACTOR_ID,
+            user.id(),
+            user.status().type().value(),
+            REASON
+        );
+    }
+
+    private DeactivateUserEventPayload deactivatePayload(User user) {
+        return new DeactivateUserEventPayload(ACTOR_ID, user.id(), REASON);
+    }
+
+    private User createUser() throws DomainException {
         return User.create(
             UUID.randomUUID(),
             Name.create("Leonardo Silva"),
@@ -28,48 +66,51 @@ public class UserTest {
             PhoneNumber.create("21999999999"),
             HashedPassword.create("$2a$10$hashedpassword"),
             UUID.randomUUID(),
-            false,
-            false,
             Date.create(CREATED_AT),
             Date.create(UPDATED_AT),
             UUID.randomUUID()
         );
     }
 
-    private User restoreUser(UUID id) throws ValueObjectException {
+    private User restoreUser(UUID id) throws DomainException {
         return User.restore(
             id,
             Name.create("Leonardo Silva"),
             Username.create("leonardox"),
-            UserStatus.create("active"),
-            Email.create("leo@email.com"),
+            AccountStatus.active(),
+            AccountContact.restore(
+                Email.create("leo@email.com"),
+                PhoneNumber.create("21999999999"),
+                false,
+                false
+            ),
             UserVersion.create(1),
-            PhoneNumber.create("21999999999"),
             HashedPassword.create("$2a$10$hashedpassword"),
             UUID.randomUUID(),
-            false,
-            false,
             Date.create(CREATED_AT),
             Date.create(UPDATED_AT)
         );
     }
 
     @Test
-    void shouldCreateUser() throws ValueObjectException {
+    void shouldCreateUser() throws DomainException {
         User user = createUser();
 
         assertNotNull(user);
     }
 
     @Test
-    void shouldCreateUserWithActiveStatus() throws ValueObjectException {
+    void shouldCreateUserWithActiveStatus() throws DomainException {
         User user = createUser();
 
-        assertEquals("active", user.status().value());
+        assertEquals(StatusEnum.ACTIVE, user.status().type());
+        assertEquals("active", user.status().type().value());
+        assertEquals(Optional.empty(), user.status().changedAt());
+        assertEquals(Optional.empty(), user.status().deadlineAt());
     }
 
     @Test
-    void shouldPreserveProvidedValuesWhenCreatingUser() throws ValueObjectException {
+    void shouldPreserveProvidedValuesWhenCreatingUser() throws DomainException {
         UUID id = UUID.randomUUID();
         UUID profilePictureId = UUID.randomUUID();
 
@@ -89,8 +130,6 @@ public class UserTest {
             phoneNumber,
             password,
             profilePictureId,
-            true,
-            false,
             createdAt,
             updatedAt,
             UUID.randomUUID()
@@ -99,18 +138,18 @@ public class UserTest {
         assertEquals(id, user.id());
         assertEquals(name, user.name());
         assertEquals(username, user.username());
-        assertEquals(email, user.email());
-        assertEquals(phoneNumber, user.phoneNumber());
+        assertEquals(email, user.contact().email());
+        assertEquals(Optional.of(phoneNumber), user.contact().phoneNumber());
+        assertFalse(user.contact().isEmailVerified());
+        assertFalse(user.contact().isPhoneNumberVerified());
         assertEquals(password, user.password());
         assertEquals(profilePictureId, user.profilePictureId());
-        assertTrue(user.emailVerified());
-        assertFalse(user.numberVerified());
         assertEquals(createdAt, user.createdAt());
         assertEquals(updatedAt, user.updatedAt());
     }
 
     @Test
-    void shouldCreateCreateUserDomainEvent() throws ValueObjectException {
+    void shouldCreateCreateUserDomainEvent() throws DomainException {
         UUID eventId = UUID.randomUUID();
         UUID userId = UUID.randomUUID();
         Date createdAt = Date.create(CREATED_AT);
@@ -123,8 +162,6 @@ public class UserTest {
             PhoneNumber.create("21999999999"),
             HashedPassword.create("$2a$10$hashedpassword"),
             UUID.randomUUID(),
-            false,
-            false,
             createdAt,
             Date.create(UPDATED_AT),
             eventId
@@ -132,7 +169,7 @@ public class UserTest {
 
         assertEquals(1, user.allDomainEvents().size());
 
-        DomainEvent event = user.allDomainEvents().getFirst();
+        DomainEvent<?> event = user.allDomainEvents().getFirst();
 
         assertInstanceOf(CreateUserEvent.class, event);
         assertEquals(eventId, event.eventId());
@@ -141,7 +178,7 @@ public class UserTest {
     }
 
     @Test
-    void shouldRestoreUser() throws ValueObjectException {
+    void shouldRestoreUser() throws DomainException {
         UUID id = UUID.randomUUID();
 
         User user = restoreUser(id);
@@ -151,71 +188,99 @@ public class UserTest {
     }
 
     @Test
-    void shouldRestoreUserWithProvidedStatus() throws ValueObjectException {
+    void shouldRestoreUserWithProvidedStatus() throws DomainException {
+        Date changedAt = Date.create(CREATED_AT);
+        Date deadlineAt = Date.create(VALID_DEADLINE);
+
         User user = User.restore(
             UUID.randomUUID(),
             Name.create("Leonardo Silva"),
             Username.create("leonardox"),
-            UserStatus.create("banned"),
-            Email.create("leo@email.com"),
+            AccountStatus.restore(StatusEnum.BANNED, changedAt, deadlineAt),
+            AccountContact.restore(
+                Email.create("leo@email.com"),
+                PhoneNumber.create("21999999999"),
+                true,
+                false
+            ),
             UserVersion.create(1),
-            PhoneNumber.create("21999999999"),
             HashedPassword.create("$2a$10$hashedpassword"),
             UUID.randomUUID(),
-            false,
-            false,
             Date.create(CREATED_AT),
             Date.create(UPDATED_AT)
         );
 
-        assertEquals("banned", user.status().value());
+        assertEquals(StatusEnum.BANNED, user.status().type());
+        assertEquals(Optional.of(changedAt), user.status().changedAt());
+        assertEquals(Optional.of(deadlineAt), user.status().deadlineAt());
+        assertTrue(user.contact().isEmailVerified());
+        assertFalse(user.contact().isPhoneNumberVerified());
     }
 
     @Test
-    void shouldRestoreUserWithoutDomainEvents() throws ValueObjectException {
+    void shouldRestoreUserWithoutDomainEvents() throws DomainException {
         User user = restoreUser(UUID.randomUUID());
 
         assertTrue(user.allDomainEvents().isEmpty());
     }
 
     @Test
-    void shouldChangeEmail() throws ValueObjectException {
-        User original = createUser();
+    void shouldChangeEmailAndResetEmailVerification() throws DomainException {
+        User original = User.restore(
+            UUID.randomUUID(),
+            Name.create("Leonardo Silva"),
+            Username.create("leonardox"),
+            AccountStatus.active(),
+            AccountContact.restore(
+                Email.create("leo@email.com"),
+                PhoneNumber.create("21999999999"),
+                true,
+                true
+            ),
+            UserVersion.create(1),
+            HashedPassword.create("$2a$10$hashedpassword"),
+            UUID.randomUUID(),
+            Date.create(CREATED_AT),
+            Date.create(UPDATED_AT)
+        );
 
         Email newEmail = Email.create("new@email.com");
         Date date = Date.create(NEXT_UPDATE);
 
-        User updated = original.changeEmail(newEmail, UUID.randomUUID(), PAYLOAD, date);
+        User updated =
+            original.changeEmail(newEmail, UUID.randomUUID(), changeEmailPayload(original), date);
 
-        assertEquals(newEmail, updated.email());
+        assertEquals(newEmail, updated.contact().email());
+        assertFalse(updated.contact().isEmailVerified());
+        assertTrue(updated.contact().isPhoneNumberVerified());
         assertEquals(date, updated.updatedAt());
     }
 
     @Test
-    void shouldNotMutateOriginalUserWhenChangingEmail() throws ValueObjectException {
+    void shouldNotMutateOriginalUserWhenChangingEmail() throws DomainException {
         User original = createUser();
 
-        Email originalEmail = original.email();
+        Email originalEmail = original.contact().email();
 
         User updated = original.changeEmail(
             Email.create("new@email.com"),
             UUID.randomUUID(),
-            PAYLOAD,
+            changeEmailPayload(original),
             Date.create(NEXT_UPDATE)
         );
 
-        assertEquals(originalEmail, original.email());
-        assertNotEquals(original.email(), updated.email());
+        assertEquals(originalEmail, original.contact().email());
+        assertNotEquals(original.contact().email(), updated.contact().email());
     }
 
     @Test
-    void shouldPreserveOtherValuesWhenChangingEmail() throws ValueObjectException {
+    void shouldPreserveOtherValuesWhenChangingEmail() throws DomainException {
         User original = createUser();
 
         User updated = original.changeEmail(
             Email.create("new@email.com"),
             UUID.randomUUID(),
-            PAYLOAD,
+            changeEmailPayload(original),
             Date.create(NEXT_UPDATE)
         );
 
@@ -223,28 +288,31 @@ public class UserTest {
         assertEquals(original.name(), updated.name());
         assertEquals(original.username(), updated.username());
         assertEquals(original.status(), updated.status());
-        assertEquals(original.phoneNumber(), updated.phoneNumber());
+        assertEquals(original.contact().phoneNumber(), updated.contact().phoneNumber());
         assertEquals(original.password(), updated.password());
         assertEquals(original.profilePictureId(), updated.profilePictureId());
-        assertEquals(original.emailVerified(), updated.emailVerified());
-        assertEquals(original.numberVerified(), updated.numberVerified());
+        assertEquals(
+            original.contact().isPhoneNumberVerified(),
+            updated.contact().isPhoneNumberVerified()
+        );
         assertEquals(original.createdAt(), updated.createdAt());
     }
 
     @Test
-    void shouldCreateChangeEmailDomainEvent() throws ValueObjectException {
+    void shouldCreateChangeEmailDomainEvent() throws DomainException {
         UUID eventId = UUID.randomUUID();
         Date date = Date.create(NEXT_UPDATE);
+        User original = createUser();
+        ChangeEmailEventPayload payload = changeEmailPayload(original);
 
-        User updated =
-            createUser().changeEmail(Email.create("new@email.com"), eventId, PAYLOAD, date);
+        User updated = original.changeEmail(Email.create("new@email.com"), eventId, payload, date);
 
-        assertEquals(1, updated.allDomainEvents().size());
+        assertEquals(2, updated.allDomainEvents().size());
 
-        DomainEvent event = updated.allDomainEvents().getFirst();
+        DomainEvent<?> event = updated.allDomainEvents().getLast();
 
         assertInstanceOf(ChangeEmailEvent.class, event);
-        assertEquals(PAYLOAD, event.payload());
+        assertEquals(payload, event.payload());
         assertEquals(eventId, event.eventId());
         assertEquals(updated.id(), event.aggregateId());
         assertEquals(date, event.occurredAt());
@@ -255,43 +323,66 @@ public class UserTest {
     // =========================================================
 
     @Test
-    void shouldChangePhoneNumber() throws ValueObjectException {
-        User original = createUser();
+    void shouldChangePhoneNumberAndResetPhoneVerification() throws DomainException {
+        User original = User.restore(
+            UUID.randomUUID(),
+            Name.create("Leonardo Silva"),
+            Username.create("leonardox"),
+            AccountStatus.active(),
+            AccountContact.restore(
+                Email.create("leo@email.com"),
+                PhoneNumber.create("21999999999"),
+                true,
+                true
+            ),
+            UserVersion.create(1),
+            HashedPassword.create("$2a$10$hashedpassword"),
+            UUID.randomUUID(),
+            Date.create(CREATED_AT),
+            Date.create(UPDATED_AT)
+        );
 
         PhoneNumber newPhoneNumber = PhoneNumber.create("21979818980");
         Date date = Date.create(NEXT_UPDATE);
 
-        User updated = original.changePhoneNumber(newPhoneNumber, UUID.randomUUID(), PAYLOAD, date);
+        User updated = original.changePhoneNumber(
+            newPhoneNumber,
+            UUID.randomUUID(),
+            changePhonePayload(original),
+            date
+        );
 
-        assertEquals(newPhoneNumber, updated.phoneNumber());
+        assertEquals(Optional.of(newPhoneNumber), updated.contact().phoneNumber());
+        assertFalse(updated.contact().isPhoneNumberVerified());
+        assertTrue(updated.contact().isEmailVerified());
         assertEquals(date, updated.updatedAt());
     }
 
     @Test
-    void shouldNotMutateOriginalUserWhenChangingPhoneNumber() throws ValueObjectException {
+    void shouldNotMutateOriginalUserWhenChangingPhoneNumber() throws DomainException {
         User original = createUser();
 
-        PhoneNumber originalPhoneNumber = original.phoneNumber();
+        Optional<PhoneNumber> originalPhoneNumber = original.contact().phoneNumber();
 
         User updated = original.changePhoneNumber(
             PhoneNumber.create("21979818980"),
             UUID.randomUUID(),
-            PAYLOAD,
+            changePhonePayload(original),
             Date.create(NEXT_UPDATE)
         );
 
-        assertEquals(originalPhoneNumber, original.phoneNumber());
-        assertNotEquals(original.phoneNumber(), updated.phoneNumber());
+        assertEquals(originalPhoneNumber, original.contact().phoneNumber());
+        assertNotEquals(original.contact().phoneNumber(), updated.contact().phoneNumber());
     }
 
     @Test
-    void shouldPreserveOtherValuesWhenChangingPhoneNumber() throws ValueObjectException {
+    void shouldPreserveOtherValuesWhenChangingPhoneNumber() throws DomainException {
         User original = createUser();
 
         User updated = original.changePhoneNumber(
             PhoneNumber.create("21979818980"),
             UUID.randomUUID(),
-            PAYLOAD,
+            changePhonePayload(original),
             Date.create(NEXT_UPDATE)
         );
 
@@ -299,39 +390,40 @@ public class UserTest {
         assertEquals(original.name(), updated.name());
         assertEquals(original.username(), updated.username());
         assertEquals(original.status(), updated.status());
-        assertEquals(original.email(), updated.email());
+        assertEquals(original.contact().email(), updated.contact().email());
         assertEquals(original.password(), updated.password());
         assertEquals(original.profilePictureId(), updated.profilePictureId());
-        assertEquals(original.emailVerified(), updated.emailVerified());
-        assertEquals(original.numberVerified(), updated.numberVerified());
+        assertEquals(original.contact().isEmailVerified(), updated.contact().isEmailVerified());
         assertEquals(original.createdAt(), updated.createdAt());
     }
 
     @Test
-    void shouldCreateChangePhoneNumberDomainEvent() throws ValueObjectException {
+    void shouldCreateChangePhoneNumberDomainEvent() throws DomainException {
         UUID eventId = UUID.randomUUID();
         Date date = Date.create(NEXT_UPDATE);
+        User original = createUser();
+        ChangePhoneNumberEventPayload payload = changePhonePayload(original);
 
-        User updated = createUser().changePhoneNumber(
+        User updated = original.changePhoneNumber(
             PhoneNumber.create("21979818980"),
             eventId,
-            PAYLOAD,
+            payload,
             date
         );
 
-        assertEquals(1, updated.allDomainEvents().size());
+        assertEquals(2, updated.allDomainEvents().size());
 
-        DomainEvent event = updated.allDomainEvents().getFirst();
+        DomainEvent<?> event = updated.allDomainEvents().getLast();
 
         assertInstanceOf(ChangePhoneNumberEvent.class, event);
-        assertEquals(PAYLOAD, event.payload());
+        assertEquals(payload, event.payload());
         assertEquals(eventId, event.eventId());
         assertEquals(updated.id(), event.aggregateId());
         assertEquals(date, event.occurredAt());
     }
 
     @Test
-    void shouldChangePassword() throws ValueObjectException {
+    void shouldChangePassword() throws DomainException {
         User original = createUser();
 
         HashedPassword newPassword = HashedPassword.create("$2a$10$newhashedpassword");
@@ -344,7 +436,7 @@ public class UserTest {
     }
 
     @Test
-    void shouldNotMutateOriginalUserWhenChangingPassword() throws ValueObjectException {
+    void shouldNotMutateOriginalUserWhenChangingPassword() throws DomainException {
         User original = createUser();
 
         HashedPassword originalPassword = original.password();
@@ -360,7 +452,7 @@ public class UserTest {
     }
 
     @Test
-    void shouldCreateChangePasswordDomainEvent() throws ValueObjectException {
+    void shouldCreateChangePasswordDomainEvent() throws DomainException {
         UUID eventId = UUID.randomUUID();
         Date date = Date.create(NEXT_UPDATE);
 
@@ -371,9 +463,9 @@ public class UserTest {
                 date
             );
 
-        assertEquals(1, updated.allDomainEvents().size());
+        assertEquals(2, updated.allDomainEvents().size());
 
-        DomainEvent event = updated.allDomainEvents().getFirst();
+        DomainEvent<?> event = updated.allDomainEvents().getLast();
 
         assertInstanceOf(ChangePasswordEvent.class, event);
         assertEquals(eventId, event.eventId());
@@ -382,20 +474,25 @@ public class UserTest {
     }
 
     @Test
-    void shouldChangeUsername() throws ValueObjectException {
+    void shouldChangeUsername() throws DomainException {
         User original = createUser();
 
         Username newUsername = Username.create("newuserx");
         Date date = Date.create(NEXT_UPDATE);
 
-        User updated = original.changeUsername(newUsername, UUID.randomUUID(), PAYLOAD, date);
+        User updated = original.changeUsername(
+            newUsername,
+            UUID.randomUUID(),
+            changeUsernamePayload(original),
+            date
+        );
 
         assertEquals(newUsername, updated.username());
         assertEquals(date, updated.updatedAt());
     }
 
     @Test
-    void shouldNotMutateOriginalUserWhenChangingUsername() throws ValueObjectException {
+    void shouldNotMutateOriginalUserWhenChangingUsername() throws DomainException {
         User original = createUser();
 
         Username originalUsername = original.username();
@@ -403,7 +500,7 @@ public class UserTest {
         User updated = original.changeUsername(
             Username.create("newuserx"),
             UUID.randomUUID(),
-            PAYLOAD,
+            changeUsernamePayload(original),
             Date.create(NEXT_UPDATE)
         );
 
@@ -412,210 +509,249 @@ public class UserTest {
     }
 
     @Test
-    void shouldCreateChangeUsernameDomainEvent() throws ValueObjectException {
+    void shouldCreateChangeUsernameDomainEvent() throws DomainException {
         UUID eventId = UUID.randomUUID();
         Date date = Date.create(NEXT_UPDATE);
+        User original = createUser();
+        ChangeUsernameEventPayload payload = changeUsernamePayload(original);
 
-        User updated =
-            createUser().changeUsername(Username.create("newuserx"), eventId, PAYLOAD, date);
+        User updated = original.changeUsername(
+            Username.create("newuserx"),
+            eventId,
+            payload,
+            date
+        );
 
-        assertEquals(1, updated.allDomainEvents().size());
+        assertEquals(2, updated.allDomainEvents().size());
 
-        DomainEvent event = updated.allDomainEvents().getFirst();
+        DomainEvent<?> event = updated.allDomainEvents().getLast();
 
         assertInstanceOf(ChangeUsernameEvent.class, event);
-        assertEquals(PAYLOAD, event.payload());
+        assertEquals(payload, event.payload());
         assertEquals(eventId, event.eventId());
         assertEquals(updated.id(), event.aggregateId());
         assertEquals(date, event.occurredAt());
     }
 
     @Test
-    void shouldBanUser() throws ValueObjectException {
+    void shouldBanUser() throws DomainException {
         User original = createUser();
 
         Date date = Date.create(NEXT_UPDATE);
+        Date deadline = Date.create(VALID_DEADLINE);
 
-        User banned = original.ban(UUID.randomUUID(), PAYLOAD, date);
+        User banned = original.ban(deadline, UUID.randomUUID(), banPayload(original), date);
 
-        assertEquals("banned", banned.status().value());
+        assertEquals(StatusEnum.BANNED, banned.status().type());
+        assertEquals(Optional.of(date), banned.status().changedAt());
+        assertEquals(Optional.of(deadline), banned.status().deadlineAt());
         assertEquals(date, banned.updatedAt());
     }
 
     @Test
-    void shouldNotMutateOriginalUserWhenBanning() throws ValueObjectException {
+    void shouldNotMutateOriginalUserWhenBanning() throws DomainException {
         User original = createUser();
 
         User banned = original.ban(
+            Date.create(VALID_DEADLINE),
             UUID.randomUUID(),
-            PAYLOAD,
+            banPayload(original),
             Date.create(NEXT_UPDATE)
         );
 
-        assertEquals("active", original.status().value());
-        assertEquals("banned", banned.status().value());
+        assertEquals(StatusEnum.ACTIVE, original.status().type());
+        assertEquals(StatusEnum.BANNED, banned.status().type());
     }
 
     @Test
-    void shouldCreateBanUserDomainEvent() throws ValueObjectException {
+    void shouldCreateBanUserDomainEvent() throws DomainException {
         UUID eventId = UUID.randomUUID();
         Date date = Date.create(NEXT_UPDATE);
+        User original = createUser();
+        BanUserEventPayload payload = banPayload(original);
 
-        User banned = createUser().ban(eventId, PAYLOAD, date);
+        User banned = original.ban(Date.create(VALID_DEADLINE), eventId, payload, date);
 
-        assertEquals(1, banned.allDomainEvents().size());
+        assertEquals(2, banned.allDomainEvents().size());
 
-        DomainEvent event = banned.allDomainEvents().getFirst();
+        DomainEvent<?> event = banned.allDomainEvents().getLast();
 
         assertInstanceOf(BanUserEvent.class, event);
-        assertEquals(PAYLOAD, event.payload());
+        assertEquals(payload, event.payload());
         assertEquals(eventId, event.eventId());
         assertEquals(banned.id(), event.aggregateId());
     }
 
     @Test
-    void shouldSuspendUser() throws ValueObjectException {
+    void shouldSuspendUser() throws DomainException {
         User original = createUser();
 
         Date date = Date.create(NEXT_UPDATE);
+        Date deadline = Date.create(VALID_DEADLINE);
 
-        User suspended = original.suspend(UUID.randomUUID(), PAYLOAD, date);
+        User suspended =
+            original.suspend(deadline, UUID.randomUUID(), suspendPayload(original), date);
 
-        assertEquals("suspended", suspended.status().value());
+        assertEquals(StatusEnum.SUSPENDED, suspended.status().type());
+        assertEquals(Optional.of(date), suspended.status().changedAt());
+        assertEquals(Optional.of(deadline), suspended.status().deadlineAt());
         assertEquals(date, suspended.updatedAt());
     }
 
     @Test
-    void shouldNotMutateOriginalUserWhenSuspending() throws ValueObjectException {
+    void shouldNotMutateOriginalUserWhenSuspending() throws DomainException {
         User original = createUser();
 
         User suspended = original.suspend(
+            Date.create(VALID_DEADLINE),
             UUID.randomUUID(),
-            PAYLOAD,
+            suspendPayload(original),
             Date.create(NEXT_UPDATE)
         );
 
-        assertEquals("active", original.status().value());
-        assertEquals("suspended", suspended.status().value());
+        assertEquals(StatusEnum.ACTIVE, original.status().type());
+        assertEquals(StatusEnum.SUSPENDED, suspended.status().type());
     }
 
     @Test
-    void shouldCreateSuspendUserDomainEvent() throws ValueObjectException {
+    void shouldCreateSuspendUserDomainEvent() throws DomainException {
         UUID eventId = UUID.randomUUID();
         Date date = Date.create(NEXT_UPDATE);
+        User original = createUser();
+        SuspendUserEventPayload payload = suspendPayload(original);
 
-        User suspended = createUser().suspend(eventId, PAYLOAD, date);
+        User suspended = original.suspend(Date.create(VALID_DEADLINE), eventId, payload, date);
 
-        assertEquals(1, suspended.allDomainEvents().size());
+        assertEquals(2, suspended.allDomainEvents().size());
 
-        DomainEvent event = suspended.allDomainEvents().getFirst();
+        DomainEvent<?> event = suspended.allDomainEvents().getLast();
 
         assertInstanceOf(SuspendUserEvent.class, event);
-        assertEquals(PAYLOAD, event.payload());
+        assertEquals(payload, event.payload());
         assertEquals(eventId, event.eventId());
         assertEquals(suspended.id(), event.aggregateId());
         assertEquals(date, event.occurredAt());
     }
 
     @Test
-    void shouldActivateUser() throws ValueObjectException {
-        User original = createUser().suspend(
+    void shouldActivateUser() throws DomainException {
+        User base = createUser();
+        User original = base.suspend(
+            Date.create(VALID_DEADLINE),
             UUID.randomUUID(),
-            PAYLOAD,
+            suspendPayload(base),
+            Date.create(NEXT_UPDATE)
+        );
+        Date reactivatedAt = Date.create("2026-12-03T00:00:00Z");
+
+        User activated =
+            original.activate(UUID.randomUUID(), reactivatePayload(original), reactivatedAt);
+
+        assertEquals(StatusEnum.ACTIVE, activated.status().type());
+        assertEquals(Optional.of(reactivatedAt), activated.status().changedAt());
+        assertEquals(Optional.empty(), activated.status().deadlineAt());
+    }
+
+    @Test
+    void shouldNotMutateOriginalUserWhenActivating() throws DomainException {
+        User base = createUser();
+        User original = base.suspend(
+            Date.create(VALID_DEADLINE),
+            UUID.randomUUID(),
+            suspendPayload(base),
             Date.create(NEXT_UPDATE)
         );
 
         User activated = original.activate(
             UUID.randomUUID(),
-            PAYLOAD,
+            reactivatePayload(original),
             Date.create("2026-12-03T00:00:00Z")
         );
 
-        assertEquals("active", activated.status().value());
+        assertEquals(StatusEnum.SUSPENDED, original.status().type());
+        assertEquals(StatusEnum.ACTIVE, activated.status().type());
     }
 
     @Test
-    void shouldNotMutateOriginalUserWhenActivating() throws ValueObjectException {
-        User original = createUser().suspend(
-            UUID.randomUUID(),
-            PAYLOAD,
-            Date.create(NEXT_UPDATE)
-        );
-
-        User activated = original.activate(
-            UUID.randomUUID(),
-            PAYLOAD,
-            Date.create("2026-12-03T00:00:00Z")
-        );
-
-        assertEquals("suspended", original.status().value());
-        assertEquals("active", activated.status().value());
-    }
-
-    @Test
-    void shouldCreateActivateUserDomainEvent() throws ValueObjectException {
+    void shouldCreateActivateUserDomainEvent() throws DomainException {
         UUID eventId = UUID.randomUUID();
-        Date date = Date.create(NEXT_UPDATE);
+        Date reactivatedAt = Date.create("2026-12-03T00:00:00Z");
+        User base = createUser();
+        User suspended = base.suspend(
+            Date.create(VALID_DEADLINE),
+            UUID.randomUUID(),
+            suspendPayload(base),
+            Date.create(NEXT_UPDATE)
+        );
+        ReactivateUserEventPayload payload = reactivatePayload(suspended);
 
-        User activated = createUser().activate(eventId, PAYLOAD, date);
+        User activated = suspended.activate(eventId, payload, reactivatedAt);
 
-        assertEquals(1, activated.allDomainEvents().size());
+        assertEquals(3, activated.allDomainEvents().size());
 
-        DomainEvent event = activated.allDomainEvents().getFirst();
+        DomainEvent<?> event = activated.allDomainEvents().getLast();
 
-        assertInstanceOf(ActivateUserEvent.class, event);
-        assertEquals(PAYLOAD, event.payload());
+        assertInstanceOf(ReactivateUserEvent.class, event);
+        assertEquals(payload, event.payload());
         assertEquals(eventId, event.eventId());
         assertEquals(activated.id(), event.aggregateId());
-        assertEquals(date, event.occurredAt());
+        assertEquals(reactivatedAt, event.occurredAt());
     }
 
     @Test
-    void shouldDeactivateUser() throws ValueObjectException {
+    void shouldDeactivateUser() throws DomainException {
         User original = createUser();
 
         Date date = Date.create(NEXT_UPDATE);
+        Date deadline = Date.create(VALID_DEADLINE);
 
-        User deactivated = original.deactivate(UUID.randomUUID(), PAYLOAD, date);
+        User deactivated =
+            original.deactivate(deadline, UUID.randomUUID(), deactivatePayload(original), date);
 
-        assertEquals("deactivated", deactivated.status().value());
+        assertEquals(StatusEnum.DEACTIVATED, deactivated.status().type());
+        assertEquals(Optional.of(date), deactivated.status().changedAt());
+        assertEquals(Optional.of(deadline), deactivated.status().deadlineAt());
         assertEquals(date, deactivated.updatedAt());
     }
 
     @Test
-    void shouldNotMutateOriginalUserWhenDeactivating() throws ValueObjectException {
+    void shouldNotMutateOriginalUserWhenDeactivating() throws DomainException {
         User original = createUser();
 
         User deactivated = original.deactivate(
+            Date.create(VALID_DEADLINE),
             UUID.randomUUID(),
-            PAYLOAD,
+            deactivatePayload(original),
             Date.create(NEXT_UPDATE)
         );
 
-        assertEquals("active", original.status().value());
-        assertEquals("deactivated", deactivated.status().value());
+        assertEquals(StatusEnum.ACTIVE, original.status().type());
+        assertEquals(StatusEnum.DEACTIVATED, deactivated.status().type());
     }
 
     @Test
-    void shouldCreateDeactivateUserDomainEvent() throws ValueObjectException {
+    void shouldCreateDeactivateUserDomainEvent() throws DomainException {
         UUID eventId = UUID.randomUUID();
         Date date = Date.create(NEXT_UPDATE);
+        User original = createUser();
+        DeactivateUserEventPayload payload = deactivatePayload(original);
 
-        User deactivated = createUser().deactivate(eventId, PAYLOAD, date);
+        User deactivated =
+            original.deactivate(Date.create(VALID_DEADLINE), eventId, payload, date);
 
-        assertEquals(1, deactivated.allDomainEvents().size());
+        assertEquals(2, deactivated.allDomainEvents().size());
 
-        DomainEvent event = deactivated.allDomainEvents().getFirst();
+        DomainEvent<?> event = deactivated.allDomainEvents().getLast();
 
         assertInstanceOf(DeactivateUserEvent.class, event);
-        assertEquals(PAYLOAD, event.payload());
+        assertEquals(payload, event.payload());
         assertEquals(eventId, event.eventId());
         assertEquals(deactivated.id(), event.aggregateId());
         assertEquals(date, event.occurredAt());
     }
 
     @Test
-    void shouldConsiderUsersWithSameIdEquals() throws ValueObjectException {
+    void shouldConsiderUsersWithSameIdEquals() throws DomainException {
         UUID id = UUID.randomUUID();
 
         User first = restoreUser(id);
@@ -624,14 +760,20 @@ public class UserTest {
             id,
             Name.create("Another Name"),
             Username.create("anotherx"),
-            UserStatus.create("banned"),
-            Email.create("second@email.com"),
+            AccountStatus.restore(
+                StatusEnum.BANNED,
+                Date.create("2026-12-02T00:00:00Z"),
+                Date.create(VALID_DEADLINE)
+            ),
+            AccountContact.restore(
+                Email.create("second@email.com"),
+                PhoneNumber.create("21 97981-8980"),
+                true,
+                true
+            ),
             UserVersion.create(1),
-            PhoneNumber.create("21 97981-8980"),
             HashedPassword.create("another-hash"),
             null,
-            true,
-            true,
             Date.create("2026-12-02T00:00:00Z"),
             Date.create("2026-12-02T00:00:00Z")
         );
@@ -640,7 +782,7 @@ public class UserTest {
     }
 
     @Test
-    void shouldConsiderUsersWithDifferentIdNotEquals() throws ValueObjectException {
+    void shouldConsiderUsersWithDifferentIdNotEquals() throws DomainException {
         User first = createUser();
         User second = createUser();
 
@@ -648,28 +790,28 @@ public class UserTest {
     }
 
     @Test
-    void shouldConsiderSameObjectEquals() throws ValueObjectException {
+    void shouldConsiderSameObjectEquals() throws DomainException {
         User user = createUser();
 
         assertEquals(user, user);
     }
 
     @Test
-    void shouldNotConsiderNullEquals() throws ValueObjectException {
+    void shouldNotConsiderNullEquals() throws DomainException {
         User user = createUser();
 
         assertNotEquals(null, user);
     }
 
     @Test
-    void shouldNotConsiderDifferentTypeEquals() throws ValueObjectException {
+    void shouldNotConsiderDifferentTypeEquals() throws DomainException {
         User user = createUser();
 
         assertNotEquals("user", user);
     }
 
     @Test
-    void shouldHaveSameHashCodeWhenUsersHaveSameId() throws ValueObjectException {
+    void shouldHaveSameHashCodeWhenUsersHaveSameId() throws DomainException {
         UUID id = UUID.randomUUID();
 
         User first = restoreUser(id);
@@ -678,14 +820,20 @@ public class UserTest {
             id,
             Name.create("Another Name"),
             Username.create("anotherx"),
-            UserStatus.create("banned"),
-            Email.create("second@email.com"),
+            AccountStatus.restore(
+                StatusEnum.BANNED,
+                Date.create("2026-12-02T00:00:00Z"),
+                Date.create(VALID_DEADLINE)
+            ),
+            AccountContact.restore(
+                Email.create("second@email.com"),
+                PhoneNumber.create("21 979818980"),
+                true,
+                true
+            ),
             UserVersion.create(1),
-            PhoneNumber.create("21 979818980"),
             HashedPassword.create("another-hash"),
             null,
-            true,
-            true,
             Date.create("2026-12-02T00:00:00Z"),
             Date.create("2026-12-02T00:00:00Z")
         );
@@ -695,13 +843,13 @@ public class UserTest {
     }
 
     @Test
-    void shouldPreserveUserIdWhenChangingEmail() throws ValueObjectException {
+    void shouldPreserveUserIdWhenChangingEmail() throws DomainException {
         User original = createUser();
 
         User updated = original.changeEmail(
             Email.create("new@email.com"),
             UUID.randomUUID(),
-            PAYLOAD,
+            changeEmailPayload(original),
             Date.create(NEXT_UPDATE)
         );
 
@@ -709,7 +857,7 @@ public class UserTest {
     }
 
     @Test
-    void shouldPreserveUserIdWhenChangingPassword() throws ValueObjectException {
+    void shouldPreserveUserIdWhenChangingPassword() throws DomainException {
         User original = createUser();
 
         User updated = original.changePassword(
@@ -722,13 +870,13 @@ public class UserTest {
     }
 
     @Test
-    void shouldPreserveUserIdWhenChangingUsername() throws ValueObjectException {
+    void shouldPreserveUserIdWhenChangingUsername() throws DomainException {
         User original = createUser();
 
         User updated = original.changeUsername(
             Username.create("newuserx"),
             UUID.randomUUID(),
-            PAYLOAD,
+            changeUsernamePayload(original),
             Date.create(NEXT_UPDATE)
         );
 
@@ -736,13 +884,13 @@ public class UserTest {
     }
 
     @Test
-    void shouldPreserveUserIdWhenChangingPhoneNumber() throws ValueObjectException {
+    void shouldPreserveUserIdWhenChangingPhoneNumber() throws DomainException {
         User original = createUser();
 
         User updated = original.changePhoneNumber(
             PhoneNumber.create("21979818980"),
             UUID.randomUUID(),
-            PAYLOAD,
+            changePhonePayload(original),
             Date.create(NEXT_UPDATE)
         );
 
@@ -750,11 +898,15 @@ public class UserTest {
     }
 
     @Test
-    void shouldPreserveUserIdWhenChangingStatus() throws ValueObjectException {
+    void shouldPreserveUserIdWhenChangingStatus() throws DomainException {
         User original = createUser();
 
-        User banned =
-            original.ban(UUID.randomUUID(), PAYLOAD, Date.create(NEXT_UPDATE));
+        User banned = original.ban(
+            Date.create(VALID_DEADLINE),
+            UUID.randomUUID(),
+            banPayload(original),
+            Date.create(NEXT_UPDATE)
+        );
 
         assertEquals(original.id(), banned.id());
     }

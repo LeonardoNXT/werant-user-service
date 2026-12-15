@@ -2,8 +2,11 @@ package dev.foundation.userservice.application.commands.user.register.create_use
 
 import java.util.Optional;
 
-public record CreateUserInputDto(String name, String username, String email,
-                                 Optional<String> phoneNumber, String password,
-                                 boolean emailVerified, boolean numberVerified) {
-
+public record CreateUserInputDto(
+    String name,
+    String username,
+    String email,
+    Optional<String> phoneNumber,
+    String password
+) {
 }

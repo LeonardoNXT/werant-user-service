@@ -4,19 +4,22 @@ import dev.foundation.userservice.application.ports.ClockPort;
 import dev.foundation.userservice.application.ports.IdGeneratorPort;
 import dev.foundation.userservice.application.ports.PasswordHasherPort;
 import dev.foundation.userservice.application.ports.UserCommandRepositoryPort;
+import dev.foundation.userservice.application.ports.UserNotificationPort;
+import dev.foundation.userservice.application.services.domain_events.UserDomainEventHandler;
 import dev.foundation.userservice.application.commands.user.register.create_user.CreateUserInputDto;
 import dev.foundation.userservice.application.commands.user.register.create_user.CreateUserOutputDto;
 import dev.foundation.userservice.application.commands.user.register.create_user.CreateUserUsecase;
 import dev.foundation.userservice.domain.entities.User;
+import dev.foundation.userservice.domain.events.entities.CreateUserEvent;
 import dev.foundation.userservice.domain.value_objects.Date;
 import dev.foundation.userservice.domain.value_objects.HashedPassword;
 import dev.foundation.userservice.domain.value_objects.Password;
 import dev.foundation.userservice.errors.InfrastructureException;
 import dev.foundation.userservice.errors.SystemException;
-import dev.foundation.userservice.errors.ValueObjectException;
-import dev.foundation.userservice.errors.types.ExceptionType;
+import dev.foundation.userservice.errors.DomainException;
 import dev.foundation.userservice.errors.types.ViolationEnum;
 import org.junit.jupiter.api.Test;
+import org.mockito.InOrder;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -53,6 +56,8 @@ public class RegisterUsecaseTest {
 
     private final ClockPort clockPort = mock(ClockPort.class);
 
+    private final UserNotificationPort userNotificationPort = mock(UserNotificationPort.class);
+
 
     /*
      * -------------------------------------------------------------------------
@@ -65,7 +70,8 @@ public class RegisterUsecaseTest {
             userCommandRepositoryPort,
             passwordHasherPort,
             idGeneratorPort,
-            clockPort
+            clockPort,
+            UserDomainEventHandler.create(userNotificationPort)
         );
     }
 
@@ -75,9 +81,7 @@ public class RegisterUsecaseTest {
             USERNAME,
             EMAIL,
             Optional.of(PHONE),
-            PASSWORD,
-            false,
-            false
+            PASSWORD
         );
     }
 
@@ -87,7 +91,7 @@ public class RegisterUsecaseTest {
 
         when(idGeneratorPort.generate()).thenReturn(USER_ID, EVENT_ID);
 
-        when(clockPort.nowIso8601()).thenReturn(date, date);
+        when(clockPort.nowIso8601()).thenReturn(date);
 
         when(passwordHasherPort.hash(any(Password.class))).thenReturn(HashedPassword.create(
             HASHED_PASSWORD));
@@ -169,7 +173,7 @@ public class RegisterUsecaseTest {
 
         usecase.execute(createInput());
 
-        verify(clockPort, times(2)).nowIso8601();
+        verify(clockPort, times(1)).nowIso8601();
     }
 
 
@@ -180,7 +184,7 @@ public class RegisterUsecaseTest {
      */
 
     @Test
-    void shouldPersistUserAndOutbox() throws Exception {
+    void shouldPersistUser() throws Exception {
 
         mockDefaultDependencies();
 
@@ -188,12 +192,12 @@ public class RegisterUsecaseTest {
 
         usecase.execute(createInput());
 
-        verify(userCommandRepositoryPort).persist(any(User.class), anyList());
+        verify(userCommandRepositoryPort).persist(any(User.class));
     }
 
 
     @Test
-    void shouldPersistExactlyOneOutbox() throws Exception {
+    void shouldPersistUserWithSingleCreateDomainEvent() throws Exception {
 
         mockDefaultDependencies();
 
@@ -202,8 +206,9 @@ public class RegisterUsecaseTest {
         usecase.execute(createInput());
 
         verify(userCommandRepositoryPort).persist(
-            any(User.class),
-            argThat(outboxes -> outboxes.size() == 1)
+            argThat(user -> user.allDomainEvents().size() == 1 &&
+                user.allDomainEvents().getFirst().aggregateId().equals(USER_ID) &&
+                user.allDomainEvents().getFirst().eventId().equals(EVENT_ID))
         );
     }
 
@@ -218,80 +223,19 @@ public class RegisterUsecaseTest {
         usecase.execute(createInput());
 
         verify(userCommandRepositoryPort).persist(
-            argThat(user -> user.id().equals(USER_ID)),
-            anyList()
+            argThat(user -> user.id().equals(USER_ID))
         );
     }
 
 
     /*
      * -------------------------------------------------------------------------
-     * User verification flags
-     * -------------------------------------------------------------------------
-     *
-     * The CreateUserInputDto currently exposes two boolean values.
-     * The tests below assume:
-     *
-     *   boolean #1 -> emailVerified
-     *   boolean #2 -> numberVerified
-     *
-     * If your DTO uses another meaning, adjust the fixtures accordingly.
-     */
-
-    @Test
-    void shouldPreserveEmailVerifiedValue() throws Exception {
-
-        mockDefaultDependencies();
-
-        CreateUserInputDto input = new CreateUserInputDto(
-            NAME,
-            USERNAME,
-            EMAIL,
-            Optional.of(PHONE),
-            PASSWORD,
-            true,
-            false
-        );
-
-        CreateUserUsecase usecase = createUsecase();
-
-        usecase.execute(input);
-
-        verify(userCommandRepositoryPort).persist(argThat(User::emailVerified), anyList());
-    }
-
-
-    @Test
-    void shouldPreserveNumberVerifiedValue() throws Exception {
-
-        mockDefaultDependencies();
-
-        CreateUserInputDto input = new CreateUserInputDto(
-            NAME,
-            USERNAME,
-            EMAIL,
-            Optional.of(PHONE),
-            PASSWORD,
-            false,
-            true
-        );
-
-        CreateUserUsecase usecase = createUsecase();
-
-        usecase.execute(input);
-
-        verify(userCommandRepositoryPort).persist(argThat(User::numberVerified), anyList());
-    }
-
-
-    /*
-     * -------------------------------------------------------------------------
-     * Outbox
+     * Initial contact verification state
      * -------------------------------------------------------------------------
      */
 
     @Test
-    void shouldCreateOutboxWithPendingStatus() throws Exception {
+    void shouldRegisterUserWithUnverifiedContact() throws Exception {
 
         mockDefaultDependencies();
 
@@ -300,15 +244,13 @@ public class RegisterUsecaseTest {
         usecase.execute(createInput());
 
         verify(userCommandRepositoryPort).persist(
-            any(User.class),
-            argThat(outboxes -> outboxes.size() == 1 &&
-                outboxes.getFirst().status().equals("pending"))
+            argThat(user -> !user.contact().isEmailVerified() &&
+                !user.contact().isPhoneNumberVerified())
         );
     }
 
-
     @Test
-    void shouldCreateOutboxWithUserAggregateId() throws Exception {
+    void shouldDispatchWelcomeNotificationAfterPersistenceCommits() throws Exception {
 
         mockDefaultDependencies();
 
@@ -316,11 +258,10 @@ public class RegisterUsecaseTest {
 
         usecase.execute(createInput());
 
-        verify(userCommandRepositoryPort).persist(
-            any(User.class),
-            argThat(outboxes -> outboxes.size() == 1 &&
-                outboxes.getFirst().aggregateId().equals(USER_ID))
-        );
+        InOrder inOrder = inOrder(userCommandRepositoryPort, userNotificationPort);
+        inOrder.verify(userCommandRepositoryPort).persist(any(User.class));
+        inOrder.verify(userNotificationPort)
+            .sendWelcomeNotification(any(User.class), any(CreateUserEvent.class));
     }
 
 
@@ -336,18 +277,15 @@ public class RegisterUsecaseTest {
         mockDefaultDependencies();
 
         CreateUserInputDto input =
-            new CreateUserInputDto("", USERNAME, EMAIL, Optional.of(PHONE), PASSWORD, false, false);
+            new CreateUserInputDto("", USERNAME, EMAIL, Optional.of(PHONE), PASSWORD);
 
         CreateUserUsecase usecase = createUsecase();
 
-        ValueObjectException error = assertThrows(
-            ValueObjectException.class,
-            () -> usecase.execute(input)
-        );
+        DomainException error = assertThrows(DomainException.class, () -> usecase.execute(input));
 
-        assertEquals(ViolationEnum.INVALID_ARGUMENT, error.violation);
-        assertEquals(ExceptionType.INVALID_ARGUMENT, error.code);
-        assertEquals(CreateUserUsecase.class.getSimpleName(), error.locale);
+        assertEquals(ViolationEnum.INVALID_ARGUMENT, error.violation());
+        assertEquals(CreateUserUsecase.class.getSimpleName(), error.locale());
+        assertTrue(error.origin().matches("^Name\\.create:\\d+$"));
         assertNull(error.getCause());
 
         verifyNoInteractions(passwordHasherPort);
@@ -361,18 +299,15 @@ public class RegisterUsecaseTest {
         mockDefaultDependencies();
 
         CreateUserInputDto input =
-            new CreateUserInputDto(NAME, "", EMAIL, Optional.of(PHONE), PASSWORD, false, false);
+            new CreateUserInputDto(NAME, "", EMAIL, Optional.of(PHONE), PASSWORD);
 
         CreateUserUsecase usecase = createUsecase();
 
-        ValueObjectException error = assertThrows(
-            ValueObjectException.class,
-            () -> usecase.execute(input)
-        );
+        DomainException error = assertThrows(DomainException.class, () -> usecase.execute(input));
 
-        assertEquals(ViolationEnum.INVALID_ARGUMENT, error.violation);
-        assertEquals(ExceptionType.INVALID_ARGUMENT, error.code);
-        assertEquals(CreateUserUsecase.class.getSimpleName(), error.locale);
+        assertEquals(ViolationEnum.INVALID_ARGUMENT, error.violation());
+        assertEquals(CreateUserUsecase.class.getSimpleName(), error.locale());
+        assertTrue(error.origin().matches("^Username\\.create:\\d+$"));
 
         verifyNoInteractions(passwordHasherPort);
         verifyNoInteractions(userCommandRepositoryPort);
@@ -389,21 +324,16 @@ public class RegisterUsecaseTest {
             USERNAME,
             "invalid-email",
             Optional.of(PHONE),
-            PASSWORD,
-            false,
-            false
+            PASSWORD
         );
 
         CreateUserUsecase usecase = createUsecase();
 
-        ValueObjectException error = assertThrows(
-            ValueObjectException.class,
-            () -> usecase.execute(input)
-        );
+        DomainException error = assertThrows(DomainException.class, () -> usecase.execute(input));
 
-        assertEquals(ViolationEnum.INVALID_ARGUMENT, error.violation);
-        assertEquals(ExceptionType.INVALID_ARGUMENT, error.code);
-        assertEquals(CreateUserUsecase.class.getSimpleName(), error.locale);
+        assertEquals(ViolationEnum.INVALID_ARGUMENT, error.violation());
+        assertEquals(CreateUserUsecase.class.getSimpleName(), error.locale());
+        assertTrue(error.origin().matches("^Email\\.create:\\d+$"));
 
         verifyNoInteractions(passwordHasherPort);
         verifyNoInteractions(userCommandRepositoryPort);
@@ -416,18 +346,15 @@ public class RegisterUsecaseTest {
         mockDefaultDependencies();
 
         CreateUserInputDto input =
-            new CreateUserInputDto(NAME, USERNAME, EMAIL, Optional.of(PHONE), "", false, false);
+            new CreateUserInputDto(NAME, USERNAME, EMAIL, Optional.of(PHONE), "");
 
         CreateUserUsecase usecase = createUsecase();
 
-        ValueObjectException error = assertThrows(
-            ValueObjectException.class,
-            () -> usecase.execute(input)
-        );
+        DomainException error = assertThrows(DomainException.class, () -> usecase.execute(input));
 
-        assertEquals(ViolationEnum.INVALID_ARGUMENT, error.violation);
-        assertEquals(ExceptionType.INVALID_ARGUMENT, error.code);
-        assertEquals(CreateUserUsecase.class.getSimpleName(), error.locale);
+        assertEquals(ViolationEnum.INVALID_ARGUMENT, error.violation());
+        assertEquals(CreateUserUsecase.class.getSimpleName(), error.locale());
+        assertTrue(error.origin().matches("^Password\\.create:\\d+$"));
 
         verifyNoInteractions(passwordHasherPort);
         verifyNoInteractions(userCommandRepositoryPort);
@@ -440,13 +367,13 @@ public class RegisterUsecaseTest {
         mockDefaultDependencies();
 
         CreateUserInputDto input =
-            new CreateUserInputDto("", USERNAME, EMAIL, Optional.of(PHONE), PASSWORD, false, false);
+            new CreateUserInputDto("", USERNAME, EMAIL, Optional.of(PHONE), PASSWORD);
 
         CreateUserUsecase usecase = createUsecase();
 
-        assertThrows(ValueObjectException.class, () -> usecase.execute(input));
+        assertThrows(DomainException.class, () -> usecase.execute(input));
 
-        verify(userCommandRepositoryPort, never()).persist(any(User.class), anyList());
+        verify(userCommandRepositoryPort, never()).persist(any(User.class));
     }
 
 
@@ -466,21 +393,22 @@ public class RegisterUsecaseTest {
         InfrastructureException persistenceError = new InfrastructureException(
             "Persistence failed",
             "UserCommandRepository",
+            "UserCommandRepository.persist:72",
             ViolationEnum.PERSISTENCE_ERROR,
-            ExceptionType.INTERNAL_SERVER_ERROR,
             cause
         );
-        doThrow(persistenceError).when(userCommandRepositoryPort).persist(any(User.class), anyList());
+        doThrow(persistenceError)
+            .when(userCommandRepositoryPort)
+            .persist(any(User.class));
 
         CreateUserUsecase usecase = createUsecase();
 
-        InfrastructureException error = assertThrows(
-            InfrastructureException.class,
-            () -> usecase.execute(createInput())
-        );
+        InfrastructureException error =
+            assertThrows(InfrastructureException.class, () -> usecase.execute(createInput()));
 
         assertSame(persistenceError, error);
         assertSame(cause, error.getCause());
         assertSame(rootCause, error.getCause().getCause());
+        verifyNoInteractions(userNotificationPort);
     }
 }

@@ -1,9 +1,8 @@
 package dev.foundation.userservice.domain.value_objects;
 
 import dev.foundation.userservice.domain.pattern.NamePattern;
-import dev.foundation.userservice.errors.ValueObjectException;
-
-import java.util.regex.Pattern;
+import dev.foundation.userservice.errors.DomainException;
+import dev.foundation.userservice.errors.helpers.OriginResolver;
 
 public class Name {
     private final String name;
@@ -12,7 +11,7 @@ public class Name {
         this.name = name;
     }
 
-    public static Name create(String name) throws ValueObjectException {
+    public static Name create(String name) throws DomainException {
         if (name == null || name.isBlank()) {
             throw exception("The name is required and cannot be empty.");
         }
@@ -31,8 +30,12 @@ public class Name {
         return new Name(trimmedName);
     }
 
-    private static ValueObjectException exception(String message) {
-        return new ValueObjectException(message, Name.class.getSimpleName());
+    private static DomainException exception(String message) {
+        return new DomainException(
+            message,
+            Name.class.getSimpleName(),
+            OriginResolver.callerMethod()
+        );
     }
 
     public String value() {

@@ -1,7 +1,8 @@
 package dev.foundation.userservice.domain.value_objects;
 
 import dev.foundation.userservice.domain.pattern.PhoneNumberPattern;
-import dev.foundation.userservice.errors.ValueObjectException;
+import dev.foundation.userservice.errors.DomainException;
+import dev.foundation.userservice.errors.helpers.OriginResolver;
 
 public final class PhoneNumber {
     private final String phoneNumber;
@@ -10,7 +11,7 @@ public final class PhoneNumber {
         this.phoneNumber = phoneNumber;
     }
 
-    public static PhoneNumber create(String phoneNumber) throws ValueObjectException {
+    public static PhoneNumber create(String phoneNumber) throws DomainException {
 
         if (phoneNumber == null || phoneNumber.isBlank()) {
             throw exception("Phone number cannot be null or empty.");
@@ -25,8 +26,12 @@ public final class PhoneNumber {
         return new PhoneNumber(trimmedPhoneNumber);
     }
 
-    private static ValueObjectException exception(String message) {
-        return new ValueObjectException(message, PhoneNumber.class.getSimpleName());
+    private static DomainException exception(String message) {
+        return new DomainException(
+            message,
+            PhoneNumber.class.getSimpleName(),
+            OriginResolver.callerMethod()
+        );
     }
 
     public String value() {
