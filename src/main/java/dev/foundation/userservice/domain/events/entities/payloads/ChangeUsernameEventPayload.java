@@ -1,4 +1,4 @@
-package dev.foundation.userservice.domain.message.events.user.payloads;
+package dev.foundation.userservice.domain.events.entities.payloads;
 
 import java.util.UUID;
 

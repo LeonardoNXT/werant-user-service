@@ -1,9 +1,8 @@
 package dev.foundation.userservice.domain.usecases;
 
 import dev.foundation.userservice.domain.entities.Outbox;
-import dev.foundation.userservice.domain.message.events.user.CreateUserEvent;
-import dev.foundation.userservice.domain.message.DomainEvent;
-import dev.foundation.userservice.domain.message.Message;
+import dev.foundation.userservice.domain.events.DomainEvent;
+import dev.foundation.userservice.domain.events.entities.CreateUserEvent;
 import dev.foundation.userservice.domain.value_objects.Date;
 import dev.foundation.userservice.errors.DomainException;
 import org.junit.jupiter.api.Test;
@@ -235,10 +234,10 @@ public class OutboxTest {
     }
 
     @Test
-    void shouldExtendMessage() throws DomainException {
+    void shouldExtendDomainEvent() throws DomainException {
         Outbox outbox = createOutbox();
 
-        assertInstanceOf(Message.class, outbox);
+        assertInstanceOf(DomainEvent.class, outbox);
     }
 
     @Test

@@ -9,10 +9,10 @@ import dev.foundation.userservice.application.ports.UserCommandRepositoryPort;
 import dev.foundation.userservice.application.services.OutboxCreate.OutboxCreateService;
 import dev.foundation.userservice.domain.entities.Outbox;
 import dev.foundation.userservice.domain.entities.User;
-import dev.foundation.userservice.domain.message.events.user.payloads.ReactivateUserEventPayload;
-import dev.foundation.userservice.domain.message.events.user.payloads.BanUserEventPayload;
-import dev.foundation.userservice.domain.message.events.user.payloads.DeactivateUserEventPayload;
-import dev.foundation.userservice.domain.message.events.user.payloads.SuspendUserEventPayload;
+import dev.foundation.userservice.domain.events.entities.payloads.BanUserEventPayload;
+import dev.foundation.userservice.domain.events.entities.payloads.DeactivateUserEventPayload;
+import dev.foundation.userservice.domain.events.entities.payloads.ReactivateUserEventPayload;
+import dev.foundation.userservice.domain.events.entities.payloads.SuspendUserEventPayload;
 import dev.foundation.userservice.domain.value_objects.Date;
 import dev.foundation.userservice.errors.ApplicationException;
 import dev.foundation.userservice.errors.SystemException;
@@ -119,36 +119,28 @@ public class ChangeStatusUsecase implements Usecase<ChangeStatusInput, Void> {
                     reason
                 );
 
-                String stringedPayload = this.json.stringfy(payload);
-
-                yield user.activate(eventId, stringedPayload, date);
+                yield user.activate(eventId, payload, date);
             }
-
 
             case SUSPEND -> {
                 SuspendUserEventPayload payload =
                     new SuspendUserEventPayload(actorUserId, user.id(), reason);
 
-                String stringedPayload = this.json.stringfy(payload);
-                
-                yield user.suspend(statusDeadlineAt, eventId, stringedPayload, date);
+                yield user.suspend(statusDeadlineAt, eventId, payload, date);
             }
+
             case DEACTIVATE -> {
                 DeactivateUserEventPayload payload =
                     new DeactivateUserEventPayload(actorUserId, user.id(), reason);
 
-                String stringedPayload = this.json.stringfy(payload);
-
-                yield user.deactivate(statusDeadlineAt, eventId, stringedPayload, date);
+                yield user.deactivate(statusDeadlineAt, eventId, payload, date);
             }
 
             case BAN -> {
                 BanUserEventPayload payload =
                     new BanUserEventPayload(actorUserId, user.id(), reason);
 
-                String stringedPayload = this.json.stringfy(payload);
-
-                yield user.ban(statusDeadlineAt, eventId, stringedPayload, date);
+                yield user.ban(statusDeadlineAt, eventId, payload, date);
             }
         };
     }

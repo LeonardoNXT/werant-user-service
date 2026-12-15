@@ -2,9 +2,9 @@ package dev.foundation.userservice.domain.usecases;
 
 import dev.foundation.userservice.domain.entities.User;
 import dev.foundation.userservice.domain.enums.StatusEnum;
-import dev.foundation.userservice.domain.message.DomainEvent;
-import dev.foundation.userservice.domain.message.events.user.*;
-import dev.foundation.userservice.domain.message.events.user.payloads.*;
+import dev.foundation.userservice.domain.events.DomainEvent;
+import dev.foundation.userservice.domain.events.entities.*;
+import dev.foundation.userservice.domain.events.entities.payloads.*;
 import dev.foundation.userservice.domain.value_objects.*;
 import dev.foundation.userservice.errors.DomainException;
 import org.junit.jupiter.api.Test;
@@ -307,9 +307,9 @@ public class UserTest {
 
         User updated = original.changeEmail(Email.create("new@email.com"), eventId, payload, date);
 
-        assertEquals(1, updated.allDomainEvents().size());
+        assertEquals(2, updated.allDomainEvents().size());
 
-        DomainEvent<?> event = updated.allDomainEvents().getFirst();
+        DomainEvent<?> event = updated.allDomainEvents().getLast();
 
         assertInstanceOf(ChangeEmailEvent.class, event);
         assertEquals(payload, event.payload());
@@ -411,9 +411,9 @@ public class UserTest {
             date
         );
 
-        assertEquals(1, updated.allDomainEvents().size());
+        assertEquals(2, updated.allDomainEvents().size());
 
-        DomainEvent<?> event = updated.allDomainEvents().getFirst();
+        DomainEvent<?> event = updated.allDomainEvents().getLast();
 
         assertInstanceOf(ChangePhoneNumberEvent.class, event);
         assertEquals(payload, event.payload());
@@ -463,9 +463,9 @@ public class UserTest {
                 date
             );
 
-        assertEquals(1, updated.allDomainEvents().size());
+        assertEquals(2, updated.allDomainEvents().size());
 
-        DomainEvent<?> event = updated.allDomainEvents().getFirst();
+        DomainEvent<?> event = updated.allDomainEvents().getLast();
 
         assertInstanceOf(ChangePasswordEvent.class, event);
         assertEquals(eventId, event.eventId());
@@ -522,9 +522,9 @@ public class UserTest {
             date
         );
 
-        assertEquals(1, updated.allDomainEvents().size());
+        assertEquals(2, updated.allDomainEvents().size());
 
-        DomainEvent<?> event = updated.allDomainEvents().getFirst();
+        DomainEvent<?> event = updated.allDomainEvents().getLast();
 
         assertInstanceOf(ChangeUsernameEvent.class, event);
         assertEquals(payload, event.payload());
@@ -572,9 +572,9 @@ public class UserTest {
 
         User banned = original.ban(Date.create(VALID_DEADLINE), eventId, payload, date);
 
-        assertEquals(1, banned.allDomainEvents().size());
+        assertEquals(2, banned.allDomainEvents().size());
 
-        DomainEvent<?> event = banned.allDomainEvents().getFirst();
+        DomainEvent<?> event = banned.allDomainEvents().getLast();
 
         assertInstanceOf(BanUserEvent.class, event);
         assertEquals(payload, event.payload());
@@ -622,9 +622,9 @@ public class UserTest {
 
         User suspended = original.suspend(Date.create(VALID_DEADLINE), eventId, payload, date);
 
-        assertEquals(1, suspended.allDomainEvents().size());
+        assertEquals(2, suspended.allDomainEvents().size());
 
-        DomainEvent<?> event = suspended.allDomainEvents().getFirst();
+        DomainEvent<?> event = suspended.allDomainEvents().getLast();
 
         assertInstanceOf(SuspendUserEvent.class, event);
         assertEquals(payload, event.payload());
@@ -687,9 +687,9 @@ public class UserTest {
 
         User activated = suspended.activate(eventId, payload, reactivatedAt);
 
-        assertEquals(1, activated.allDomainEvents().size());
+        assertEquals(3, activated.allDomainEvents().size());
 
-        DomainEvent<?> event = activated.allDomainEvents().getFirst();
+        DomainEvent<?> event = activated.allDomainEvents().getLast();
 
         assertInstanceOf(ReactivateUserEvent.class, event);
         assertEquals(payload, event.payload());
@@ -739,9 +739,9 @@ public class UserTest {
         User deactivated =
             original.deactivate(Date.create(VALID_DEADLINE), eventId, payload, date);
 
-        assertEquals(1, deactivated.allDomainEvents().size());
+        assertEquals(2, deactivated.allDomainEvents().size());
 
-        DomainEvent<?> event = deactivated.allDomainEvents().getFirst();
+        DomainEvent<?> event = deactivated.allDomainEvents().getLast();
 
         assertInstanceOf(DeactivateUserEvent.class, event);
         assertEquals(payload, event.payload());

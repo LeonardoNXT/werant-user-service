@@ -1,9 +1,9 @@
 package dev.foundation.userservice.domain.entities;
 
-import dev.foundation.userservice.domain.message.Message;
+import dev.foundation.userservice.domain.events.DomainEvent;
 import dev.foundation.userservice.domain.value_objects.Date;
 
-public class Outbox extends Message {
+public class Outbox extends DomainEvent<String> {
     private final int retryLimit = 5;
     private final int retryCount = 0;
     private final String status = "pending";
@@ -14,21 +14,21 @@ public class Outbox extends Message {
     private final Date createdAt;
     private final Date updatedAt;
 
-    private Outbox(Message message, Date date) {
+    private Outbox(DomainEvent<?> event, Date date) {
         super(
-            message.eventId(),
-            message.aggregateId(),
-            message.eventType(),
-            message.aggregateType(),
-            message.payload(),
-            message.occurredAt()
+            event.eventId(),
+            event.aggregateId(),
+            event.payload() != null ? event.payload().toString() : null,
+            event.eventType(),
+            event.aggregateType(),
+            event.occurredAt()
         );
         this.createdAt = date;
         this.updatedAt = date;
     }
 
-    public static Outbox create(Message message, Date date) {
-        return new Outbox(message, date);
+    public static Outbox create(DomainEvent<?> event, Date date) {
+        return new Outbox(event, date);
     }
 
     public int retryLimit() {

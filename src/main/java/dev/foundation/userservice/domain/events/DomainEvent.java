@@ -1,29 +1,28 @@
-package dev.foundation.userservice.domain.message;
+package dev.foundation.userservice.domain.events;
 
 import dev.foundation.userservice.domain.value_objects.Date;
 
 import java.util.UUID;
 
-public abstract class Message<T> extends MessagePayload<T> {
+public class DomainEvent<T> {
     private final UUID eventId;
     private final UUID aggregateId;
     private final String eventType;
     private final String aggregateType;
+    private final T payload;
     private final Date occurredAt;
 
-    protected Message(
+    public DomainEvent(
         UUID eventId,
         UUID aggregateId,
+        T payload,
         String eventType,
         String aggregateType,
-        T payload,
         Date occurredAt
     ) {
-        
-        super(payload);
-
         this.eventId = eventId;
         this.aggregateId = aggregateId;
+        this.payload = payload;
         this.eventType = eventType;
         this.aggregateType = aggregateType;
         this.occurredAt = occurredAt;
@@ -45,8 +44,11 @@ public abstract class Message<T> extends MessagePayload<T> {
         return this.aggregateType;
     }
 
+    public T payload() {
+        return this.payload;
+    }
+
     public Date occurredAt() {
         return this.occurredAt;
     }
-
 }
