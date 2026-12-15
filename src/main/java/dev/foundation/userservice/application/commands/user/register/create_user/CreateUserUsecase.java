@@ -6,14 +6,16 @@ import dev.foundation.userservice.application.ports.ClockPort;
 import dev.foundation.userservice.application.ports.IdGeneratorPort;
 import dev.foundation.userservice.application.ports.PasswordHasherPort;
 import dev.foundation.userservice.application.ports.UserCommandRepositoryPort;
+import dev.foundation.userservice.application.services.domain_events.DomainEventHandler;
 import dev.foundation.userservice.domain.entities.User;
 import dev.foundation.userservice.domain.value_objects.*;
 import dev.foundation.userservice.errors.ApplicationException;
-import dev.foundation.userservice.errors.SystemException;
 import dev.foundation.userservice.errors.DomainException;
+import dev.foundation.userservice.errors.SystemException;
 import dev.foundation.userservice.errors.helpers.OriginResolver;
 import dev.foundation.userservice.errors.types.ViolationEnum;
 
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -22,30 +24,35 @@ public class CreateUserUsecase implements Usecase<CreateUserInputDto, CreateUser
     private final IdGeneratorPort idGeneratorPort;
     private final PasswordHasherPort passwordHasherPort;
     private final ClockPort clockPort;
+    private final DomainEventHandler<User> userDomainEventHandler;
 
     private CreateUserUsecase(
         UserCommandRepositoryPort userCommandRepositoryPort,
         PasswordHasherPort passwordHasherPort,
         IdGeneratorPort idGeneratorPort,
-        ClockPort clockPort
+        ClockPort clockPort,
+        DomainEventHandler<User> userDomainEventHandler
     ) {
-        this.userCommandRepositoryPort = userCommandRepositoryPort;
-        this.idGeneratorPort = idGeneratorPort;
-        this.passwordHasherPort = passwordHasherPort;
-        this.clockPort = clockPort;
+        this.userCommandRepositoryPort = Objects.requireNonNull(userCommandRepositoryPort, "userCommandRepositoryPort");
+        this.idGeneratorPort = Objects.requireNonNull(idGeneratorPort, "idGeneratorPort");
+        this.passwordHasherPort = Objects.requireNonNull(passwordHasherPort, "passwordHasherPort");
+        this.clockPort = Objects.requireNonNull(clockPort, "clockPort");
+        this.userDomainEventHandler = Objects.requireNonNull(userDomainEventHandler, "userDomainEventHandler");
     }
 
     public static CreateUserUsecase create(
         UserCommandRepositoryPort userCommandRepositoryPort,
         PasswordHasherPort passwordHasherPort,
         IdGeneratorPort idGeneratorPort,
-        ClockPort clockPort
+        ClockPort clockPort,
+        DomainEventHandler<User> userDomainEventHandler
     ) {
         return new CreateUserUsecase(
             userCommandRepositoryPort,
             passwordHasherPort,
             idGeneratorPort,
-            clockPort
+            clockPort,
+            userDomainEventHandler
         );
     }
 
@@ -72,6 +79,10 @@ public class CreateUserUsecase implements Usecase<CreateUserInputDto, CreateUser
         }
 
         userCommandRepositoryPort.persist(user);
+
+        this.userDomainEventHandler
+            .handle(user)
+            .accept(user.allDomainEvents());
 
         return new CreateUserOutputDto(
             user.id().toString(),
@@ -122,6 +133,4 @@ public class CreateUserUsecase implements Usecase<CreateUserInputDto, CreateUser
         );
 
     }
-
-
 }

@@ -4,10 +4,13 @@ import dev.foundation.userservice.application.ports.ClockPort;
 import dev.foundation.userservice.application.ports.IdGeneratorPort;
 import dev.foundation.userservice.application.ports.PasswordHasherPort;
 import dev.foundation.userservice.application.ports.UserCommandRepositoryPort;
+import dev.foundation.userservice.application.ports.UserNotificationPort;
+import dev.foundation.userservice.application.services.domain_events.UserDomainEventHandler;
 import dev.foundation.userservice.application.commands.user.register.create_user.CreateUserInputDto;
 import dev.foundation.userservice.application.commands.user.register.create_user.CreateUserOutputDto;
 import dev.foundation.userservice.application.commands.user.register.create_user.CreateUserUsecase;
 import dev.foundation.userservice.domain.entities.User;
+import dev.foundation.userservice.domain.events.entities.CreateUserEvent;
 import dev.foundation.userservice.domain.value_objects.Date;
 import dev.foundation.userservice.domain.value_objects.HashedPassword;
 import dev.foundation.userservice.domain.value_objects.Password;
@@ -16,6 +19,7 @@ import dev.foundation.userservice.errors.SystemException;
 import dev.foundation.userservice.errors.DomainException;
 import dev.foundation.userservice.errors.types.ViolationEnum;
 import org.junit.jupiter.api.Test;
+import org.mockito.InOrder;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -52,6 +56,8 @@ public class RegisterUsecaseTest {
 
     private final ClockPort clockPort = mock(ClockPort.class);
 
+    private final UserNotificationPort userNotificationPort = mock(UserNotificationPort.class);
+
 
     /*
      * -------------------------------------------------------------------------
@@ -64,7 +70,8 @@ public class RegisterUsecaseTest {
             userCommandRepositoryPort,
             passwordHasherPort,
             idGeneratorPort,
-            clockPort
+            clockPort,
+            UserDomainEventHandler.create(userNotificationPort)
         );
     }
 
@@ -242,6 +249,21 @@ public class RegisterUsecaseTest {
         );
     }
 
+    @Test
+    void shouldDispatchWelcomeNotificationAfterPersistenceCommits() throws Exception {
+
+        mockDefaultDependencies();
+
+        CreateUserUsecase usecase = createUsecase();
+
+        usecase.execute(createInput());
+
+        InOrder inOrder = inOrder(userCommandRepositoryPort, userNotificationPort);
+        inOrder.verify(userCommandRepositoryPort).persist(any(User.class));
+        inOrder.verify(userNotificationPort)
+            .sendWelcomeNotification(any(User.class), any(CreateUserEvent.class));
+    }
+
 
     /*
      * -------------------------------------------------------------------------
@@ -387,5 +409,6 @@ public class RegisterUsecaseTest {
         assertSame(persistenceError, error);
         assertSame(cause, error.getCause());
         assertSame(rootCause, error.getCause().getCause());
+        verifyNoInteractions(userNotificationPort);
     }
 }
