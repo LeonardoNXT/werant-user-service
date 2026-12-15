@@ -1,5 +1,7 @@
 package dev.foundation.userservice.presentation.config.infrastructure.db.repositories;
 
+import dev.foundation.userservice.application.ports.ClockPort;
+import dev.foundation.userservice.application.ports.JsonPort;
 import dev.foundation.userservice.application.ports.UserCommandRepositoryPort;
 import dev.foundation.userservice.application.ports.UserQueryRepositoryPort;
 import dev.foundation.userservice.infrastructure.db.repositories.commands.UserCommandRepository;
@@ -13,9 +15,11 @@ public class RepositoryConfig {
 
     @Bean
     public UserCommandRepositoryPort userCommandRepositoryPort(
-        EntityManager entityManager
+        EntityManager entityManager,
+        JsonPort jsonPort,
+        ClockPort clockPort
     ) {
-        return UserCommandRepository.create(entityManager);
+        return UserCommandRepository.create(entityManager, jsonPort, clockPort);
     }
 
     @Bean

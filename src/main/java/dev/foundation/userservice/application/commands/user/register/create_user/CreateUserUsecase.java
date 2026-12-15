@@ -6,8 +6,6 @@ import dev.foundation.userservice.application.ports.ClockPort;
 import dev.foundation.userservice.application.ports.IdGeneratorPort;
 import dev.foundation.userservice.application.ports.PasswordHasherPort;
 import dev.foundation.userservice.application.ports.UserCommandRepositoryPort;
-import dev.foundation.userservice.application.services.OutboxCreate.OutboxCreateService;
-import dev.foundation.userservice.domain.entities.Outbox;
 import dev.foundation.userservice.domain.entities.User;
 import dev.foundation.userservice.domain.value_objects.*;
 import dev.foundation.userservice.errors.ApplicationException;
@@ -16,7 +14,6 @@ import dev.foundation.userservice.errors.DomainException;
 import dev.foundation.userservice.errors.helpers.OriginResolver;
 import dev.foundation.userservice.errors.types.ViolationEnum;
 
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -64,12 +61,7 @@ public class CreateUserUsecase implements Usecase<CreateUserInputDto, CreateUser
 
         User user = this.createUser(validatedInput);
 
-        Date outboxDate = this.clockPort.nowIso8601();
-
-        List<Outbox> outboxCreateOutput =
-            OutboxCreateService.execute(user.allDomainEvents(), outboxDate);
-
-        if (outboxCreateOutput.isEmpty()) {
+        if (user.allDomainEvents().isEmpty()) {
             throw new ApplicationException(
                 "No events found. Event generation is required to execute the registration " +
                     "usecase.",
@@ -79,7 +71,7 @@ public class CreateUserUsecase implements Usecase<CreateUserInputDto, CreateUser
             );
         }
 
-        userCommandRepositoryPort.persist(user, outboxCreateOutput);
+        userCommandRepositoryPort.persist(user);
 
         return new CreateUserOutputDto(
             user.id().toString(),

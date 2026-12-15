@@ -84,7 +84,7 @@ public class RegisterUsecaseTest {
 
         when(idGeneratorPort.generate()).thenReturn(USER_ID, EVENT_ID);
 
-        when(clockPort.nowIso8601()).thenReturn(date, date);
+        when(clockPort.nowIso8601()).thenReturn(date);
 
         when(passwordHasherPort.hash(any(Password.class))).thenReturn(HashedPassword.create(
             HASHED_PASSWORD));
@@ -166,7 +166,7 @@ public class RegisterUsecaseTest {
 
         usecase.execute(createInput());
 
-        verify(clockPort, times(2)).nowIso8601();
+        verify(clockPort, times(1)).nowIso8601();
     }
 
 
@@ -177,7 +177,7 @@ public class RegisterUsecaseTest {
      */
 
     @Test
-    void shouldPersistUserAndOutbox() throws Exception {
+    void shouldPersistUser() throws Exception {
 
         mockDefaultDependencies();
 
@@ -185,12 +185,12 @@ public class RegisterUsecaseTest {
 
         usecase.execute(createInput());
 
-        verify(userCommandRepositoryPort).persist(any(User.class), anyList());
+        verify(userCommandRepositoryPort).persist(any(User.class));
     }
 
 
     @Test
-    void shouldPersistExactlyOneOutbox() throws Exception {
+    void shouldPersistUserWithSingleCreateDomainEvent() throws Exception {
 
         mockDefaultDependencies();
 
@@ -199,8 +199,9 @@ public class RegisterUsecaseTest {
         usecase.execute(createInput());
 
         verify(userCommandRepositoryPort).persist(
-            any(User.class),
-            argThat(outboxes -> outboxes.size() == 1)
+            argThat(user -> user.allDomainEvents().size() == 1 &&
+                user.allDomainEvents().getFirst().aggregateId().equals(USER_ID) &&
+                user.allDomainEvents().getFirst().eventId().equals(EVENT_ID))
         );
     }
 
@@ -215,8 +216,7 @@ public class RegisterUsecaseTest {
         usecase.execute(createInput());
 
         verify(userCommandRepositoryPort).persist(
-            argThat(user -> user.id().equals(USER_ID)),
-            anyList()
+            argThat(user -> user.id().equals(USER_ID))
         );
     }
 
@@ -238,48 +238,7 @@ public class RegisterUsecaseTest {
 
         verify(userCommandRepositoryPort).persist(
             argThat(user -> !user.contact().isEmailVerified() &&
-                !user.contact().isPhoneNumberVerified()),
-            anyList()
-        );
-    }
-
-
-    /*
-     * -------------------------------------------------------------------------
-     * Outbox
-     * -------------------------------------------------------------------------
-     */
-
-    @Test
-    void shouldCreateOutboxWithPendingStatus() throws Exception {
-
-        mockDefaultDependencies();
-
-        CreateUserUsecase usecase = createUsecase();
-
-        usecase.execute(createInput());
-
-        verify(userCommandRepositoryPort).persist(
-            any(User.class),
-            argThat(outboxes -> outboxes.size() == 1 &&
-                outboxes.getFirst().status().equals("pending"))
-        );
-    }
-
-
-    @Test
-    void shouldCreateOutboxWithUserAggregateId() throws Exception {
-
-        mockDefaultDependencies();
-
-        CreateUserUsecase usecase = createUsecase();
-
-        usecase.execute(createInput());
-
-        verify(userCommandRepositoryPort).persist(
-            any(User.class),
-            argThat(outboxes -> outboxes.size() == 1 &&
-                outboxes.getFirst().aggregateId().equals(USER_ID))
+                !user.contact().isPhoneNumberVerified())
         );
     }
 
@@ -392,7 +351,7 @@ public class RegisterUsecaseTest {
 
         assertThrows(DomainException.class, () -> usecase.execute(input));
 
-        verify(userCommandRepositoryPort, never()).persist(any(User.class), anyList());
+        verify(userCommandRepositoryPort, never()).persist(any(User.class));
     }
 
 
@@ -418,7 +377,7 @@ public class RegisterUsecaseTest {
         );
         doThrow(persistenceError)
             .when(userCommandRepositoryPort)
-            .persist(any(User.class), anyList());
+            .persist(any(User.class));
 
         CreateUserUsecase usecase = createUsecase();
 

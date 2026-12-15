@@ -1,6 +1,5 @@
-package dev.foundation.userservice.domain.usecases;
+package dev.foundation.userservice.infrastructure.db.models;
 
-import dev.foundation.userservice.domain.entities.Outbox;
 import dev.foundation.userservice.domain.events.DomainEvent;
 import dev.foundation.userservice.domain.events.entities.CreateUserEvent;
 import dev.foundation.userservice.domain.value_objects.Date;
@@ -16,7 +15,7 @@ public class OutboxTest {
     private static final String OCCURRED_AT = "2026-12-01T00:00:00Z";
     private static final String CREATED_AT = "2026-12-02T00:00:00Z";
 
-    private DomainEvent createDomainEvent(
+    private DomainEvent<String> createDomainEvent(
         UUID eventId,
         UUID aggregateId,
         String eventType,
@@ -24,7 +23,7 @@ public class OutboxTest {
         String payload,
         Date occurredAt
     ) {
-        return new DomainEvent(eventId, aggregateId, payload, eventType, aggregateType, occurredAt);
+        return new DomainEvent<>(eventId, aggregateId, payload, eventType, aggregateType, occurredAt);
     }
 
     private Outbox createOutbox() throws DomainException {
@@ -33,10 +32,10 @@ public class OutboxTest {
         Date occurredAt = Date.create(OCCURRED_AT);
         Date createdAt = Date.create(CREATED_AT);
 
-        DomainEvent event =
+        DomainEvent<String> event =
             createDomainEvent(eventId, aggregateId, "user.created", "User", "{}", occurredAt);
 
-        return Outbox.create(event, createdAt);
+        return Outbox.create(event, "{}", createdAt);
     }
 
     @Test
@@ -47,10 +46,17 @@ public class OutboxTest {
     }
 
     @Test
+    void shouldNotInheritFromDomainEvent() throws DomainException {
+        Outbox outbox = createOutbox();
+
+        assertFalse(DomainEvent.class.isInstance(outbox));
+    }
+
+    @Test
     void shouldPreserveDomainEventId() throws DomainException {
         UUID eventId = UUID.randomUUID();
 
-        DomainEvent event = createDomainEvent(
+        DomainEvent<String> event = createDomainEvent(
             eventId,
             UUID.randomUUID(),
             "user.created",
@@ -59,7 +65,7 @@ public class OutboxTest {
             Date.create(OCCURRED_AT)
         );
 
-        Outbox outbox = Outbox.create(event, Date.create(CREATED_AT));
+        Outbox outbox = Outbox.create(event, "{}", Date.create(CREATED_AT));
 
         assertEquals(eventId, outbox.eventId());
     }
@@ -68,7 +74,7 @@ public class OutboxTest {
     void shouldPreserveAggregateId() throws DomainException {
         UUID aggregateId = UUID.randomUUID();
 
-        DomainEvent event = createDomainEvent(
+        DomainEvent<String> event = createDomainEvent(
             UUID.randomUUID(),
             aggregateId,
             "user.created",
@@ -77,14 +83,14 @@ public class OutboxTest {
             Date.create(OCCURRED_AT)
         );
 
-        Outbox outbox = Outbox.create(event, Date.create(CREATED_AT));
+        Outbox outbox = Outbox.create(event, "{}", Date.create(CREATED_AT));
 
         assertEquals(aggregateId, outbox.aggregateId());
     }
 
     @Test
     void shouldPreserveEventType() throws DomainException {
-        DomainEvent event = createDomainEvent(
+        DomainEvent<String> event = createDomainEvent(
             UUID.randomUUID(),
             UUID.randomUUID(),
             "user.created",
@@ -93,14 +99,14 @@ public class OutboxTest {
             Date.create(OCCURRED_AT)
         );
 
-        Outbox outbox = Outbox.create(event, Date.create(CREATED_AT));
+        Outbox outbox = Outbox.create(event, "{}", Date.create(CREATED_AT));
 
         assertEquals("user.created", outbox.eventType());
     }
 
     @Test
     void shouldPreserveAggregateType() throws DomainException {
-        DomainEvent event = createDomainEvent(
+        DomainEvent<String> event = createDomainEvent(
             UUID.randomUUID(),
             UUID.randomUUID(),
             "user.created",
@@ -109,23 +115,36 @@ public class OutboxTest {
             Date.create(OCCURRED_AT)
         );
 
-        Outbox outbox = Outbox.create(event, Date.create(CREATED_AT));
+        Outbox outbox = Outbox.create(event, "{}", Date.create(CREATED_AT));
 
         assertEquals("User", outbox.aggregateType());
     }
 
     @Test
     void shouldPreservePayload() throws DomainException {
-        DomainEvent event = createDomainEvent(
+        DomainEvent<String> event = createDomainEvent(
             UUID.randomUUID(),
             UUID.randomUUID(),
             "user.created",
             "User",
-            "{}",
+            "{\"key\":\"value\"}",
             Date.create(OCCURRED_AT)
         );
 
-        Outbox outbox = Outbox.create(event, Date.create(CREATED_AT));
+        Outbox outbox = Outbox.create(event, "{\"key\":\"value\"}", Date.create(CREATED_AT));
+
+        assertEquals("{\"key\":\"value\"}", outbox.payload());
+    }
+
+    @Test
+    void shouldDefaultNullPayloadToEmptyJsonObject() throws DomainException {
+        CreateUserEvent event = CreateUserEvent.create(
+            UUID.randomUUID(),
+            UUID.randomUUID(),
+            Date.create(OCCURRED_AT)
+        );
+
+        Outbox outbox = Outbox.create(event, null, Date.create(CREATED_AT));
 
         assertEquals("{}", outbox.payload());
     }
@@ -134,7 +153,7 @@ public class OutboxTest {
     void shouldPreserveOccurredAt() throws DomainException {
         Date occurredAt = Date.create(OCCURRED_AT);
 
-        DomainEvent event = createDomainEvent(
+        DomainEvent<String> event = createDomainEvent(
             UUID.randomUUID(),
             UUID.randomUUID(),
             "user.created",
@@ -143,7 +162,7 @@ public class OutboxTest {
             occurredAt
         );
 
-        Outbox outbox = Outbox.create(event, Date.create(CREATED_AT));
+        Outbox outbox = Outbox.create(event, "{}", Date.create(CREATED_AT));
 
         assertEquals(occurredAt, outbox.occurredAt());
     }
@@ -152,7 +171,7 @@ public class OutboxTest {
     void shouldSetCreatedAt() throws DomainException {
         Date createdAt = Date.create(CREATED_AT);
 
-        DomainEvent event = createDomainEvent(
+        DomainEvent<String> event = createDomainEvent(
             UUID.randomUUID(),
             UUID.randomUUID(),
             "user.created",
@@ -161,7 +180,7 @@ public class OutboxTest {
             Date.create(OCCURRED_AT)
         );
 
-        Outbox outbox = Outbox.create(event, createdAt);
+        Outbox outbox = Outbox.create(event, "{}", createdAt);
 
         assertEquals(createdAt, outbox.createdAt());
     }
@@ -170,7 +189,7 @@ public class OutboxTest {
     void shouldSetUpdatedAtToCreatedAt() throws DomainException {
         Date createdAt = Date.create(CREATED_AT);
 
-        DomainEvent event = createDomainEvent(
+        DomainEvent<String> event = createDomainEvent(
             UUID.randomUUID(),
             UUID.randomUUID(),
             "user.created",
@@ -179,7 +198,7 @@ public class OutboxTest {
             Date.create(OCCURRED_AT)
         );
 
-        Outbox outbox = Outbox.create(event, createdAt);
+        Outbox outbox = Outbox.create(event, "{}", createdAt);
 
         assertEquals(createdAt, outbox.updatedAt());
     }
@@ -234,33 +253,6 @@ public class OutboxTest {
     }
 
     @Test
-    void shouldExtendDomainEvent() throws DomainException {
-        Outbox outbox = createOutbox();
-
-        assertInstanceOf(DomainEvent.class, outbox);
-    }
-
-    @Test
-    void shouldPreserveAllDomainEventData() throws DomainException {
-        UUID eventId = UUID.randomUUID();
-        UUID aggregateId = UUID.randomUUID();
-        Date occurredAt = Date.create(OCCURRED_AT);
-        Date createdAt = Date.create(CREATED_AT);
-
-        DomainEvent event =
-            createDomainEvent(eventId, aggregateId, "user.created", "User", "{}", occurredAt);
-
-        Outbox outbox = Outbox.create(event, createdAt);
-
-        assertEquals(eventId, outbox.eventId());
-        assertEquals(aggregateId, outbox.aggregateId());
-        assertEquals("user.created", outbox.eventType());
-        assertEquals("User", outbox.aggregateType());
-        assertEquals("{}", outbox.payload());
-        assertEquals(occurredAt, outbox.occurredAt());
-    }
-
-    @Test
     void shouldCreateOutboxFromCreateUserEvent() throws DomainException {
         UUID eventId = UUID.randomUUID();
         UUID aggregateId = UUID.randomUUID();
@@ -268,13 +260,13 @@ public class OutboxTest {
 
         CreateUserEvent event = CreateUserEvent.create(eventId, aggregateId, occurredAt);
 
-        Outbox outbox = Outbox.create(event, Date.create(CREATED_AT));
+        Outbox outbox = Outbox.create(event, "{}", Date.create(CREATED_AT));
 
         assertEquals(event.eventId(), outbox.eventId());
         assertEquals(event.aggregateId(), outbox.aggregateId());
         assertEquals(event.eventType(), outbox.eventType());
         assertEquals(event.aggregateType(), outbox.aggregateType());
-        assertEquals(event.payload(), outbox.payload());
+        assertEquals("{}", outbox.payload());
         assertEquals(event.occurredAt(), outbox.occurredAt());
     }
 }

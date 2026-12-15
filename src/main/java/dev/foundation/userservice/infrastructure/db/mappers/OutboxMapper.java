@@ -1,6 +1,6 @@
 package dev.foundation.userservice.infrastructure.db.mappers;
 
-import dev.foundation.userservice.domain.entities.Outbox;
+import dev.foundation.userservice.infrastructure.db.models.Outbox;
 import dev.foundation.userservice.infrastructure.db.entities.OutboxEntity;
 
 public class OutboxMapper {

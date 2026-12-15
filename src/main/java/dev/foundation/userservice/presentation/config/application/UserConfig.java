@@ -27,13 +27,11 @@ public class UserConfig {
     @Bean
     public ChangeStatusUsecase changeStatusUsecase(
         UserCommandRepositoryPort userCommandRepositoryPort,
-        JsonPort jsonPort,
         IdGeneratorPort idGeneratorPort,
         ClockPort clockPort
     ) {
         return ChangeStatusUsecase.Create(
             userCommandRepositoryPort,
-            jsonPort,
             idGeneratorPort,
             clockPort
         );

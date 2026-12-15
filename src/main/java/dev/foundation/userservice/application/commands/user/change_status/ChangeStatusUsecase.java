@@ -4,10 +4,7 @@ import dev.foundation.userservice.application.Usecase;
 import dev.foundation.userservice.application.commands.retry.OptimisticLockingRetry;
 import dev.foundation.userservice.application.ports.ClockPort;
 import dev.foundation.userservice.application.ports.IdGeneratorPort;
-import dev.foundation.userservice.application.ports.JsonPort;
 import dev.foundation.userservice.application.ports.UserCommandRepositoryPort;
-import dev.foundation.userservice.application.services.OutboxCreate.OutboxCreateService;
-import dev.foundation.userservice.domain.entities.Outbox;
 import dev.foundation.userservice.domain.entities.User;
 import dev.foundation.userservice.domain.events.entities.payloads.BanUserEventPayload;
 import dev.foundation.userservice.domain.events.entities.payloads.DeactivateUserEventPayload;
@@ -20,35 +17,30 @@ import dev.foundation.userservice.errors.DomainException;
 import dev.foundation.userservice.errors.helpers.OriginResolver;
 import dev.foundation.userservice.errors.types.ViolationEnum;
 
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 public class ChangeStatusUsecase implements Usecase<ChangeStatusInput, Void> {
     private final UserCommandRepositoryPort userCommandRepository;
-    private final JsonPort json;
     private final IdGeneratorPort idGenerator;
     private final ClockPort clock;
 
     private ChangeStatusUsecase(
         UserCommandRepositoryPort userCommandRepository,
-        JsonPort json,
         IdGeneratorPort idGenerator,
         ClockPort clock
     ) {
         this.userCommandRepository = userCommandRepository;
-        this.json = json;
         this.idGenerator = idGenerator;
         this.clock = clock;
     }
 
     public static ChangeStatusUsecase Create(
         UserCommandRepositoryPort userCommandRepository,
-        JsonPort json,
         IdGeneratorPort idGenerator,
         ClockPort clock
     ) {
-        return new ChangeStatusUsecase(userCommandRepository, json, idGenerator, clock);
+        return new ChangeStatusUsecase(userCommandRepository, idGenerator, clock);
     }
 
     public Void execute(ChangeStatusInput input) throws SystemException {
@@ -82,10 +74,7 @@ public class ChangeStatusUsecase implements Usecase<ChangeStatusInput, Void> {
                         createdAt
                     );
 
-                    List<Outbox> outboxes =
-                        OutboxCreateService.execute(modifiedUser.allDomainEvents(), createdAt);
-
-                    return this.userCommandRepository.save(modifiedUser, outboxes);
+                    return this.userCommandRepository.save(modifiedUser);
                 }
             );
 
