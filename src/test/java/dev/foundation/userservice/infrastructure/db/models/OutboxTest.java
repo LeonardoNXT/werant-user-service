@@ -2,6 +2,7 @@ package dev.foundation.userservice.infrastructure.db.models;
 
 import dev.foundation.userservice.domain.events.DomainEvent;
 import dev.foundation.userservice.domain.events.entities.CreateUserEvent;
+import dev.foundation.userservice.domain.events.entities.payloads.CreateUserEventPayload;
 import dev.foundation.userservice.domain.value_objects.Date;
 import dev.foundation.userservice.errors.DomainException;
 import org.junit.jupiter.api.Test;
@@ -86,9 +87,11 @@ public class OutboxTest {
 
     @Test
     void shouldDefaultNullPayloadToEmptyJsonObject() throws DomainException {
+        UUID aggregateId = UUID.randomUUID();
         CreateUserEvent event = CreateUserEvent.create(
             UUID.randomUUID(),
-            UUID.randomUUID(),
+            aggregateId,
+            new CreateUserEventPayload(aggregateId, "leonardox", "leo@email.com"),
             Date.create(OCCURRED_AT)
         );
 
@@ -118,7 +121,12 @@ public class OutboxTest {
         Date occurredAt = Date.create(OCCURRED_AT);
         Date createdAt = Date.create(CREATED_AT);
 
-        CreateUserEvent sourceEvent = CreateUserEvent.create(eventId, aggregateId, occurredAt);
+        CreateUserEvent sourceEvent = CreateUserEvent.create(
+            eventId,
+            aggregateId,
+            new CreateUserEventPayload(aggregateId, "leonardox", "leo@email.com"),
+            occurredAt
+        );
 
         Outbox commandOutbox = Outbox.fromCommand(
             commandId,
@@ -141,9 +149,11 @@ public class OutboxTest {
 
     @Test
     void shouldRejectBlankCommandType() throws DomainException {
+        UUID aggregateId = UUID.randomUUID();
         CreateUserEvent sourceEvent = CreateUserEvent.create(
             UUID.randomUUID(),
-            UUID.randomUUID(),
+            aggregateId,
+            new CreateUserEventPayload(aggregateId, "leonardox", "leo@email.com"),
             Date.create(OCCURRED_AT)
         );
 

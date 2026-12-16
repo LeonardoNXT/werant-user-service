@@ -5,6 +5,7 @@ import dev.foundation.userservice.application.ports.IdGeneratorPort;
 import dev.foundation.userservice.application.ports.JsonPort;
 import dev.foundation.userservice.domain.entities.User;
 import dev.foundation.userservice.domain.events.entities.payloads.BanUserEventPayload;
+import dev.foundation.userservice.domain.events.entities.payloads.CreateUserEventPayload;
 import dev.foundation.userservice.domain.value_objects.*;
 import dev.foundation.userservice.infrastructure.db.entities.OutboxEntity;
 import dev.foundation.userservice.infrastructure.db.entities.UserEntity;
@@ -52,6 +53,8 @@ class UserCommandRepositoryTest {
 
         when(clockPort.nowIso8601()).thenReturn(outboxDate);
         when(idGeneratorPort.generate()).thenReturn(commandId);
+        when(jsonPort.stringfy(any(CreateUserEventPayload.class)))
+            .thenReturn("{\"username\":\"leonardox\",\"email\":\"leo@email.com\"}");
         when(jsonPort.stringfy(any(NotificationCommandPayload.class)))
             .thenReturn("{\"template\":\"user.welcome\"}");
 
@@ -86,7 +89,7 @@ class UserCommandRepositoryTest {
         assertEquals("create", eventOutbox.getMessageType());
         assertEquals("event", eventOutbox.getMessageKind());
         assertEquals("user", eventOutbox.getAggregateType());
-        assertEquals("{}", eventOutbox.getPayload());
+        assertEquals("{\"username\":\"leonardox\",\"email\":\"leo@email.com\"}", eventOutbox.getPayload());
         assertEquals("pending", eventOutbox.getStatus());
         assertEquals(outboxDate.value(), eventOutbox.getCreatedAt());
 

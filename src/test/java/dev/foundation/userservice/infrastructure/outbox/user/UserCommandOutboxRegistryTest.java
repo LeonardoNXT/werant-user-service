@@ -57,7 +57,16 @@ class UserCommandOutboxRegistryTest {
 
         List<EventExpectation> expectations = List.of(
             new EventExpectation(
-                CreateUserEvent.create(UUID.randomUUID(), user.id(), occurredAt),
+                CreateUserEvent.create(
+                    UUID.randomUUID(),
+                    user.id(),
+                    new CreateUserEventPayload(
+                        user.id(),
+                        user.username().value(),
+                        user.contact().email().value()
+                    ),
+                    occurredAt
+                ),
                 UserNotificationCommandBuilders.TEMPLATE_WELCOME
             ),
             new EventExpectation(

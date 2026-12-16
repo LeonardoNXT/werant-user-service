@@ -171,10 +171,13 @@ public class UserTest {
 
         DomainEvent<?> event = user.allDomainEvents().getFirst();
 
-        assertInstanceOf(CreateUserEvent.class, event);
-        assertEquals(eventId, event.eventId());
-        assertEquals(userId, event.aggregateId());
-        assertEquals(createdAt, event.occurredAt());
+        CreateUserEvent createEvent = assertInstanceOf(CreateUserEvent.class, event);
+        assertEquals(eventId, createEvent.eventId());
+        assertEquals(userId, createEvent.aggregateId());
+        assertEquals(createdAt, createEvent.occurredAt());
+        assertEquals(userId, createEvent.payload().userId());
+        assertEquals("leonardox", createEvent.payload().username());
+        assertEquals("leo@email.com", createEvent.payload().email());
     }
 
     @Test
