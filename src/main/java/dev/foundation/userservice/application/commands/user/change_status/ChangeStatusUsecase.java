@@ -5,9 +5,7 @@ import dev.foundation.userservice.application.commands.retry.OptimisticLockingRe
 import dev.foundation.userservice.application.ports.ClockPort;
 import dev.foundation.userservice.application.ports.IdGeneratorPort;
 import dev.foundation.userservice.application.ports.UserCommandRepositoryPort;
-import dev.foundation.userservice.application.services.domain_events.DomainEventHandler;
 import dev.foundation.userservice.domain.entities.User;
-import dev.foundation.userservice.domain.events.DomainEvent;
 import dev.foundation.userservice.domain.events.entities.payloads.BanUserEventPayload;
 import dev.foundation.userservice.domain.events.entities.payloads.DeactivateUserEventPayload;
 import dev.foundation.userservice.domain.events.entities.payloads.ReactivateUserEventPayload;
@@ -19,7 +17,6 @@ import dev.foundation.userservice.errors.SystemException;
 import dev.foundation.userservice.errors.helpers.OriginResolver;
 import dev.foundation.userservice.errors.types.ViolationEnum;
 
-import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
@@ -28,31 +25,26 @@ public class ChangeStatusUsecase implements Usecase<ChangeStatusInput, Void> {
     private final UserCommandRepositoryPort userCommandRepository;
     private final IdGeneratorPort idGenerator;
     private final ClockPort clock;
-    private final DomainEventHandler<User> userDomainEventHandler;
 
     private ChangeStatusUsecase(
         UserCommandRepositoryPort userCommandRepository,
         IdGeneratorPort idGenerator,
-        ClockPort clock,
-        DomainEventHandler<User> userDomainEventHandler
+        ClockPort clock
     ) {
         this.userCommandRepository = Objects.requireNonNull(userCommandRepository, "userCommandRepository");
         this.idGenerator = Objects.requireNonNull(idGenerator, "idGenerator");
         this.clock = Objects.requireNonNull(clock, "clock");
-        this.userDomainEventHandler = Objects.requireNonNull(userDomainEventHandler, "userDomainEventHandler");
     }
 
     public static ChangeStatusUsecase Create(
         UserCommandRepositoryPort userCommandRepository,
         IdGeneratorPort idGenerator,
-        ClockPort clock,
-        DomainEventHandler<User> userDomainEventHandler
+        ClockPort clock
     ) {
         return new ChangeStatusUsecase(
             userCommandRepository,
             idGenerator,
-            clock,
-            userDomainEventHandler
+            clock
         );
     }
 
@@ -66,7 +58,7 @@ public class ChangeStatusUsecase implements Usecase<ChangeStatusInput, Void> {
                 ? null
                 : Date.create(input.statusDeadlineAt());
 
-            PersistedStatusChange persisted = OptimisticLockingRetry.execute(
+            OptimisticLockingRetry.execute(
                 ChangeStatusUsecase.class, () -> {
 
                     Optional<User> user = this.userCommandRepository.findById(affectedUserId);
@@ -90,16 +82,11 @@ public class ChangeStatusUsecase implements Usecase<ChangeStatusInput, Void> {
                         createdAt
                     );
 
-                    List<DomainEvent<?>> domainEvents = modifiedUser.allDomainEvents();
-                    User savedUser = this.userCommandRepository.save(modifiedUser);
+                    this.userCommandRepository.save(modifiedUser);
 
-                    return new PersistedStatusChange(savedUser, domainEvents);
+                    return null;
                 }
             );
-
-            this.userDomainEventHandler
-                .handle(persisted.user())
-                .accept(persisted.domainEvents());
 
             return null;
 
@@ -155,8 +142,5 @@ public class ChangeStatusUsecase implements Usecase<ChangeStatusInput, Void> {
                 yield user.ban(statusDeadlineAt, eventId, payload, date);
             }
         };
-    }
-
-    private record PersistedStatusChange(User user, List<DomainEvent<?>> domainEvents) {
     }
 }
