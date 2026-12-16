@@ -3,6 +3,9 @@ package dev.foundation.userservice.domain.value_objects;
 import dev.foundation.userservice.domain.enums.ProfilePictureStatusEnum;
 import dev.foundation.userservice.errors.DomainException;
 import dev.foundation.userservice.errors.helpers.OriginResolver;
+import dev.foundation.userservice.errors.types.ViolationEnum;
+
+import java.util.Locale;
 
 public class ProfilePictureStatus {
     private final ProfilePictureStatusEnum status;
@@ -12,25 +15,32 @@ public class ProfilePictureStatus {
     }
 
     public static ProfilePictureStatus create(String input) throws DomainException {
-        try {
-            ProfilePictureStatusEnum status = ProfilePictureStatusEnum.valueOf(input.toUpperCase());
-            return new ProfilePictureStatus(status);
-        } catch (Exception e) {
-            if (e instanceof NullPointerException || e instanceof IllegalArgumentException) {
-                throw new DomainException(
-                    "This is not a valid Status. Please, try again with a valid Profile Status.",
-                    ProfilePictureStatus.class.getSimpleName(),
-                    OriginResolver.currentMethod()
-                );
-            }
+        if (input == null || input.isBlank()) {
+            throw new DomainException(
+                "This is not a valid Status. Please, try again with a valid Profile Status.",
+                ProfilePictureStatus.class.getSimpleName(),
+                OriginResolver.currentMethod(),
+                ViolationEnum.INVALID_ARGUMENT
+            );
         }
-        return null;
+
+        try {
+            ProfilePictureStatusEnum status =
+                ProfilePictureStatusEnum.valueOf(input.trim().toUpperCase(Locale.ROOT));
+            return new ProfilePictureStatus(status);
+        } catch (IllegalArgumentException e) {
+            throw new DomainException(
+                "This is not a valid Status. Please, try again with a valid Profile Status.",
+                ProfilePictureStatus.class.getSimpleName(),
+                OriginResolver.currentMethod(),
+                ViolationEnum.INVALID_ARGUMENT
+            );
+        }
     }
 
     public String value() {
-        return this.status.toString().toLowerCase();
+        return this.status.toString().toLowerCase(Locale.ROOT);
     }
-
 
     @Override
     public boolean equals(Object o) {
@@ -45,6 +55,4 @@ public class ProfilePictureStatus {
     public int hashCode() {
         return this.status.hashCode();
     }
-
-
 }
