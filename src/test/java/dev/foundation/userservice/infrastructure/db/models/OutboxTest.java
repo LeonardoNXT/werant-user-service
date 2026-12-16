@@ -26,114 +26,62 @@ public class OutboxTest {
         return new DomainEvent<>(eventId, aggregateId, payload, eventType, aggregateType, occurredAt);
     }
 
-    private Outbox createOutbox() throws DomainException {
+    private Outbox createEventOutbox() throws DomainException {
         UUID eventId = UUID.randomUUID();
         UUID aggregateId = UUID.randomUUID();
         Date occurredAt = Date.create(OCCURRED_AT);
         Date createdAt = Date.create(CREATED_AT);
 
         DomainEvent<String> event =
-            createDomainEvent(eventId, aggregateId, "user.created", "User", "{}", occurredAt);
+            createDomainEvent(eventId, aggregateId, "user.created", "user", "{}", occurredAt);
 
-        return Outbox.create(event, "{}", createdAt);
+        return Outbox.fromEvent(event, "{}", createdAt);
     }
 
     @Test
-    void shouldCreateOutbox() throws DomainException {
-        Outbox outbox = createOutbox();
+    void shouldCreateOutboxFromEvent() throws DomainException {
+        Outbox outbox = createEventOutbox();
 
         assertNotNull(outbox);
+        assertEquals(OutboxMessageKindEnum.EVENT, outbox.messageKind());
+        assertNull(outbox.causationId());
     }
 
     @Test
     void shouldNotInheritFromDomainEvent() throws DomainException {
-        Outbox outbox = createOutbox();
+        Outbox outbox = createEventOutbox();
 
         assertFalse(DomainEvent.class.isInstance(outbox));
     }
 
     @Test
-    void shouldPreserveDomainEventId() throws DomainException {
+    void shouldPreserveDomainEventFields() throws DomainException {
         UUID eventId = UUID.randomUUID();
+        UUID aggregateId = UUID.randomUUID();
+        Date occurredAt = Date.create(OCCURRED_AT);
+        Date createdAt = Date.create(CREATED_AT);
 
         DomainEvent<String> event = createDomainEvent(
             eventId,
-            UUID.randomUUID(),
-            "user.created",
-            "User",
-            "{}",
-            Date.create(OCCURRED_AT)
-        );
-
-        Outbox outbox = Outbox.create(event, "{}", Date.create(CREATED_AT));
-
-        assertEquals(eventId, outbox.eventId());
-    }
-
-    @Test
-    void shouldPreserveAggregateId() throws DomainException {
-        UUID aggregateId = UUID.randomUUID();
-
-        DomainEvent<String> event = createDomainEvent(
-            UUID.randomUUID(),
             aggregateId,
             "user.created",
-            "User",
-            "{}",
-            Date.create(OCCURRED_AT)
-        );
-
-        Outbox outbox = Outbox.create(event, "{}", Date.create(CREATED_AT));
-
-        assertEquals(aggregateId, outbox.aggregateId());
-    }
-
-    @Test
-    void shouldPreserveEventType() throws DomainException {
-        DomainEvent<String> event = createDomainEvent(
-            UUID.randomUUID(),
-            UUID.randomUUID(),
-            "user.created",
-            "User",
-            "{}",
-            Date.create(OCCURRED_AT)
-        );
-
-        Outbox outbox = Outbox.create(event, "{}", Date.create(CREATED_AT));
-
-        assertEquals("user.created", outbox.eventType());
-    }
-
-    @Test
-    void shouldPreserveAggregateType() throws DomainException {
-        DomainEvent<String> event = createDomainEvent(
-            UUID.randomUUID(),
-            UUID.randomUUID(),
-            "user.created",
-            "User",
-            "{}",
-            Date.create(OCCURRED_AT)
-        );
-
-        Outbox outbox = Outbox.create(event, "{}", Date.create(CREATED_AT));
-
-        assertEquals("User", outbox.aggregateType());
-    }
-
-    @Test
-    void shouldPreservePayload() throws DomainException {
-        DomainEvent<String> event = createDomainEvent(
-            UUID.randomUUID(),
-            UUID.randomUUID(),
-            "user.created",
-            "User",
+            "user",
             "{\"key\":\"value\"}",
-            Date.create(OCCURRED_AT)
+            occurredAt
         );
 
-        Outbox outbox = Outbox.create(event, "{\"key\":\"value\"}", Date.create(CREATED_AT));
+        Outbox outbox = Outbox.fromEvent(event, "{\"key\":\"value\"}", createdAt);
 
+        assertEquals(eventId, outbox.messageId());
+        assertNull(outbox.causationId());
+        assertEquals(aggregateId, outbox.aggregateId());
+        assertEquals("user.created", outbox.messageType());
+        assertEquals(OutboxMessageKindEnum.EVENT, outbox.messageKind());
+        assertEquals("user", outbox.aggregateType());
         assertEquals("{\"key\":\"value\"}", outbox.payload());
+        assertEquals(occurredAt, outbox.occurredAt());
+        assertEquals(createdAt, outbox.createdAt());
+        assertEquals(createdAt, outbox.updatedAt());
     }
 
     @Test
@@ -144,129 +92,70 @@ public class OutboxTest {
             Date.create(OCCURRED_AT)
         );
 
-        Outbox outbox = Outbox.create(event, null, Date.create(CREATED_AT));
+        Outbox outbox = Outbox.fromEvent(event, null, Date.create(CREATED_AT));
 
         assertEquals("{}", outbox.payload());
     }
 
     @Test
-    void shouldPreserveOccurredAt() throws DomainException {
-        Date occurredAt = Date.create(OCCURRED_AT);
-
-        DomainEvent<String> event = createDomainEvent(
-            UUID.randomUUID(),
-            UUID.randomUUID(),
-            "user.created",
-            "User",
-            "{}",
-            occurredAt
-        );
-
-        Outbox outbox = Outbox.create(event, "{}", Date.create(CREATED_AT));
-
-        assertEquals(occurredAt, outbox.occurredAt());
-    }
-
-    @Test
-    void shouldSetCreatedAt() throws DomainException {
-        Date createdAt = Date.create(CREATED_AT);
-
-        DomainEvent<String> event = createDomainEvent(
-            UUID.randomUUID(),
-            UUID.randomUUID(),
-            "user.created",
-            "User",
-            "{}",
-            Date.create(OCCURRED_AT)
-        );
-
-        Outbox outbox = Outbox.create(event, "{}", createdAt);
-
-        assertEquals(createdAt, outbox.createdAt());
-    }
-
-    @Test
-    void shouldSetUpdatedAtToCreatedAt() throws DomainException {
-        Date createdAt = Date.create(CREATED_AT);
-
-        DomainEvent<String> event = createDomainEvent(
-            UUID.randomUUID(),
-            UUID.randomUUID(),
-            "user.created",
-            "User",
-            "{}",
-            Date.create(OCCURRED_AT)
-        );
-
-        Outbox outbox = Outbox.create(event, "{}", createdAt);
-
-        assertEquals(createdAt, outbox.updatedAt());
-    }
-
-    @Test
-    void shouldStartWithDefaultRetryLimit() throws DomainException {
-        Outbox outbox = createOutbox();
+    void shouldInitializeDefaultDeliveryMetadata() throws DomainException {
+        Outbox outbox = createEventOutbox();
 
         assertEquals(5, outbox.retryLimit());
-    }
-
-    @Test
-    void shouldStartWithZeroRetryCount() throws DomainException {
-        Outbox outbox = createOutbox();
-
         assertEquals(0, outbox.retryCount());
-    }
-
-    @Test
-    void shouldStartWithPendingStatus() throws DomainException {
-        Outbox outbox = createOutbox();
-
         assertEquals("pending", outbox.status());
-    }
-
-    @Test
-    void shouldStartWithoutProcessingStartedAt() throws DomainException {
-        Outbox outbox = createOutbox();
-
         assertNull(outbox.processingStartedAt());
-    }
-
-    @Test
-    void shouldStartWithoutLastAttemptAt() throws DomainException {
-        Outbox outbox = createOutbox();
-
         assertNull(outbox.lastAttemptAt());
-    }
-
-    @Test
-    void shouldStartWithoutNextAttemptAt() throws DomainException {
-        Outbox outbox = createOutbox();
-
         assertNull(outbox.nextAttemptAt());
-    }
-
-    @Test
-    void shouldStartWithoutPublishedAt() throws DomainException {
-        Outbox outbox = createOutbox();
-
         assertNull(outbox.publishedAt());
     }
 
     @Test
-    void shouldCreateOutboxFromCreateUserEvent() throws DomainException {
+    void shouldCreateCommandOutboxLinkedToSourceEventViaCausationId() throws DomainException {
         UUID eventId = UUID.randomUUID();
+        UUID commandId = UUID.randomUUID();
         UUID aggregateId = UUID.randomUUID();
         Date occurredAt = Date.create(OCCURRED_AT);
+        Date createdAt = Date.create(CREATED_AT);
 
-        CreateUserEvent event = CreateUserEvent.create(eventId, aggregateId, occurredAt);
+        CreateUserEvent sourceEvent = CreateUserEvent.create(eventId, aggregateId, occurredAt);
 
-        Outbox outbox = Outbox.create(event, "{}", Date.create(CREATED_AT));
+        Outbox commandOutbox = Outbox.fromCommand(
+            commandId,
+            sourceEvent,
+            "notification.send",
+            "{\"template\":\"user.welcome\"}",
+            createdAt
+        );
 
-        assertEquals(event.eventId(), outbox.eventId());
-        assertEquals(event.aggregateId(), outbox.aggregateId());
-        assertEquals(event.eventType(), outbox.eventType());
-        assertEquals(event.aggregateType(), outbox.aggregateType());
-        assertEquals("{}", outbox.payload());
-        assertEquals(event.occurredAt(), outbox.occurredAt());
+        assertEquals(commandId, commandOutbox.messageId());
+        assertEquals(eventId, commandOutbox.causationId());
+        assertEquals(aggregateId, commandOutbox.aggregateId());
+        assertEquals("notification.send", commandOutbox.messageType());
+        assertEquals(OutboxMessageKindEnum.COMMAND, commandOutbox.messageKind());
+        assertEquals("user", commandOutbox.aggregateType());
+        assertEquals("{\"template\":\"user.welcome\"}", commandOutbox.payload());
+        assertEquals(occurredAt, commandOutbox.occurredAt());
+        assertEquals(createdAt, commandOutbox.createdAt());
+    }
+
+    @Test
+    void shouldRejectBlankCommandType() throws DomainException {
+        CreateUserEvent sourceEvent = CreateUserEvent.create(
+            UUID.randomUUID(),
+            UUID.randomUUID(),
+            Date.create(OCCURRED_AT)
+        );
+
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> Outbox.fromCommand(
+                UUID.randomUUID(),
+                sourceEvent,
+                "   ",
+                "{}",
+                Date.create(CREATED_AT)
+            )
+        );
     }
 }

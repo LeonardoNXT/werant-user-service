@@ -6,8 +6,6 @@ import dev.foundation.userservice.application.commands.user.change_status.Status
 import dev.foundation.userservice.application.ports.ClockPort;
 import dev.foundation.userservice.application.ports.IdGeneratorPort;
 import dev.foundation.userservice.application.ports.UserCommandRepositoryPort;
-import dev.foundation.userservice.application.ports.UserNotificationPort;
-import dev.foundation.userservice.application.services.domain_events.UserDomainEventHandler;
 import dev.foundation.userservice.domain.entities.User;
 import dev.foundation.userservice.domain.enums.StatusEnum;
 import dev.foundation.userservice.domain.events.entities.BanUserEvent;
@@ -16,13 +14,13 @@ import dev.foundation.userservice.domain.value_objects.*;
 import dev.foundation.userservice.errors.InfrastructureException;
 import dev.foundation.userservice.errors.types.ViolationEnum;
 import org.junit.jupiter.api.Test;
-import org.mockito.InOrder;
 
 import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.*;
 
 class ChangeStatusUsecaseTest {
@@ -33,15 +31,9 @@ class ChangeStatusUsecaseTest {
     private final UserCommandRepositoryPort repository = mock(UserCommandRepositoryPort.class);
     private final IdGeneratorPort idGenerator = mock(IdGeneratorPort.class);
     private final ClockPort clock = mock(ClockPort.class);
-    private final UserNotificationPort notificationPort = mock(UserNotificationPort.class);
 
     private ChangeStatusUsecase createUsecase() {
-        return ChangeStatusUsecase.Create(
-            repository,
-            idGenerator,
-            clock,
-            UserDomainEventHandler.create(notificationPort)
-        );
+        return ChangeStatusUsecase.Create(repository, idGenerator, clock);
     }
 
     private User activeUser(UUID id) throws Exception {
@@ -61,7 +53,7 @@ class ChangeStatusUsecaseTest {
     }
 
     @Test
-    void shouldDispatchBanNotificationOnlyAfterSaveCommits() throws Exception {
+    void shouldSaveBannedUserWithBanDomainEvent() throws Exception {
         UUID actorId = UUID.randomUUID();
         UUID userId = UUID.randomUUID();
         UUID eventId = UUID.randomUUID();
@@ -83,13 +75,16 @@ class ChangeStatusUsecaseTest {
 
         createUsecase().execute(input);
 
-        InOrder inOrder = inOrder(repository, notificationPort);
-        inOrder.verify(repository).save(any(User.class));
-        inOrder.verify(notificationPort).sendBanNotification(any(User.class), any(BanUserEvent.class));
+        verify(repository).save(argThat(user ->
+            user.status().isBanned()
+                && user.allDomainEvents().size() == 1
+                && user.allDomainEvents().getFirst() instanceof BanUserEvent
+                && user.allDomainEvents().getFirst().eventId().equals(eventId)
+        ));
     }
 
     @Test
-    void shouldNotDispatchNotificationDuringOptimisticLockRetryFailures() throws Exception {
+    void shouldRetrySaveOnOptimisticLockConflict() throws Exception {
         UUID actorId = UUID.randomUUID();
         UUID userId = UUID.randomUUID();
         UUID eventId = UUID.randomUUID();
@@ -120,12 +115,10 @@ class ChangeStatusUsecaseTest {
         createUsecase().execute(input);
 
         verify(repository, times(2)).save(any(User.class));
-        verify(notificationPort, times(1))
-            .sendBanNotification(any(User.class), any(BanUserEvent.class));
     }
 
     @Test
-    void shouldNotDispatchNotificationWhenPersistenceFails() throws Exception {
+    void shouldPropagatePersistenceFailure() throws Exception {
         UUID actorId = UUID.randomUUID();
         UUID userId = UUID.randomUUID();
         UUID eventId = UUID.randomUUID();
@@ -152,12 +145,10 @@ class ChangeStatusUsecaseTest {
         );
 
         assertThrows(InfrastructureException.class, () -> createUsecase().execute(input));
-
-        verifyNoInteractions(notificationPort);
     }
 
     @Test
-    void shouldDispatchReactivationNotificationWhenActivatingWithoutDeadline() throws Exception {
+    void shouldSaveReactivatedUserWithReactivationDomainEventWithoutDeadline() throws Exception {
         UUID actorId = UUID.randomUUID();
         UUID userId = UUID.randomUUID();
         UUID eventId = UUID.randomUUID();
@@ -192,7 +183,11 @@ class ChangeStatusUsecaseTest {
 
         createUsecase().execute(input);
 
-        verify(notificationPort)
-            .sendReactivationNotification(any(User.class), any(ReactivateUserEvent.class));
+        verify(repository).save(argThat(user ->
+            user.status().isActive()
+                && user.allDomainEvents().size() == 1
+                && user.allDomainEvents().getFirst() instanceof ReactivateUserEvent
+                && user.allDomainEvents().getFirst().eventId().equals(eventId)
+        ));
     }
 }
