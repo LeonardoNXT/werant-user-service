@@ -3,6 +3,9 @@ package dev.foundation.userservice.domain.value_objects;
 import dev.foundation.userservice.domain.enums.ImageTypesEnum;
 import dev.foundation.userservice.errors.DomainException;
 import dev.foundation.userservice.errors.helpers.OriginResolver;
+import dev.foundation.userservice.errors.types.ViolationEnum;
+
+import java.util.Locale;
 
 public class ProfilePictureType {
     private final ImageTypesEnum profilePictureType;
@@ -12,23 +15,30 @@ public class ProfilePictureType {
     }
 
     public static ProfilePictureType create(String imageType) throws DomainException {
-        try {
-            ImageTypesEnum type = ImageTypesEnum.valueOf(imageType.toUpperCase());
-            return new ProfilePictureType(type);
-        } catch (Exception e) {
-            if (e instanceof NullPointerException || e instanceof IllegalArgumentException) {
-                throw new DomainException(
-                    "This image type is not accepted. Please, try a new one.",
-                    ProfilePictureType.class.getSimpleName(),
-                    OriginResolver.currentMethod()
-                );
-            }
+        if (imageType == null || imageType.isBlank()) {
+            throw new DomainException(
+                "This image type is not accepted. Please, try a new one.",
+                ProfilePictureType.class.getSimpleName(),
+                OriginResolver.currentMethod(),
+                ViolationEnum.INVALID_ARGUMENT
+            );
         }
-        return null;
+
+        try {
+            ImageTypesEnum type = ImageTypesEnum.valueOf(imageType.trim().toUpperCase(Locale.ROOT));
+            return new ProfilePictureType(type);
+        } catch (IllegalArgumentException e) {
+            throw new DomainException(
+                "This image type is not accepted. Please, try a new one.",
+                ProfilePictureType.class.getSimpleName(),
+                OriginResolver.currentMethod(),
+                ViolationEnum.INVALID_ARGUMENT
+            );
+        }
     }
 
     public String value() {
-        return this.profilePictureType.toString().toLowerCase();
+        return this.profilePictureType.toString().toLowerCase(Locale.ROOT);
     }
 
     @Override
