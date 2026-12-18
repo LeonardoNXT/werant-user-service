@@ -7,9 +7,11 @@ import java.util.Objects;
 import java.util.UUID;
 
 public class Outbox {
-    private final UUID eventId;
+    private final UUID messageId;
+    private final UUID causationId;
     private final UUID aggregateId;
-    private final String eventType;
+    private final String messageType;
+    private final OutboxMessageKindEnum messageKind;
     private final String aggregateType;
     private final String payload;
     private final Date occurredAt;
@@ -23,34 +25,115 @@ public class Outbox {
     private final Date createdAt;
     private final Date updatedAt;
 
-    private Outbox(DomainEvent<?> event, String payload, Date date) {
-        Objects.requireNonNull(event, "event");
-        Objects.requireNonNull(date, "date");
-
-        this.eventId = event.eventId();
-        this.aggregateId = event.aggregateId();
-        this.eventType = event.eventType();
-        this.aggregateType = event.aggregateType();
+    private Outbox(
+        UUID messageId,
+        UUID causationId,
+        UUID aggregateId,
+        String messageType,
+        OutboxMessageKindEnum messageKind,
+        String aggregateType,
+        String payload,
+        Date occurredAt,
+        Date createdAt
+    ) {
+        this.messageId = Objects.requireNonNull(messageId, "messageId");
+        this.causationId = causationId;
+        this.aggregateId = Objects.requireNonNull(aggregateId, "aggregateId");
+        this.messageType = requireNonBlank(messageType, "messageType");
+        this.messageKind = Objects.requireNonNull(messageKind, "messageKind");
+        this.aggregateType = requireNonBlank(aggregateType, "aggregateType");
         this.payload = payload != null ? payload : "{}";
-        this.occurredAt = event.occurredAt();
-        this.createdAt = date;
-        this.updatedAt = date;
+        this.occurredAt = Objects.requireNonNull(occurredAt, "occurredAt");
+        this.createdAt = Objects.requireNonNull(createdAt, "createdAt");
+        this.updatedAt = createdAt;
     }
 
-    public static Outbox create(DomainEvent<?> event, String payload, Date date) {
-        return new Outbox(event, payload, date);
+    public static Outbox fromEvent(DomainEvent<?> event, String payload, Date createdAt) {
+        Objects.requireNonNull(event, "event");
+
+        return new Outbox(
+            event.eventId(),
+            null,
+            event.aggregateId(),
+            event.eventType(),
+            OutboxMessageKindEnum.EVENT,
+            event.aggregateType(),
+            payload,
+            event.occurredAt(),
+            createdAt
+        );
     }
 
-    public UUID eventId() {
-        return this.eventId;
+    public static Outbox fromCommand(
+        UUID messageId,
+        UUID causationId,
+        UUID aggregateId,
+        String aggregateType,
+        String commandType,
+        String payload,
+        Date occurredAt,
+        Date createdAt
+    ) {
+        return new Outbox(
+            messageId,
+            causationId,
+            aggregateId,
+            commandType,
+            OutboxMessageKindEnum.COMMAND,
+            aggregateType,
+            payload,
+            occurredAt,
+            createdAt
+        );
+    }
+
+    public static Outbox fromCommand(
+        UUID messageId,
+        DomainEvent<?> sourceEvent,
+        String commandType,
+        String payload,
+        Date createdAt
+    ) {
+        Objects.requireNonNull(sourceEvent, "sourceEvent");
+
+        return fromCommand(
+            messageId,
+            sourceEvent.eventId(),
+            sourceEvent.aggregateId(),
+            sourceEvent.aggregateType(),
+            commandType,
+            payload,
+            sourceEvent.occurredAt(),
+            createdAt
+        );
+    }
+
+    private static String requireNonBlank(String value, String fieldName) {
+        Objects.requireNonNull(value, fieldName);
+        if (value.isBlank()) {
+            throw new IllegalArgumentException(fieldName + " must not be blank");
+        }
+        return value;
+    }
+
+    public UUID messageId() {
+        return this.messageId;
+    }
+
+    public UUID causationId() {
+        return this.causationId;
     }
 
     public UUID aggregateId() {
         return this.aggregateId;
     }
 
-    public String eventType() {
-        return this.eventType;
+    public String messageType() {
+        return this.messageType;
+    }
+
+    public OutboxMessageKindEnum messageKind() {
+        return this.messageKind;
     }
 
     public String aggregateType() {
