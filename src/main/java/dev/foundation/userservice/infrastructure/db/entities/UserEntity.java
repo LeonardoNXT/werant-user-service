@@ -19,21 +19,21 @@ public class UserEntity {
     @Id
     private UUID id;
 
-    @Column(name="name", nullable = false, length = 100)
+    @Column(name = "name", nullable = false, length = 100)
     private String name;
 
-    @Column(name="username", nullable = false, length = 50)
+    @Column(name = "username", nullable = false, length = 50)
     private String username;
 
     @Column(name = "email", nullable = false, unique = true, length = 150)
     private String email;
 
-	@Version
-	@Column(name = "version", nullable = false)
-	private Integer version;
+    @Version
+    @Column(name = "version", nullable = false)
+    private Integer version;
 
-	@Column(name = "phone_number", unique = true, length = 150)
-	private String phoneNumber;
+    @Column(name = "phone_number", unique = true, length = 150)
+    private String phoneNumber;
 
     @Column(name = "password", nullable = false)
     private String password;
@@ -49,6 +49,13 @@ public class UserEntity {
 
     @Column(name = "profile_picture_id", unique = true)
     private UUID profilePictureId;
+
+
+    @Column(name = "status_changed_at")
+    private Instant statusChangedAt;
+
+    @Column(name = "status_deadline_at")
+    private Instant statusDeadlineAt;
 
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;

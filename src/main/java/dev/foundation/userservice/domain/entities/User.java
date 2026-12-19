@@ -73,7 +73,12 @@ public class User extends AggregateRoot {
             updatedAt
         );
 
-        user.addDomainEvent(CreateUserEvent.create(eventId, user.id(), createdAt));
+        CreateUserEventPayload payload = new CreateUserEventPayload(
+            user.id(),
+            user.username().value(),
+            user.contact().email().value()
+        );
+        user.addDomainEvent(CreateUserEvent.create(eventId, user.id(), payload, createdAt));
 
         return user;
     }

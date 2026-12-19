@@ -2,10 +2,10 @@ package dev.foundation.userservice.presentation.config.application;
 
 import dev.foundation.userservice.application.commands.user.change_status.ChangeStatusUsecase;
 import dev.foundation.userservice.application.commands.user.register.create_user.CreateUserUsecase;
-import dev.foundation.userservice.application.ports.*;
-import dev.foundation.userservice.application.services.domain_events.DomainEventHandler;
-import dev.foundation.userservice.application.services.domain_events.UserDomainEventHandler;
-import dev.foundation.userservice.domain.entities.User;
+import dev.foundation.userservice.application.ports.ClockPort;
+import dev.foundation.userservice.application.ports.IdGeneratorPort;
+import dev.foundation.userservice.application.ports.PasswordHasherPort;
+import dev.foundation.userservice.application.ports.UserCommandRepositoryPort;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -13,26 +13,17 @@ import org.springframework.context.annotation.Configuration;
 public class UserConfig {
 
     @Bean
-    public DomainEventHandler<User> userDomainEventHandler(
-        UserNotificationPort userNotificationPort
-    ) {
-        return UserDomainEventHandler.create(userNotificationPort);
-    }
-
-    @Bean
     public CreateUserUsecase registerUsecase(
         UserCommandRepositoryPort userCommandRepositoryPort,
         IdGeneratorPort idGeneratorPort,
         PasswordHasherPort passwordHasherPort,
-        ClockPort clockPort,
-        DomainEventHandler<User> userDomainEventHandler
+        ClockPort clockPort
     ) {
         return CreateUserUsecase.create(
             userCommandRepositoryPort,
             passwordHasherPort,
             idGeneratorPort,
-            clockPort,
-            userDomainEventHandler
+            clockPort
         );
     }
 
@@ -40,14 +31,12 @@ public class UserConfig {
     public ChangeStatusUsecase changeStatusUsecase(
         UserCommandRepositoryPort userCommandRepositoryPort,
         IdGeneratorPort idGeneratorPort,
-        ClockPort clockPort,
-        DomainEventHandler<User> userDomainEventHandler
+        ClockPort clockPort
     ) {
         return ChangeStatusUsecase.Create(
             userCommandRepositoryPort,
             idGeneratorPort,
-            clockPort,
-            userDomainEventHandler
+            clockPort
         );
     }
 }

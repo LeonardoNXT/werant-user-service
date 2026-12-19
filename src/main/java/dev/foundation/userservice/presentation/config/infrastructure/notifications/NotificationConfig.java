@@ -1,7 +1,6 @@
 package dev.foundation.userservice.presentation.config.infrastructure.notifications;
 
-import dev.foundation.userservice.application.ports.UserNotificationPort;
-import dev.foundation.userservice.infrastructure.notifications.UserNotificationAdapter;
+import dev.foundation.userservice.infrastructure.notifications.UserNotificationCommandBuilders;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -9,7 +8,7 @@ import org.springframework.context.annotation.Configuration;
 public class NotificationConfig {
 
     @Bean
-    public UserNotificationPort userNotificationPort() {
-        return new UserNotificationAdapter();
+    public UserNotificationCommandBuilders userNotificationCommandBuilders() {
+        return new UserNotificationCommandBuilders();
     }
 }
