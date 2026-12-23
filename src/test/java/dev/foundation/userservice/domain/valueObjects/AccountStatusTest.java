@@ -1,6 +1,6 @@
 package dev.foundation.userservice.domain.valueObjects;
 
-import dev.foundation.userservice.domain.enums.StatusEnum;
+import dev.foundation.userservice.domain.enums.UserStatusEnum;
 import dev.foundation.userservice.domain.rules.DefaultDurationTimeRule;
 import dev.foundation.userservice.domain.value_objects.AccountStatus;
 import dev.foundation.userservice.domain.value_objects.Date;
@@ -47,7 +47,7 @@ public class AccountStatusTest {
     void shouldCreateInitialActiveStatusWithoutTimestamps() throws DomainException {
         AccountStatus status = AccountStatus.active();
 
-        assertEquals(StatusEnum.ACTIVE, status.type());
+        assertEquals(UserStatusEnum.ACTIVE, status.type());
         assertEquals("active", status.type().value());
         assertTrue(status.isActive());
         assertEquals(Optional.empty(), status.changedAt());
@@ -60,14 +60,15 @@ public class AccountStatusTest {
 
         AccountStatus status = AccountStatus.active(now);
 
-        assertEquals(StatusEnum.ACTIVE, status.type());
+        assertEquals(UserStatusEnum.ACTIVE, status.type());
         assertEquals(Optional.of(now), status.changedAt());
         assertEquals(Optional.empty(), status.deadlineAt());
     }
 
     @Test
     void shouldRejectNullNowWhenCreatingActiveStatusWithTimestamp() {
-        DomainException error = assertThrows(DomainException.class, () -> AccountStatus.active(null));
+        DomainException error =
+            assertThrows(DomainException.class, () -> AccountStatus.active(null));
 
         assertEquals(ViolationEnum.MISSING_REQUIRED_FIELD, error.violation());
         assertEquals(AccountStatus.class.getSimpleName(), error.locale());
@@ -81,7 +82,7 @@ public class AccountStatusTest {
 
         AccountStatus status = AccountStatus.banned(now, deadline);
 
-        assertEquals(StatusEnum.BANNED, status.type());
+        assertEquals(UserStatusEnum.BANNED, status.type());
         assertTrue(status.isBanned());
         assertEquals(Optional.of(now), status.changedAt());
         assertEquals(Optional.of(deadline), status.deadlineAt());
@@ -92,10 +93,8 @@ public class AccountStatusTest {
         Date now = Date.create(NOW);
         Date tooShort = Date.create(PLUS_10_DAYS);
 
-        DomainException error = assertThrows(
-            DomainException.class,
-            () -> AccountStatus.banned(now, tooShort)
-        );
+        DomainException error =
+            assertThrows(DomainException.class, () -> AccountStatus.banned(now, tooShort));
 
         assertEquals(ViolationEnum.INVALID_ARGUMENT, error.violation());
         assertTrue(error.origin().matches("^AccountStatus\\.validateTransitionDates:\\d+$"));
@@ -106,10 +105,8 @@ public class AccountStatusTest {
         Date now = Date.create(NOW);
         Date tooLong = Date.create(PLUS_120_DAYS);
 
-        DomainException error = assertThrows(
-            DomainException.class,
-            () -> AccountStatus.banned(now, tooLong)
-        );
+        DomainException error =
+            assertThrows(DomainException.class, () -> AccountStatus.banned(now, tooLong));
 
         assertEquals(ViolationEnum.INVALID_ARGUMENT, error.violation());
         assertTrue(error.origin().matches("^AccountStatus\\.validateTransitionDates:\\d+$"));
@@ -122,7 +119,7 @@ public class AccountStatusTest {
 
         AccountStatus status = AccountStatus.suspended(now, deadline);
 
-        assertEquals(StatusEnum.SUSPENDED, status.type());
+        assertEquals(UserStatusEnum.SUSPENDED, status.type());
         assertTrue(status.isSuspended());
         assertEquals(Optional.of(now), status.changedAt());
         assertEquals(Optional.of(deadline), status.deadlineAt());
@@ -133,10 +130,8 @@ public class AccountStatusTest {
         Date now = Date.create(NOW);
         Date tooLong = Date.create(PLUS_6_YEARS);
 
-        DomainException error = assertThrows(
-            DomainException.class,
-            () -> AccountStatus.suspended(now, tooLong)
-        );
+        DomainException error =
+            assertThrows(DomainException.class, () -> AccountStatus.suspended(now, tooLong));
 
         assertEquals(ViolationEnum.INVALID_ARGUMENT, error.violation());
         assertTrue(error.origin().matches("^AccountStatus\\.validateTransitionDates:\\d+$"));
@@ -149,7 +144,7 @@ public class AccountStatusTest {
 
         AccountStatus status = AccountStatus.deactivated(now, deadline);
 
-        assertEquals(StatusEnum.DEACTIVATED, status.type());
+        assertEquals(UserStatusEnum.DEACTIVATED, status.type());
         assertTrue(status.isDeactivated());
         assertEquals(Optional.of(now), status.changedAt());
         assertEquals(Optional.of(deadline), status.deadlineAt());
@@ -159,10 +154,8 @@ public class AccountStatusTest {
     void shouldRejectNullDeadlineWhenDeactivating() throws DomainException {
         Date now = Date.create(NOW);
 
-        DomainException error = assertThrows(
-            DomainException.class,
-            () -> AccountStatus.deactivated(now, null)
-        );
+        DomainException error =
+            assertThrows(DomainException.class, () -> AccountStatus.deactivated(now, null));
 
         assertEquals(ViolationEnum.MISSING_REQUIRED_FIELD, error.violation());
         assertTrue(error.origin().matches("^AccountStatus\\.validateTransitionDates:\\d+$"));
@@ -173,7 +166,7 @@ public class AccountStatusTest {
     void shouldRestoreValidActiveStatusFromString(String validStatus) throws DomainException {
         AccountStatus status = AccountStatus.restore(validStatus, null, null);
 
-        assertEquals(StatusEnum.ACTIVE, status.type());
+        assertEquals(UserStatusEnum.ACTIVE, status.type());
         assertEquals(Optional.empty(), status.changedAt());
         assertEquals(Optional.empty(), status.deadlineAt());
     }
@@ -197,12 +190,14 @@ public class AccountStatusTest {
         Date shortHistoricalDeadline = Date.create(PLUS_5_DAYS);
         Date longHistoricalDeadline = Date.create(PLUS_200_DAYS);
 
-        AccountStatus shortBan = AccountStatus.restore(StatusEnum.BANNED, changedAt, shortHistoricalDeadline);
-        AccountStatus longBan = AccountStatus.restore(StatusEnum.BANNED, changedAt, longHistoricalDeadline);
+        AccountStatus shortBan =
+            AccountStatus.restore(UserStatusEnum.BANNED, changedAt, shortHistoricalDeadline);
+        AccountStatus longBan =
+            AccountStatus.restore(UserStatusEnum.BANNED, changedAt, longHistoricalDeadline);
 
-        assertEquals(StatusEnum.BANNED, shortBan.type());
+        assertEquals(UserStatusEnum.BANNED, shortBan.type());
         assertEquals(Optional.of(shortHistoricalDeadline), shortBan.deadlineAt());
-        assertEquals(StatusEnum.BANNED, longBan.type());
+        assertEquals(UserStatusEnum.BANNED, longBan.type());
         assertEquals(Optional.of(longHistoricalDeadline), longBan.deadlineAt());
     }
 
@@ -223,7 +218,7 @@ public class AccountStatusTest {
     void shouldRejectNullStatusEnumOnRestore() {
         DomainException error = assertThrows(
             DomainException.class,
-            () -> AccountStatus.restore((StatusEnum) null, null, null)
+            () -> AccountStatus.restore((UserStatusEnum) null, null, null)
         );
 
         assertEquals(ViolationEnum.INVARIANT_VIOLATION, error.violation());
@@ -236,7 +231,7 @@ public class AccountStatusTest {
 
         DomainException error = assertThrows(
             DomainException.class,
-            () -> AccountStatus.restore(StatusEnum.ACTIVE, null, deadline)
+            () -> AccountStatus.restore(UserStatusEnum.ACTIVE, null, deadline)
         );
 
         assertEquals(ViolationEnum.INVARIANT_VIOLATION, error.violation());
@@ -249,7 +244,7 @@ public class AccountStatusTest {
 
         DomainException error = assertThrows(
             DomainException.class,
-            () -> AccountStatus.restore(StatusEnum.BANNED, null, deadline)
+            () -> AccountStatus.restore(UserStatusEnum.BANNED, null, deadline)
         );
 
         assertEquals(ViolationEnum.INVARIANT_VIOLATION, error.violation());
@@ -263,7 +258,7 @@ public class AccountStatusTest {
 
         DomainException error = assertThrows(
             DomainException.class,
-            () -> AccountStatus.restore(StatusEnum.SUSPENDED, changedAt, deadline)
+            () -> AccountStatus.restore(UserStatusEnum.SUSPENDED, changedAt, deadline)
         );
 
         assertEquals(ViolationEnum.INVARIANT_VIOLATION, error.violation());
@@ -291,11 +286,11 @@ public class AccountStatusTest {
 
     @Test
     void shouldResolveStatusEnumFromValue() {
-        assertEquals(Optional.of(StatusEnum.ACTIVE), StatusEnum.fromValue(" active "));
-        assertEquals(Optional.of(StatusEnum.BANNED), StatusEnum.fromValue("BANNED"));
-        assertEquals(Optional.empty(), StatusEnum.fromValue(null));
-        assertEquals(Optional.empty(), StatusEnum.fromValue("   "));
-        assertEquals(Optional.empty(), StatusEnum.fromValue("unknown"));
+        assertEquals(Optional.of(UserStatusEnum.ACTIVE), UserStatusEnum.fromValue(" active "));
+        assertEquals(Optional.of(UserStatusEnum.BANNED), UserStatusEnum.fromValue("BANNED"));
+        assertEquals(Optional.empty(), UserStatusEnum.fromValue(null));
+        assertEquals(Optional.empty(), UserStatusEnum.fromValue("   "));
+        assertEquals(Optional.empty(), UserStatusEnum.fromValue("unknown"));
     }
 
     @Test
@@ -306,11 +301,19 @@ public class AccountStatusTest {
         );
         assertThrows(
             IllegalStateException.class,
-            () -> DefaultDurationTimeRule.validateRange("TEST", Duration.ofDays(-1), Duration.ofDays(1))
+            () -> DefaultDurationTimeRule.validateRange(
+                "TEST",
+                Duration.ofDays(-1),
+                Duration.ofDays(1)
+            )
         );
         assertThrows(
             IllegalStateException.class,
-            () -> DefaultDurationTimeRule.validateRange("TEST", Duration.ofDays(10), Duration.ofDays(5))
+            () -> DefaultDurationTimeRule.validateRange(
+                "TEST",
+                Duration.ofDays(10),
+                Duration.ofDays(5)
+            )
         );
     }
 

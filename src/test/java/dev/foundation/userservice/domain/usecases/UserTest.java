@@ -1,7 +1,7 @@
 package dev.foundation.userservice.domain.usecases;
 
 import dev.foundation.userservice.domain.entities.User;
-import dev.foundation.userservice.domain.enums.StatusEnum;
+import dev.foundation.userservice.domain.enums.UserStatusEnum;
 import dev.foundation.userservice.domain.events.DomainEvent;
 import dev.foundation.userservice.domain.events.entities.*;
 import dev.foundation.userservice.domain.events.entities.payloads.*;
@@ -103,7 +103,7 @@ public class UserTest {
     void shouldCreateUserWithActiveStatus() throws DomainException {
         User user = createUser();
 
-        assertEquals(StatusEnum.ACTIVE, user.status().type());
+        assertEquals(UserStatusEnum.ACTIVE, user.status().type());
         assertEquals("active", user.status().type().value());
         assertEquals(Optional.empty(), user.status().changedAt());
         assertEquals(Optional.empty(), user.status().deadlineAt());
@@ -199,7 +199,7 @@ public class UserTest {
             UUID.randomUUID(),
             Name.create("Leonardo Silva"),
             Username.create("leonardox"),
-            AccountStatus.restore(StatusEnum.BANNED, changedAt, deadlineAt),
+            AccountStatus.restore(UserStatusEnum.BANNED, changedAt, deadlineAt),
             AccountContact.restore(
                 Email.create("leo@email.com"),
                 PhoneNumber.create("21999999999"),
@@ -213,7 +213,7 @@ public class UserTest {
             Date.create(UPDATED_AT)
         );
 
-        assertEquals(StatusEnum.BANNED, user.status().type());
+        assertEquals(UserStatusEnum.BANNED, user.status().type());
         assertEquals(Optional.of(changedAt), user.status().changedAt());
         assertEquals(Optional.of(deadlineAt), user.status().deadlineAt());
         assertTrue(user.contact().isEmailVerified());
@@ -407,12 +407,8 @@ public class UserTest {
         User original = createUser();
         ChangePhoneNumberEventPayload payload = changePhonePayload(original);
 
-        User updated = original.changePhoneNumber(
-            PhoneNumber.create("21979818980"),
-            eventId,
-            payload,
-            date
-        );
+        User updated =
+            original.changePhoneNumber(PhoneNumber.create("21979818980"), eventId, payload, date);
 
         assertEquals(2, updated.allDomainEvents().size());
 
@@ -518,12 +514,7 @@ public class UserTest {
         User original = createUser();
         ChangeUsernameEventPayload payload = changeUsernamePayload(original);
 
-        User updated = original.changeUsername(
-            Username.create("newuserx"),
-            eventId,
-            payload,
-            date
-        );
+        User updated = original.changeUsername(Username.create("newuserx"), eventId, payload, date);
 
         assertEquals(2, updated.allDomainEvents().size());
 
@@ -545,7 +536,7 @@ public class UserTest {
 
         User banned = original.ban(deadline, UUID.randomUUID(), banPayload(original), date);
 
-        assertEquals(StatusEnum.BANNED, banned.status().type());
+        assertEquals(UserStatusEnum.BANNED, banned.status().type());
         assertEquals(Optional.of(date), banned.status().changedAt());
         assertEquals(Optional.of(deadline), banned.status().deadlineAt());
         assertEquals(date, banned.updatedAt());
@@ -562,8 +553,8 @@ public class UserTest {
             Date.create(NEXT_UPDATE)
         );
 
-        assertEquals(StatusEnum.ACTIVE, original.status().type());
-        assertEquals(StatusEnum.BANNED, banned.status().type());
+        assertEquals(UserStatusEnum.ACTIVE, original.status().type());
+        assertEquals(UserStatusEnum.BANNED, banned.status().type());
     }
 
     @Test
@@ -595,7 +586,7 @@ public class UserTest {
         User suspended =
             original.suspend(deadline, UUID.randomUUID(), suspendPayload(original), date);
 
-        assertEquals(StatusEnum.SUSPENDED, suspended.status().type());
+        assertEquals(UserStatusEnum.SUSPENDED, suspended.status().type());
         assertEquals(Optional.of(date), suspended.status().changedAt());
         assertEquals(Optional.of(deadline), suspended.status().deadlineAt());
         assertEquals(date, suspended.updatedAt());
@@ -612,8 +603,8 @@ public class UserTest {
             Date.create(NEXT_UPDATE)
         );
 
-        assertEquals(StatusEnum.ACTIVE, original.status().type());
-        assertEquals(StatusEnum.SUSPENDED, suspended.status().type());
+        assertEquals(UserStatusEnum.ACTIVE, original.status().type());
+        assertEquals(UserStatusEnum.SUSPENDED, suspended.status().type());
     }
 
     @Test
@@ -650,7 +641,7 @@ public class UserTest {
         User activated =
             original.activate(UUID.randomUUID(), reactivatePayload(original), reactivatedAt);
 
-        assertEquals(StatusEnum.ACTIVE, activated.status().type());
+        assertEquals(UserStatusEnum.ACTIVE, activated.status().type());
         assertEquals(Optional.of(reactivatedAt), activated.status().changedAt());
         assertEquals(Optional.empty(), activated.status().deadlineAt());
     }
@@ -671,8 +662,8 @@ public class UserTest {
             Date.create("2026-12-03T00:00:00Z")
         );
 
-        assertEquals(StatusEnum.SUSPENDED, original.status().type());
-        assertEquals(StatusEnum.ACTIVE, activated.status().type());
+        assertEquals(UserStatusEnum.SUSPENDED, original.status().type());
+        assertEquals(UserStatusEnum.ACTIVE, activated.status().type());
     }
 
     @Test
@@ -711,7 +702,7 @@ public class UserTest {
         User deactivated =
             original.deactivate(deadline, UUID.randomUUID(), deactivatePayload(original), date);
 
-        assertEquals(StatusEnum.DEACTIVATED, deactivated.status().type());
+        assertEquals(UserStatusEnum.DEACTIVATED, deactivated.status().type());
         assertEquals(Optional.of(date), deactivated.status().changedAt());
         assertEquals(Optional.of(deadline), deactivated.status().deadlineAt());
         assertEquals(date, deactivated.updatedAt());
@@ -728,8 +719,8 @@ public class UserTest {
             Date.create(NEXT_UPDATE)
         );
 
-        assertEquals(StatusEnum.ACTIVE, original.status().type());
-        assertEquals(StatusEnum.DEACTIVATED, deactivated.status().type());
+        assertEquals(UserStatusEnum.ACTIVE, original.status().type());
+        assertEquals(UserStatusEnum.DEACTIVATED, deactivated.status().type());
     }
 
     @Test
@@ -739,8 +730,7 @@ public class UserTest {
         User original = createUser();
         DeactivateUserEventPayload payload = deactivatePayload(original);
 
-        User deactivated =
-            original.deactivate(Date.create(VALID_DEADLINE), eventId, payload, date);
+        User deactivated = original.deactivate(Date.create(VALID_DEADLINE), eventId, payload, date);
 
         assertEquals(2, deactivated.allDomainEvents().size());
 
@@ -764,7 +754,7 @@ public class UserTest {
             Name.create("Another Name"),
             Username.create("anotherx"),
             AccountStatus.restore(
-                StatusEnum.BANNED,
+                UserStatusEnum.BANNED,
                 Date.create("2026-12-02T00:00:00Z"),
                 Date.create(VALID_DEADLINE)
             ),
@@ -824,7 +814,7 @@ public class UserTest {
             Name.create("Another Name"),
             Username.create("anotherx"),
             AccountStatus.restore(
-                StatusEnum.BANNED,
+                UserStatusEnum.BANNED,
                 Date.create("2026-12-02T00:00:00Z"),
                 Date.create(VALID_DEADLINE)
             ),

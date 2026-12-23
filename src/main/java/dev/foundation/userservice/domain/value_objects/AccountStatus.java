@@ -1,6 +1,6 @@
 package dev.foundation.userservice.domain.value_objects;
 
-import dev.foundation.userservice.domain.enums.StatusEnum;
+import dev.foundation.userservice.domain.enums.UserStatusEnum;
 import dev.foundation.userservice.domain.rules.DefaultDurationTimeRule;
 import dev.foundation.userservice.errors.DomainException;
 import dev.foundation.userservice.errors.helpers.OriginResolver;
@@ -12,12 +12,12 @@ import java.util.Optional;
 import java.util.function.ToLongFunction;
 
 public final class AccountStatus {
-    private final StatusEnum type;
+    private final UserStatusEnum type;
     private final Date changedAt;
     private final Date deadlineAt;
 
     private AccountStatus(
-        StatusEnum type,
+        UserStatusEnum type,
         Date changedAt,
         Date deadlineAt
     ) throws DomainException {
@@ -28,7 +28,7 @@ public final class AccountStatus {
     }
 
     public static AccountStatus active() throws DomainException {
-        return new AccountStatus(StatusEnum.ACTIVE, null, null);
+        return new AccountStatus(UserStatusEnum.ACTIVE, null, null);
     }
 
     public static AccountStatus active(Date now) throws DomainException {
@@ -36,7 +36,7 @@ public final class AccountStatus {
             throw exception("statusChangedAt is required.", ViolationEnum.MISSING_REQUIRED_FIELD);
         }
 
-        return new AccountStatus(StatusEnum.ACTIVE, now, null);
+        return new AccountStatus(UserStatusEnum.ACTIVE, now, null);
     }
 
     public static AccountStatus banned(Date now, Date deadline) throws DomainException {
@@ -48,7 +48,7 @@ public final class AccountStatus {
             TimeUnit.DAY
         );
 
-        return new AccountStatus(StatusEnum.BANNED, now, deadline);
+        return new AccountStatus(UserStatusEnum.BANNED, now, deadline);
     }
 
     public static AccountStatus suspended(Date now, Date deadline) throws DomainException {
@@ -60,7 +60,7 @@ public final class AccountStatus {
             TimeUnit.DAY
         );
 
-        return new AccountStatus(StatusEnum.SUSPENDED, now, deadline);
+        return new AccountStatus(UserStatusEnum.SUSPENDED, now, deadline);
     }
 
     public static AccountStatus deactivated(Date now, Date deadline) throws DomainException {
@@ -72,11 +72,11 @@ public final class AccountStatus {
             TimeUnit.DAY
         );
 
-        return new AccountStatus(StatusEnum.DEACTIVATED, now, deadline);
+        return new AccountStatus(UserStatusEnum.DEACTIVATED, now, deadline);
     }
 
     public static AccountStatus restore(
-        StatusEnum type,
+        UserStatusEnum type,
         Date changedAt,
         Date deadlineAt
     ) throws DomainException {
@@ -91,12 +91,12 @@ public final class AccountStatus {
         return new AccountStatus(parseType(type), changedAt, deadlineAt);
     }
 
-    private static StatusEnum parseType(String type) throws DomainException {
+    private static UserStatusEnum parseType(String type) throws DomainException {
         if (type == null || type.isBlank()) {
             throw exception("Account status cannot be empty.", ViolationEnum.INVALID_ARGUMENT);
         }
 
-        Optional<StatusEnum> parsed = StatusEnum.fromValue(type);
+        Optional<UserStatusEnum> parsed = UserStatusEnum.fromValue(type);
         if (parsed.isEmpty()) {
             throw exception(
                 "Invalid status provided. Must be active, deactivated, banned, or suspended.",
@@ -108,7 +108,7 @@ public final class AccountStatus {
     }
 
     private static void validateInvariants(
-        StatusEnum type,
+        UserStatusEnum type,
         Date changedAt,
         Date deadlineAt
     ) throws DomainException {
@@ -209,7 +209,7 @@ public final class AccountStatus {
         );
     }
 
-    public StatusEnum type() {
+    public UserStatusEnum type() {
         return this.type;
     }
 
@@ -222,19 +222,19 @@ public final class AccountStatus {
     }
 
     public boolean isActive() {
-        return this.type == StatusEnum.ACTIVE;
+        return this.type == UserStatusEnum.ACTIVE;
     }
 
     public boolean isBanned() {
-        return this.type == StatusEnum.BANNED;
+        return this.type == UserStatusEnum.BANNED;
     }
 
     public boolean isSuspended() {
-        return this.type == StatusEnum.SUSPENDED;
+        return this.type == UserStatusEnum.SUSPENDED;
     }
 
     public boolean isDeactivated() {
-        return this.type == StatusEnum.DEACTIVATED;
+        return this.type == UserStatusEnum.DEACTIVATED;
     }
 
     /**
@@ -252,9 +252,8 @@ public final class AccountStatus {
             return true;
         if (!(o instanceof AccountStatus other))
             return false;
-        return this.type == other.type
-            && Objects.equals(this.changedAt, other.changedAt)
-            && Objects.equals(this.deadlineAt, other.deadlineAt);
+        return this.type == other.type && Objects.equals(this.changedAt, other.changedAt) &&
+            Objects.equals(this.deadlineAt, other.deadlineAt);
     }
 
     @Override
@@ -263,9 +262,10 @@ public final class AccountStatus {
     }
 
     private enum TimeUnit {
-        DAY(Duration::toDays, "day"),
-        HOUR(Duration::toHours, "hour"),
-        MINUTE(Duration::toMinutes, "minute");
+        DAY(Duration::toDays, "day"), HOUR(Duration::toHours, "hour"), MINUTE(
+            Duration::toMinutes,
+            "minute"
+        );
 
         private final ToLongFunction<Duration> converter;
         private final String unit;

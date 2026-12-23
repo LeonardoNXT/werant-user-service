@@ -7,7 +7,7 @@ import dev.foundation.userservice.application.ports.ClockPort;
 import dev.foundation.userservice.application.ports.IdGeneratorPort;
 import dev.foundation.userservice.application.ports.UserCommandRepositoryPort;
 import dev.foundation.userservice.domain.entities.User;
-import dev.foundation.userservice.domain.enums.StatusEnum;
+import dev.foundation.userservice.domain.enums.UserStatusEnum;
 import dev.foundation.userservice.domain.events.entities.BanUserEvent;
 import dev.foundation.userservice.domain.events.entities.ReactivateUserEvent;
 import dev.foundation.userservice.domain.value_objects.*;
@@ -75,12 +75,10 @@ class ChangeStatusUsecaseTest {
 
         createUsecase().execute(input);
 
-        verify(repository).save(argThat(user ->
-            user.status().isBanned()
-                && user.allDomainEvents().size() == 1
-                && user.allDomainEvents().getFirst() instanceof BanUserEvent
-                && user.allDomainEvents().getFirst().eventId().equals(eventId)
-        ));
+        verify(repository).save(argThat(user -> user.status().isBanned() &&
+            user.allDomainEvents().size() == 1 &&
+            user.allDomainEvents().getFirst() instanceof BanUserEvent &&
+            user.allDomainEvents().getFirst().eventId().equals(eventId)));
     }
 
     @Test
@@ -94,15 +92,13 @@ class ChangeStatusUsecaseTest {
         when(idGenerator.generate()).thenReturn(eventId);
         when(clock.nowIso8601()).thenReturn(now);
         when(repository.findById(userId)).thenReturn(Optional.of(existing));
-        when(repository.save(any(User.class)))
-            .thenThrow(new InfrastructureException(
-                "conflict",
-                "UserCommandRepository",
-                "UserCommandRepository.save:120",
-                ViolationEnum.OPTIMISTIC_LOCK_CONFLICT,
-                new RuntimeException("lock")
-            ))
-            .thenAnswer(inv -> inv.getArgument(0));
+        when(repository.save(any(User.class))).thenThrow(new InfrastructureException(
+            "conflict",
+            "UserCommandRepository",
+            "UserCommandRepository.save:120",
+            ViolationEnum.OPTIMISTIC_LOCK_CONFLICT,
+            new RuntimeException("lock")
+        )).thenAnswer(inv -> inv.getArgument(0));
 
         ChangeStatusInput input = new ChangeStatusInput(
             StatusTypeEnum.BAN,
@@ -159,7 +155,7 @@ class ChangeStatusUsecaseTest {
             userId,
             Name.create("Leonardo Silva"),
             Username.create("leonardox"),
-            AccountStatus.restore(StatusEnum.SUSPENDED, createdAt, Date.create(DEADLINE)),
+            AccountStatus.restore(UserStatusEnum.SUSPENDED, createdAt, Date.create(DEADLINE)),
             AccountContact.create(Email.create("leo@email.com"), null),
             UserVersion.create(1),
             HashedPassword.create("$2a$10$hashedpassword"),
@@ -183,11 +179,9 @@ class ChangeStatusUsecaseTest {
 
         createUsecase().execute(input);
 
-        verify(repository).save(argThat(user ->
-            user.status().isActive()
-                && user.allDomainEvents().size() == 1
-                && user.allDomainEvents().getFirst() instanceof ReactivateUserEvent
-                && user.allDomainEvents().getFirst().eventId().equals(eventId)
-        ));
+        verify(repository).save(argThat(user -> user.status().isActive() &&
+            user.allDomainEvents().size() == 1 &&
+            user.allDomainEvents().getFirst() instanceof ReactivateUserEvent &&
+            user.allDomainEvents().getFirst().eventId().equals(eventId)));
     }
 }
